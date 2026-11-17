@@ -168,6 +168,12 @@ class _FakeCoreWorker implements AndroidCoreWorker {
   bool started = false;
   bool closed = false;
   Map<String, dynamic>? lastNetworkDetail;
+  int? detachToken;
+
+  @override
+  void closeForEngineDetach(int token) {
+    detachToken = token;
+  }
 
   @override
   FutureOr<void> start() {
