@@ -76,8 +76,8 @@ class AndroidReplayRecorder extends ScheduledScreenshotRecorder {
     // alive.
     if (generation != _lifecycleGeneration) {
       internalLogger.debug(
-        '$logName: closing the spawned worker, a later start() or stop() '
-        'superseded this start()',
+        '$logName: closing the spawned worker, a later start(), stop() or '
+        'engine detach superseded this start()',
       );
       _close(worker);
       return;

@@ -291,9 +291,9 @@ void main() {
 class _FakeCoreWorker implements AndroidCoreWorker {
   bool started = false;
   bool closed = false;
-  Map<String, dynamic>? lastNetworkDetail;
   int? detachToken;
   bool throwOnDetach = false;
+  Map<String, dynamic>? lastNetworkDetail;
 
   @override
   void closeForEngineDetach(int token) {
