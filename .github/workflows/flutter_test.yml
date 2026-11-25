@@ -9,6 +9,7 @@ on:
       - '.github/workflows/flutter_test.yml'
       - 'packages/dart/**'
       - 'packages/flutter/**'
+      - 'packages/sentry_webview_flutter/**'
       - '!**/*.md'
 
 concurrency:
