@@ -143,6 +143,9 @@ class SentryClient {
       stackTrace: stackTrace,
     );
 
+    final replayIdAtCapture = scope?.replayId == const SentryId.empty()
+        ? null
+        : scope?.replayId;
     if (scope != null) {
       preparedEvent = await scope.applyToEvent(preparedEvent, hint);
     } else {
@@ -227,6 +230,13 @@ class SentryClient {
     }
     if (traceContext?.replayId == SentryId.empty()) {
       traceContext?.replayId = null;
+    }
+    // A buffered replay can start while processing this error. Preserve edits
+    // made by event processors and beforeSend to an existing replay ID.
+    final replayIdAtSend = traceContext?.replayId;
+    if (replayIdAtCapture != replayIdAtSend &&
+        preparedEvent.contexts.trace?.replayId == replayIdAtCapture) {
+      preparedEvent.contexts.trace?.replayId = replayIdAtSend;
     }
 
     final envelope = SentryEnvelope.fromEvent(
