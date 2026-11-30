@@ -269,6 +269,16 @@ void main() {
         verifyPassedAttributes(log.attributes);
       });
     });
+
+    test('with arguments but no placeholders logs template as body', () {
+      fixture.logger.fmt.error("Hello, World!", ["ignored"]);
+
+      expect(fixture.capturedLogs.length, 1);
+      final log = fixture.capturedLogs[0];
+      expect(log.body, 'Hello, World!');
+      expect(log.attributes['sentry.message.template']?.value, 'Hello, World!');
+      expect(log.attributes['sentry.message.parameter.0']?.value, 'ignored');
+    });
   });
 }
 
