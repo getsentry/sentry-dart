@@ -520,6 +520,32 @@ void main() {
         expect(log.attributes.containsKey(_replayId), false);
       });
     });
+
+    group('when registering the initial trace id throws', () {
+      setUp(() {
+        fixture.options.replay.sessionSampleRate = 0.5;
+        fixture.scope.replayId = SentryId.fromId('test-replay-id');
+        when(
+          fixture.nativeBinding.registerTraceId(any),
+        ).thenThrow(StateError('registerTraceId failed'));
+      });
+
+      test('completes without throwing', () async {
+        await expectLater(
+          fixture.getSut().call(fixture.hub, fixture.options),
+          completes,
+        );
+      });
+
+      test('adds replay_id to logs', () async {
+        await fixture.getSut().call(fixture.hub, fixture.options);
+
+        final log = fixture.createTestLog();
+        await fixture.hub.captureLog(log);
+
+        expect(log.attributes[_replayId]?.value, 'testreplayid');
+      });
+    });
   });
 }
 
