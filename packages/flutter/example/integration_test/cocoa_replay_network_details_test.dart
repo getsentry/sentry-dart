@@ -135,6 +135,8 @@ class Fixture {
 
   /// The native scope's breadcrumb for the request, once it got there.
   Future<Map<dynamic, dynamic>> nativeHttpBreadcrumb() async {
+    // The breadcrumb's URL is sanitized and doesn't include the port.
+    final breadcrumbUrl = '${_url.scheme}://${_url.host}${_url.path}';
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     while (DateTime.now().isBefore(deadline)) {
       final contexts = await SentryFlutter.native?.loadContexts();
@@ -142,7 +144,7 @@ class Fixture {
       final found = breadcrumbs?.where(
         (crumb) =>
             crumb['category'] == 'http' &&
-            jsonEncode(crumb['data']).contains(_url.toString()),
+            (crumb['data'] as Map?)?['url'] == breadcrumbUrl,
       );
       if (found != null && found.isNotEmpty) return found.last;
       await Future<void>.delayed(const Duration(milliseconds: 50));
