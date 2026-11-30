@@ -5,6 +5,7 @@ on:
       - '.github/workflows/public-api.yml'
       - '.fvmrc'
       - 'scripts/update-api.sh'
+      - 'scripts/update-api.jq'
       - 'packages/dart/**'
       - 'packages/flutter/**'
       - '!**/*.md'
