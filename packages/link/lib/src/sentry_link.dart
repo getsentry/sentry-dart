@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:gql_error_link/gql_error_link.dart';
 import 'package:gql_exec/gql_exec.dart';
 import 'package:gql_link/gql_link.dart';
@@ -84,7 +86,9 @@ class SentryLinkHandler {
         response: response,
       );
 
-      await hub.captureEvent(event, withScope: _withSpanOf(response));
+      // Don't hold back the response while the event is captured; a
+      // downstream timeout would otherwise fire first.
+      unawaited(hub.captureEvent(event, withScope: _withSpanOf(response)));
     }
 
     yield response;
@@ -120,7 +124,7 @@ class SentryLinkHandler {
         exception: exception,
       );
 
-      await hub.captureEvent(event);
+      unawaited(hub.captureEvent(event));
     }
     yield* Stream.error(exception);
   }
