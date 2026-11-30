@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../utils/type_safe_map_access.dart';
 import 'access_aware_map.dart';
 
 /// The Message Interface carries a log message that describes an event or error.
@@ -32,9 +33,11 @@ class SentryMessage {
   /// Deserializes a [SentryMessage] from JSON [Map].
   factory SentryMessage.fromJson(Map<String, dynamic> data) {
     final json = AccessAwareMap(data);
+    final template = json.getValueOrNull<String>('message');
     return SentryMessage(
-      json['formatted'],
-      template: json['message'],
+      // The protocol allows a message without `formatted`, only `message`.
+      json.getValueOrNull<String>('formatted') ?? template ?? '',
+      template: template,
       params: json['params'],
       unknown: json.notAccessed(),
     );
