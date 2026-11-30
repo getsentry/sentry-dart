@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
 
         "supportsWebViewDocumentStart" -> {
           result.success(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+          return@setMethodCallHandler
         }
 
         "anr" -> anr()
@@ -65,7 +66,7 @@ class MainActivity : FlutterActivity() {
 
         "platform_exception" -> throw RuntimeException("Catch this platform exception!")
 
-        else -> result.notImplemented()
+        else -> return@setMethodCallHandler result.notImplemented()
       }
       result.success("")
     }
