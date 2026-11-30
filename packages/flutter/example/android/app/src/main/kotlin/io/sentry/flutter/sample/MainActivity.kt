@@ -66,7 +66,10 @@ class MainActivity : FlutterActivity() {
 
         "platform_exception" -> throw RuntimeException("Catch this platform exception!")
 
-        else -> return@setMethodCallHandler result.notImplemented()
+        else -> {
+          result.notImplemented()
+          return@setMethodCallHandler
+        }
       }
       result.success("")
     }
