@@ -1,16 +1,24 @@
 import 'dart:async';
+import 'dart:ffi';
+import 'dart:ui';
 
+import 'package:ffi/ffi.dart';
 import 'package:meta/meta.dart';
 
 import '../../../sentry_flutter.dart';
+import '../../bindings/frame_callback_handler.dart';
 import '../../replay/replay_config.dart';
+import '../../utils/internal_logger.dart';
 import '../sentry_native_channel.dart';
 import '../sentry_native_binding.dart';
 import 'cocoa_replay_recorder.dart';
+import 'profile_frame.dart';
 
 @internal
 class SentryNativeCocoa extends SentryNativeChannel
     implements SentryNativeProfiler {
+  final _frameHandler = DefaultFrameCallbackHandler();
+  bool _recordingFrames = false;
   bool _profilingEnabled = false;
   CocoaReplayRecorder? _replayRecorder;
   SentryId? _replayId;
@@ -74,10 +82,70 @@ class SentryNativeCocoa extends SentryNativeChannel
     });
   }
 
+  bool get _canProfile => _profilingEnabled || !options.autoInitializeNativeSdk;
+
+  @override
+  Future<void> initProfiling() async {
+    if (!_canProfile) return;
+    if (await channel.invokeMethod<bool>('enableProfileFrames') == true) {
+      _recordingFrames = true;
+      _frameHandler.addTimingsCallback(_onTimings);
+    }
+    if (!options.isTracingEnabled()) return;
+
+    // Resolve once so a span can read Cocoa's current ID synchronously.
+    final address = await channel.invokeMethod<int>('getProfilerIdCallback');
+    if (address == null || address == 0) return;
+    final copyId =
+        Pointer<NativeFunction<Pointer<Utf8> Function()>>.fromAddress(
+          address,
+        ).asFunction<Pointer<Utf8> Function()>();
+    // ignore: invalid_use_of_internal_member
+    options.profilerIdProvider = () {
+      final id = copyId();
+      if (id == nullptr) return null;
+      try {
+        return id.toDartString();
+      } finally {
+        malloc.free(id);
+      }
+    };
+  }
+
+  Future<void> _onTimings(List<FrameTiming> timings) async {
+    final views = PlatformDispatcher.instance.views;
+    if (views.isEmpty || !_recordingFrames) return;
+    final rate = views.first.display.refreshRate;
+    final frames = [for (final timing in timings) ?profileFrame(timing, rate)];
+    if (frames.isEmpty) return;
+    try {
+      await channel.invokeMethod<void>('recordProfileFrames', frames);
+    } catch (error, stackTrace) {
+      internalLogger.debug(
+        'Could not record profile frames',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    try {
+      if (_recordingFrames) {
+        _recordingFrames = false;
+        _frameHandler.removeTimingsCallback(_onTimings);
+        await channel.invokeMethod<void>('disableProfileFrames');
+      }
+    } finally {
+      await super.close();
+    }
+  }
+
   @override
   Future<void> startProfiler() async {
     // Without configureProfiling, Cocoa would start an unsampled profiler.
-    if (_profilingEnabled || !options.autoInitializeNativeSdk) {
+    if (_canProfile) {
       await channel.invokeMethod<void>('startProfiler');
     }
   }

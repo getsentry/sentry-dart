@@ -721,6 +721,59 @@ void main() {
     });
   });
 
+  group('Hub continuous profiling', () {
+    const id = '1a35c624a19946b4ae9884eae090110b';
+    late Fixture fixture;
+    String? activeId;
+
+    setUp(() {
+      activeId = id;
+      fixture = Fixture();
+      fixture.options.profilerIdProvider = () => activeId;
+    });
+
+    test('keeps the profile context from transaction start', () async {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      final transaction = hub.startTransaction('recorded', 'task');
+      activeId = null;
+      await transaction.finish();
+      await hub.startTransaction('outside recording', 'task').finish();
+
+      final calls = fixture.client.captureTransactionCalls;
+      expect(calls.first.transaction.toJson()['contexts']['profile'], {
+        'profiler_id': id,
+      });
+      expect(calls.last.transaction.contexts, isNot(contains('profile')));
+    });
+
+    test('links streamed spans independently at creation', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      final root = hub.startIdleSpan('recorded');
+      final child = hub.startInactiveSpan('recorded child', parentSpan: root);
+      activeId = null;
+      final outside = hub.startInactiveSpan(
+        'outside recording',
+        parentSpan: root,
+      );
+      outside.end();
+      child.end();
+      root.end();
+
+      final spans = fixture.client.captureSpanCalls;
+      expect(spans, hasLength(3));
+      expect(
+        spans.first.span.attributes,
+        isNot(contains('sentry.profiler_id')),
+      );
+      for (final call in spans.skip(1)) {
+        expect(call.span.attributes['sentry.profiler_id']?.toJson(), {
+          'type': 'string',
+          'value': id,
+        });
+      }
+    });
+  });
+
   group('Hub scope', () {
     var hub = Hub(defaultTestOptions());
     var client = MockSentryClient();

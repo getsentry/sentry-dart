@@ -5,12 +5,14 @@ library;
 
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' show FrameTiming;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:sentry/src/platform/mock_platform.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sentry_flutter/src/native/factory.dart';
+import 'package:sentry_flutter/src/native/native_sdk_integration.dart';
 import 'package:sentry_flutter/src/native/sentry_native_binding.dart';
 import 'package:sentry_flutter/src/native/utils/data_normalizer.dart';
 import 'package:sentry_flutter/src/replay/replay_config.dart';
@@ -807,6 +809,69 @@ void main() {
       await SentryFlutter.startProfiler();
       verifyNever(channel.invokeMethod<void>('startProfiler'));
     });
+
+    test('looks up the profiler when the host initializes Cocoa', () async {
+      final options = defaultTestOptions()
+        ..platform = MockPlatform.iOS()
+        ..methodChannel = channel
+        ..tracesSampleRate = 1
+        ..autoInitializeNativeSdk = false;
+      when(
+        channel.invokeMethod<bool>('enableProfileFrames'),
+      ).thenAnswer((_) async => false);
+      when(
+        channel.invokeMethod<int>('getProfilerIdCallback'),
+      ).thenAnswer((_) async => null);
+
+      await NativeSdkIntegration(createBinding(options))(MockHub(), options);
+
+      verify(channel.invokeMethod<int>('getProfilerIdCallback')).called(1);
+      verifyNever(channel.invokeMethod('initNativeSdk', any));
+    });
+
+    testWidgets(
+      'records engine batches only while profiling integration is installed',
+      (tester) async {
+        final options = defaultTestOptions()
+          ..platform = MockPlatform.iOS()
+          ..methodChannel = channel
+          ..autoInitializeNativeSdk = false;
+        when(
+          channel.invokeMethod<bool>('enableProfileFrames'),
+        ).thenAnswer((_) async => true);
+        when(
+          channel.invokeMethod<void>('recordProfileFrames', any),
+        ).thenAnswer((_) async {});
+        when(
+          channel.invokeMethod<void>('disableProfileFrames'),
+        ).thenAnswer((_) async {});
+        final integration = NativeSdkIntegration(createBinding(options));
+        await integration(MockHub(), options);
+
+        final batch = [
+          FrameTiming(
+            vsyncStart: 1,
+            buildStart: 2,
+            buildFinish: 100,
+            rasterStart: 101,
+            rasterFinish: 800101,
+            rasterFinishWallTime: 1700000000000000,
+          ),
+        ];
+        tester.binding.platformDispatcher.onReportTimings!(batch);
+        final captured =
+            verify(
+                  channel.invokeMethod<void>('recordProfileFrames', captureAny),
+                ).captured.single
+                as List;
+        expect(captured.single, containsPair('frozen', true));
+        expect(captured.single, containsPair('durationUs', 800099));
+        await integration.close();
+        tester.binding.platformDispatcher.onReportTimings?.call(batch);
+        verifyNever(channel.invokeMethod<void>('recordProfileFrames', any));
+        verify(channel.invokeMethod<void>('disableProfileFrames')).called(1);
+      },
+    );
 
     test('forwards profiling and app start settings on macOS', () async {
       final options = defaultTestOptions()

@@ -10,6 +10,7 @@ import 'native_app_start.dart';
 /// Implemented by native bindings that support manual continuous profiling.
 @internal
 abstract interface class SentryNativeProfiler {
+  Future<void> initProfiling();
   Future<void> startProfiler();
   Future<void> stopProfiler();
 }

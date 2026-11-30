@@ -986,7 +986,7 @@ class Hub {
       span.setAttributes(attributes);
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span);
 
     return span;
   }
@@ -1046,9 +1046,20 @@ class Hub {
       _idleSpan = span;
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span);
 
     return span;
+  }
+
+  void _onRecordingSpanStarted(RecordingSentrySpanV2 span) {
+    final profilerId = _options.profilerIdProvider?.call();
+    if (profilerId != null) {
+      span.setAttribute(
+        SemanticAttributesConstants.sentryProfilerId,
+        SentryAttribute.string(profilerId),
+      );
+    }
+    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
   }
 
   Future<void> captureSpan(SentrySpanV2 span) async {

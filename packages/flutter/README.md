@@ -129,9 +129,11 @@ try {
 
 When Flutter initializes Cocoa, profiling is disabled by default. If you initialize Cocoa yourself, set its session sample rate in `configureProfiling`. Without that configuration, Cocoa records every manual start.
 
+With tracing enabled, Dart transactions and streamed spans that start while Cocoa is recording link to that profile automatically.
+
 To capture startup work, also set `options.profiling.profileAppStarts = true`. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. Cocoa finishes the current profile chunk before stopping.
 
-Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. This experimental API currently supports manual recording on iOS and macOS. Dart span linkage is tracked in [#3890](https://github.com/getsentry/sentry-dart/issues/3890).
+Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. This experimental API currently supports manual recording on iOS and macOS.
 
 ##### Tracking HTTP events
 

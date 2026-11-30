@@ -49,6 +49,11 @@ class SentryTransaction extends SentryEvent {
        ) {
     startTimestamp = tracer.startTimestamp;
 
+    final profilerId = tracer.profilerId;
+    if (profilerId != null) {
+      contexts['profile'] = {'profiler_id': profilerId};
+    }
+
     final spanContext = tracer.context;
     spans = tracer.children;
     this.measurements = measurements ?? {};

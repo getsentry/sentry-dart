@@ -110,6 +110,9 @@ abstract class SemanticAttributesConstants {
   /// The version of the Sentry SDK
   static const sentrySdkVersion = 'sentry.sdk.version';
 
+  /// The ID shared by a continuous profiler's chunks.
+  static const sentryProfilerId = 'sentry.profiler_id';
+
   /// The replay ID.
   static const sentryReplayId = 'sentry.replay_id';
 

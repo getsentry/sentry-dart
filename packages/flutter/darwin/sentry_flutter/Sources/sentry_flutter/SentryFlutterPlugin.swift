@@ -17,6 +17,7 @@ import CoreVideo
 
 // swiftlint:disable:next type_body_length
 public class SentryFlutterPlugin: NSObject, FlutterPlugin {
+    private var profileFrameTracker: NSObject?
     private let channel: FlutterMethodChannel
 
     private static let nativeClientName = "sentry.cocoa.flutter"
@@ -137,6 +138,34 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
 
         case "displayRefreshRate":
             displayRefreshRate(result)
+
+        case "enableProfileFrames":
+            // The released Cocoa SDKs preceding this hybrid hook use native frame measurements.
+            let options = SentrySDK.internal.options
+            let selector = NSSelectorFromString("makeHybridProfileFrameTracker")
+            if options.responds(to: selector), options.configureProfiling != nil {
+                profileFrameTracker = options.perform(selector)?.takeUnretainedValue() as? NSObject
+            }
+            result(profileFrameTracker != nil)
+
+        case "recordProfileFrames":
+            if let tracker = profileFrameTracker, let batch = call.arguments as? [[String: NSNumber]] {
+                _ = tracker.perform(NSSelectorFromString("recordFrames:"), with: batch)
+            }
+            result(nil)
+
+        case "disableProfileFrames":
+            profileFrameTracker = nil
+            result(nil)
+
+        case "getProfilerIdCallback":
+            // A C calling convention keeps the getter callable from Dart FFI
+            // even when the plugin is statically linked into a release build.
+            let copyId: @convention(c) () -> UnsafeMutablePointer<CChar>? = {
+                guard let id = SentrySDK.internal.profiling.currentProfilerId else { return nil }
+                return strdup(id)
+            }
+            result(unsafeBitCast(copyId, to: Int.self))
 
         case "startProfiler":
             SentrySDK.startProfiler()
