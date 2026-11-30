@@ -21,7 +21,7 @@ Include a link to Sentry when applicable:
 - [ ] No new PII added or SDK only sends newly added PII if `sendDefaultPii` is enabled
 - [ ] I updated the docs if needed
 - [ ] All tests passing
-- [ ] Public API changes reviewed by another Mobile SDK team member or implemented according to the [develop docs](https://develop.sentry.dev/) spec
+- [ ] Public API changes (`packages/dart/lib/sentry.dart`, `packages/flutter/lib/sentry_flutter.dart`) reviewed by another Mobile SDK team member or implemented according to the [develop docs](https://develop.sentry.dev/) spec
 - [ ] No breaking changes
 
 
