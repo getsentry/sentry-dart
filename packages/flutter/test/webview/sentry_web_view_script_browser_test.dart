@@ -126,7 +126,9 @@ void main() {
     });
 
     test('writes the same baggage for repeated builds of one trace', () {
-      expect(runPage(build())['baggage'], runPage(build())['baggage']);
+      final firstBaggage = runPage(build())['baggage'];
+      expect(firstBaggage, allOf(isA<String>(), isNotEmpty));
+      expect(runPage(build())['baggage'], firstBaggage);
     });
 
     test('writes the new trace after the trace rotates', () {
