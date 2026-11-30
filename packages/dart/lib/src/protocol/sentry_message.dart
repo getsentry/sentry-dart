@@ -38,7 +38,7 @@ class SentryMessage {
       // The protocol allows a message without `formatted`, only `message`.
       json.getValueOrNull<String>('formatted') ?? template ?? '',
       template: template,
-      params: json['params'],
+      params: json.getValueOrNull<List<dynamic>>('params'),
       unknown: json.notAccessed(),
     );
   }

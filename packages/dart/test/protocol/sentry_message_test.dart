@@ -61,5 +61,14 @@ void main() {
       expect(sentryMessage.formatted, 'message 1');
       expect(sentryMessage.template, isNull);
     });
+    test('fromJson with non-list params ignores params', () {
+      final sentryMessage = SentryMessage.fromJson({
+        'formatted': 'message 1',
+        'params': '1',
+      });
+
+      expect(sentryMessage.formatted, 'message 1');
+      expect(sentryMessage.params, isNull);
+    });
   });
 }
