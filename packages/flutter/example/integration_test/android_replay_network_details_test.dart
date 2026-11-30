@@ -14,7 +14,8 @@ import 'package:sentry_flutter/src/native/java/binding.dart' as native;
 
 /// Verifies on Android that captured network request/response detail (bodies
 /// and headers) reaches the Session Replay recording, keeps the original body
-/// size, and does not leak onto regular events or the breadcrumb itself.
+/// size. `replay_network_details_leak_test.dart` covers that the detail stays
+/// off the breadcrumb and regular events.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -64,26 +65,6 @@ void main() {
       },
       skip: !Platform.isAndroid,
     );
-
-    test(
-      'bodies and headers stay off the breadcrumb and regular events',
-      () async {
-        await fixture.post(requestSecret, requestBody);
-
-        final breadcrumb = await fixture.nativeHttpBreadcrumb();
-        final breadcrumbData = breadcrumb.data.toString();
-        for (final secret in [requestSecret, responseSecret, 'hunter2']) {
-          expect(breadcrumbData, isNot(contains(secret)));
-        }
-
-        await Sentry.captureException(Exception('regular event'));
-        final event = jsonEncode(fixture.events.last.toJson());
-        for (final secret in [requestSecret, responseSecret, 'hunter2']) {
-          expect(event, isNot(contains(secret)));
-        }
-      },
-      skip: !Platform.isAndroid,
-    );
   });
 }
 
@@ -92,7 +73,6 @@ class Fixture {
 
   final String _responseBody;
   final String _responseSecret;
-  final events = <SentryEvent>[];
   late final HttpServer _server;
   late final http.Client _client;
 
@@ -115,11 +95,7 @@ class Fixture {
       options
         ..dsn = dsn
         ..sendDefaultPii = true
-        ..automatedTestMode = true
-        ..beforeSend = (event, hint) {
-          events.add(event);
-          return null;
-        };
+        ..automatedTestMode = true;
       options.replay
         // Buffer mode: replay doesn't consume the network detail before the
         // test inspects it.
