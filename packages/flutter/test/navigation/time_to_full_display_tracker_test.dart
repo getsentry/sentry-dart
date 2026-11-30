@@ -156,6 +156,48 @@ void main() {
     final ttfdSpan = transaction.children.first;
     expect(ttfdSpan.endTimestamp, equals(endTimestamp));
   });
+
+  test('end timestamp before transaction start skips measurement', () async {
+    final sut = fixture.getSut();
+    final transaction = fixture.getTransaction();
+
+    await sut.track(
+      transaction: transaction,
+      ttfdEndTimestamp: fixture.startTimestamp.subtract(
+        const Duration(seconds: 1),
+      ),
+    );
+
+    final ttfdSpan = transaction.children.first;
+    expect(ttfdSpan.finished, isTrue);
+    expect(transaction.measurements, isEmpty);
+  });
+
+  test('track on finished transaction does not throw', () async {
+    final sut = fixture.getSut();
+    final transaction = fixture.getTransaction();
+    await transaction.finish();
+
+    await sut.track(
+      transaction: transaction,
+      ttfdEndTimestamp: fixture.startTimestamp,
+    );
+
+    expect(transaction.measurements, isEmpty);
+  });
+
+  test(
+    'track on finished transaction does not wait for reportFullyDisplayed',
+    () async {
+      final sut = fixture.getSut();
+      final transaction = fixture.getTransaction();
+      await transaction.finish();
+
+      unawaited(sut.track(transaction: transaction));
+
+      expect(await sut.reportFullyDisplayed(), isFalse);
+    },
+  );
 }
 
 class Fixture {

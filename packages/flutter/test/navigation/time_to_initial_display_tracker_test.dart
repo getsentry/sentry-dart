@@ -111,6 +111,21 @@ void main() {
 
       expect(transaction.measurements, isNotEmpty);
     });
+
+    test('endTimestamp before transaction start skips measurement', () async {
+      final transaction = fixture.getTransaction();
+      final endTimestamp = fixture.startTimestamp.subtract(
+        Duration(milliseconds: 100),
+      );
+
+      final ttidSpan = await sut.track(
+        transaction: transaction,
+        endTimestamp: endTimestamp,
+      );
+
+      expect(ttidSpan?.finished, isTrue);
+      expect(transaction.measurements, isEmpty);
+    });
   });
 
   test(

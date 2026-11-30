@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 // ignore: implementation_imports
 import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 import '../../sentry_flutter.dart';
+import '../utils/internal_logger.dart';
 
 @internal
 class TimeToFullDisplayTracker {
@@ -21,13 +22,18 @@ class TimeToFullDisplayTracker {
     DateTime? ttidEndTimestamp,
     DateTime? ttfdEndTimestamp,
   }) async {
-    _parentSpanId = transaction.context.spanId;
-
     final ttfdSpan = transaction.startChild(
       SentrySpanOperations.uiTimeToFullDisplay,
       description: '${transaction.name} full display',
       startTimestamp: transaction.startTimestamp,
     );
+    // The transaction can finish before TTFD starts, e.g. when the user
+    // navigates away while TTID is pending. Tracking would then wait for, and
+    // take over, the next route's report.
+    if (ttfdSpan is NoOpSentrySpan) {
+      return;
+    }
+    _parentSpanId = transaction.context.spanId;
     ttfdSpan.origin = SentryTraceOrigins.manualUiTimeToDisplay;
 
     final determinedEndTimestamp =
@@ -40,11 +46,15 @@ class TimeToFullDisplayTracker {
         ? SpanStatus.ok()
         : SpanStatus.deadlineExceeded();
 
-    // Should only add measurements if the span is successful
-    if (status == SpanStatus.ok()) {
-      final ttfdMeasurement = SentryMeasurement.timeToFullDisplay(
-        endTimestamp.difference(ttfdSpan.startTimestamp),
+    final duration = endTimestamp.difference(ttfdSpan.startTimestamp);
+    if (duration.isNegative) {
+      internalLogger.warning(
+        'TTFD end ($endTimestamp) is before its start '
+        '(${ttfdSpan.startTimestamp}), skipping measurement.',
       );
+    } else if (status == SpanStatus.ok()) {
+      // Should only add measurements if the span is successful
+      final ttfdMeasurement = SentryMeasurement.timeToFullDisplay(duration);
       transaction.setMeasurement(
         ttfdMeasurement.name,
         ttfdMeasurement.value,

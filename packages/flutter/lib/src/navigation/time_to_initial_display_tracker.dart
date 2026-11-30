@@ -8,6 +8,7 @@ import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 
 import '../../sentry_flutter.dart';
 import '../bindings/frame_callback_handler.dart';
+import '../utils/internal_logger.dart';
 
 @internal
 class TimeToInitialDisplayTracker {
@@ -39,11 +40,15 @@ class TimeToInitialDisplayTracker {
         ? SpanStatus.ok()
         : SpanStatus.deadlineExceeded();
 
-    // Should only add measurements if the span is successful
-    if (status == SpanStatus.ok()) {
-      final ttidMeasurement = SentryMeasurement.timeToInitialDisplay(
-        _endTimestamp.difference(transaction.startTimestamp),
+    final duration = _endTimestamp.difference(transaction.startTimestamp);
+    if (duration.isNegative) {
+      internalLogger.warning(
+        'TTID end ($_endTimestamp) is before its start '
+        '(${transaction.startTimestamp}), skipping measurement.',
       );
+    } else if (status == SpanStatus.ok()) {
+      // Should only add measurements if the span is successful
+      final ttidMeasurement = SentryMeasurement.timeToInitialDisplay(duration);
       transaction.setMeasurement(
         ttidMeasurement.name,
         ttidMeasurement.value,
