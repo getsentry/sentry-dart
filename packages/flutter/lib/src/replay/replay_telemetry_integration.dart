@@ -64,6 +64,10 @@ class ReplayTelemetryIntegration implements Integration<SentryFlutterOptions> {
     // Register the initial trace id. Subsequent changes are handled by the callback.
     await _native?.registerTraceId(hub.scope.propagationContext.traceId);
 
+    // close() may run during the await above, e.g. when Sentry is closed or
+    // re-initialized while init is still in flight.
+    if (_options == null) return;
+
     options.lifecycleRegistry.registerCallback<OnProcessLog>(_onProcessLog!);
     options.lifecycleRegistry.registerCallback<OnProcessMetric>(
       _onProcessMetric!,

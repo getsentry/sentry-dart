@@ -485,6 +485,41 @@ void main() {
         verifyNever(fixture.nativeBinding.registerSegmentName(any));
       });
     });
+
+    group('when closed while registering the initial trace id', () {
+      late Completer<void> registerTraceId;
+
+      setUp(() {
+        fixture.options.replay.sessionSampleRate = 0.5;
+        fixture.scope.replayId = SentryId.fromId('test-replay-id');
+        registerTraceId = Completer<void>();
+        when(
+          fixture.nativeBinding.registerTraceId(any),
+        ).thenAnswer((_) => registerTraceId.future);
+      });
+
+      test('completes without throwing', () async {
+        final sut = fixture.getSut();
+        final call = sut.call(fixture.hub, fixture.options);
+        await sut.close();
+        registerTraceId.complete();
+
+        await expectLater(call, completes);
+      });
+
+      test('does not add replay_id to logs', () async {
+        final sut = fixture.getSut();
+        final call = sut.call(fixture.hub, fixture.options);
+        await sut.close();
+        registerTraceId.complete();
+        await call;
+
+        final log = fixture.createTestLog();
+        await fixture.hub.captureLog(log);
+
+        expect(log.attributes.containsKey(_replayId), false);
+      });
+    });
   });
 }
 
