@@ -6,8 +6,9 @@ artifactProvider:
   name: none
 targets:
   - name: pub-dev
-    # This is temporarily needed because we keep the package:web dependency implicit
-    # See https://github.com/getsentry/sentry-dart/pull/2113 for more context
+    # Validation resolves dependencies with the Dart SDK in the craft Docker
+    # image, which is older than our minimum Dart SDK, so it fails.
+    # Remove once the craft image ships a Dart SDK that satisfies our constraint.
     skipValidation: true
     packages:
       packages/dart:
