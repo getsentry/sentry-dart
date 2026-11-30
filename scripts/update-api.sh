@@ -28,16 +28,8 @@ update_report() {
     --input "$package_dir" \
     --output "$raw_report"
   mkdir -p "$package_dir/api"
-  # Drop the temporary copy's path and the versions that every release bumps,
-  # so the report only changes when the API does. dart_apitool prefixes usage
-  # paths with src/ only when the checkout and the temp dir share a parent,
-  # so strip that prefix to get the same report from any checkout location.
-  jq -e '
-    del(.packageApi.packagePath, .packageApi.packageVersion)
-    | (.packageApi.packageDependencies[] | select(.packageName == "sentry"))
-      |= del(.packageVersion)
-    | .missingEntryPoints[].usages[] |= sub("^src/"; "")
-  ' "$raw_report" >"$package_dir/api/$2.api.json"
+  jq -e -f "$repo_root/scripts/update-api.jq" "$raw_report" \
+    >"$package_dir/api/$2.api.json"
 }
 
 update_report dart sentry
