@@ -12,7 +12,6 @@ on:
       - 'packages/dart/**'
       - 'packages/dio/**'
       - '!**/*.md'
-      - '!**/class-diagram.svg'
       # pana scores the README and CHANGELOG, so changing them still runs package analysis.
       # The package CHANGELOG.md is a symlink to the root one, which holds the content.
       - 'packages/dio/README.md'

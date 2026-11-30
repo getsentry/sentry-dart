@@ -172,7 +172,7 @@ test('root CHANGELOG runs only package analysis', () => {
 });
 
 test('other docs run nothing', () => {
-  const files = ['README.md', 'packages/flutter/example/README.md', 'packages/dart/class-diagram.svg'];
+  const files = ['README.md', 'packages/flutter/example/README.md', 'packages/dart/AGENTS.md'];
   assert.deepEqual(run('pull_request', filterOutputs(files)), NOTHING);
 });
 
