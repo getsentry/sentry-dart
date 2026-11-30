@@ -1,0 +1,134 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_dio",
+    "interfaceDeclarations": [
+      {
+        "name": "DioEventProcessor",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "EventProcessor"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "DioEventProcessor",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_options",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryOptions",
+                "relativePath": "lib/src/dio_event_processor.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/dio_event_processor.dart"
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_dio.dart"
+        ],
+        "relativePath": "lib/src/dio_event_processor.dart"
+      },
+      {
+        "name": "SentryDioExtension",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addSentry",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_dio_extension.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "failedRequestStatusCodes",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<SentryStatusCode>",
+                "relativePath": "lib/src/sentry_dio_extension.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "failedRequestTargets",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<String>",
+                "relativePath": "lib/src/sentry_dio_extension.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "captureFailedRequests",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool?",
+                "relativePath": "lib/src/sentry_dio_extension.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_dio_extension.dart"
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_dio.dart"
+        ],
+        "relativePath": "lib/src/sentry_dio_extension.dart"
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "dio",
+        "packageVersion": "^5.8.0"
+      },
+      {
+        "packageName": "sentry"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

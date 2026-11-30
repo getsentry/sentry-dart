@@ -1,0 +1,466 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_sqflite",
+    "interfaceDeclarations": [
+      {
+        "name": "SentryBatch",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "Batch"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryBatch",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_batch",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Batch",
+                "relativePath": "lib/src/sentry_batch.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_batch.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "dbName",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?",
+                "relativePath": "lib/src/sentry_batch.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_batch.dart"
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "int",
+            "name": "length",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_batch.dart",
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_batch.dart"
+      },
+      {
+        "name": "SentryDatabase",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "SentryDatabaseExecutor",
+          "Object",
+          "DatabaseExecutor",
+          "SqfliteDatabaseExecutor",
+          "Database"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryDatabase",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_database",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Database",
+                "relativePath": "lib/src/sentry_database.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_database.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database.dart"
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Database",
+            "name": "database",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database_executor.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SqfliteDatabase",
+            "name": "db",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "isOpen",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "path",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SqfliteTransaction?",
+            "name": "txn",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_database.dart",
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_database.dart"
+      },
+      {
+        "name": "SentrySqfliteDatabaseFactory",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "SqfliteDatabaseFactoryMixin",
+          "SqfliteDatabaseFactory",
+          "DatabaseFactory",
+          "SqfliteInvokeHandler"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentrySqfliteDatabaseFactory",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "databaseFactory",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DatabaseFactory?",
+                "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+      },
+      {
+        "name": "SentrySqfliteTransaction",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Transaction",
+          "Object",
+          "DatabaseExecutor",
+          "SqfliteDatabaseExecutor"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "typeName": "Database",
+            "name": "database",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SqfliteDatabase",
+            "name": "db",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SqfliteTransaction?",
+            "name": "txn",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_sqflite_transaction.dart"
+      }
+    ],
+    "executableDeclarations": [
+      {
+        "returnTypeName": "Future<Database>",
+        "name": "openDatabaseWithSentry",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "parameters": [
+          {
+            "isRequired": true,
+            "isNamed": false,
+            "name": "path",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "String",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "version",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "int?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "onConfigure",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "FutureOr<void> Function(Database)?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "onCreate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "FutureOr<void> Function(Database, int)?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "onUpgrade",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "FutureOr<void> Function(Database, int, int)?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "onDowngrade",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "FutureOr<void> Function(Database, int, int)?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "onOpen",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "FutureOr<void> Function(Database)?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "readOnly",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "bool",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "singleInstance",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "bool",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "hub",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "Hub?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          }
+        ],
+        "typeParameterNames": [],
+        "type": "method",
+        "isStatic": true,
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_sqflite.dart"
+      },
+      {
+        "returnTypeName": "Future<Database>",
+        "name": "openReadOnlyDatabaseWithSentry",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "parameters": [
+          {
+            "isRequired": true,
+            "isNamed": false,
+            "name": "path",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "String",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          },
+          {
+            "isRequired": false,
+            "isNamed": true,
+            "name": "hub",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "Hub?",
+            "relativePath": "lib/src/sentry_sqflite.dart"
+          }
+        ],
+        "typeParameterNames": [],
+        "type": "method",
+        "isStatic": true,
+        "entryPoints": [
+          "sentry_sqflite.dart"
+        ],
+        "relativePath": "lib/src/sentry_sqflite.dart"
+      }
+    ],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "sentry"
+      },
+      {
+        "packageName": "sqflite",
+        "packageVersion": "^2.2.8"
+      },
+      {
+        "packageName": "sqflite_common",
+        "packageVersion": "^2.0.0"
+      },
+      {
+        "packageName": "meta",
+        "packageVersion": "^1.3.0"
+      },
+      {
+        "packageName": "path",
+        "packageVersion": "^1.8.3"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

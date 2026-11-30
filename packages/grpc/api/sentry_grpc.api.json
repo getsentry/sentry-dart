@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_grpc",
+    "interfaceDeclarations": [
+      {
+        "name": "SentryGrpcInterceptor",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "ClientInterceptor",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryGrpcInterceptor",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_grpc_interceptor.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "captureFailedRequests",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool?",
+                "relativePath": "lib/src/sentry_grpc_interceptor.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableBreadcrumbs",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool",
+                "relativePath": "lib/src/sentry_grpc_interceptor.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_grpc_interceptor.dart"
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "String",
+            "name": "integrationName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_grpc_interceptor.dart",
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_grpc.dart"
+        ],
+        "relativePath": "lib/src/sentry_grpc_interceptor.dart"
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "grpc",
+        "packageVersion": ">=4.0.4 <6.0.0"
+      },
+      {
+        "packageName": "meta",
+        "packageVersion": "^1.9.0"
+      },
+      {
+        "packageName": "sentry"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

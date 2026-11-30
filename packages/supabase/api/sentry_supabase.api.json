@@ -1,0 +1,119 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_supabase",
+    "interfaceDeclarations": [
+      {
+        "name": "SentrySupabaseClient",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "BaseClient",
+          "Object",
+          "Client"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentrySupabaseClient",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableBreadcrumbs",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableTracing",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableErrors",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "client",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Client?",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "failedRequestStatusCodes",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<SentryStatusCode>?",
+                "relativePath": "lib/src/sentry_supabase_client.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_supabase_client.dart"
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_supabase.dart"
+        ],
+        "relativePath": "lib/src/sentry_supabase_client.dart"
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "http",
+        "packageVersion": "^1.3.0"
+      },
+      {
+        "packageName": "meta",
+        "packageVersion": "^1.3.0"
+      },
+      {
+        "packageName": "sentry"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

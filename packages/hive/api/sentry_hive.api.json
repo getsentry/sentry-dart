@@ -1,0 +1,231 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_hive",
+    "interfaceDeclarations": [
+      {
+        "name": "SentryBoxCollection",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "BoxCollection"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryBoxCollection",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_boxCollection",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "BoxCollection",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_box_collection.dart"
+          },
+          {
+            "returnTypeName": "Future<SentryBoxCollection>",
+            "name": "open",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "boxNames",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Set<String>",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "path",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "HiveCipher?",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?",
+                "relativePath": "lib/src/sentry_box_collection.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_box_collection.dart"
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Set<String>",
+            "name": "boxNames",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_box_collection.dart",
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "name",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_box_collection.dart",
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_hive.dart"
+        ],
+        "relativePath": "lib/src/sentry_box_collection.dart"
+      },
+      {
+        "name": "SentryHiveInterface",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": true,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "HiveInterface",
+          "TypeRegistry"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryHiveInterface",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_hive_interface.dart"
+          },
+          {
+            "returnTypeName": "void",
+            "name": "setHub",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub",
+                "relativePath": "lib/src/sentry_hive_interface.dart"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": [],
+            "relativePath": "lib/src/sentry_hive_interface.dart"
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_hive.dart"
+        ],
+        "relativePath": "lib/src/sentry_hive_interface.dart"
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [
+      {
+        "typeName": "SentryHiveInterface",
+        "name": "SentryHive",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isStatic": true,
+        "entryPoints": [
+          "sentry_hive.dart"
+        ],
+        "relativePath": "lib/sentry_hive.dart",
+        "isReadable": true,
+        "isWriteable": true
+      }
+    ],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "sentry"
+      },
+      {
+        "packageName": "hive",
+        "packageVersion": "^2.2.3"
+      },
+      {
+        "packageName": "meta",
+        "packageVersion": "^1.3.0"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}
