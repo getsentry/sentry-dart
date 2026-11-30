@@ -7,7 +7,7 @@ import 'native_sdk_lifecycle_test.dart' as e;
 import 'replay_config_test.dart' as f;
 import 'cocoa_replay_test.dart' as g;
 import 'android_replay_network_details_test.dart' as h;
-import 'cocoa_replay_network_details_test.dart' as i;
+import 'replay_network_details_leak_test.dart' as i;
 
 void main() {
   a.main();

@@ -8,10 +8,9 @@ import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-/// Verifies on iOS and macOS that captured network request/response detail
-/// (bodies and headers) stays off the breadcrumb synced to the native scope
-/// and off regular events. Cocoa replay doesn't consume Dart-captured network
-/// detail, so it must not reach native at all.
+/// Verifies on Android, iOS, and macOS that captured network request/response
+/// detail (bodies and headers) travels only in the breadcrumb hint and stays
+/// off the breadcrumb synced to the native scope and off regular events.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -28,9 +27,10 @@ void main() {
     requestBodySecret,
     responseBodySecret,
   ];
-  final isCocoa = Platform.isIOS || Platform.isMacOS;
+  // Platforms whose native `loadContexts` returns the scope's breadcrumbs.
+  final supported = Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
 
-  group('Cocoa replay network details', () {
+  group('Replay network details', () {
     late Fixture fixture;
 
     setUp(() async {
@@ -53,7 +53,7 @@ void main() {
       expect(jsonEncode(request).toLowerCase(), contains(requestSecret));
       expect(jsonEncode(response), contains(responseBodySecret));
       expect(jsonEncode(response).toLowerCase(), contains(responseSecret));
-    }, skip: !isCocoa);
+    }, skip: !supported);
 
     test('stay off the native breadcrumb and regular events', () async {
       await fixture.post(requestSecret, requestBody);
@@ -69,7 +69,7 @@ void main() {
       for (final secret in secrets) {
         expect(event, isNot(contains(secret)));
       }
-    }, skip: !isCocoa);
+    }, skip: !supported);
   });
 }
 
