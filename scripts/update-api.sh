@@ -1,7 +1,7 @@
 #!/bin/sh
-# Regenerates the public API reports of the packages published to pub.dev
-# with the dart_apitool version locked in tool/api. CI fails when the
-# committed reports are stale.
+# Regenerates the public API reports of the packages that .craft.yml publishes
+# to pub.dev, with the dart_apitool version locked in tool/api. CI fails when
+# the committed reports are stale.
 #
 # Needs jq and the Flutter SDK from .fvmrc on PATH, for example:
 #   fvm exec ./scripts/update-api.sh
@@ -17,6 +17,11 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'cleanup; exit 1' INT TERM
+
+if ! package_dirs=$(awk -f "$repo_root/scripts/update-api.awk" "$repo_root/.craft.yml"); then
+  echo "No pub-dev packages found in .craft.yml." >&2
+  exit 1
+fi
 
 dart pub get --enforce-lockfile --directory "$tool_dir"
 
@@ -37,17 +42,8 @@ update_report() {
     >"$package_dir/api/$package_name.api.json"
 }
 
-# Keep in sync with the pub-dev packages in .craft.yml.
-update_report packages/dart
-update_report packages/flutter
-update_report packages/dio
-update_report packages/drift
-update_report packages/file
-update_report packages/firebase_remote_config
-update_report packages/grpc
-update_report packages/hive
-update_report packages/isar
-update_report packages/link
-update_report packages/logging
-update_report packages/sqflite
-update_report packages/supabase
+while IFS= read -r package; do
+  update_report "$package" </dev/null
+done <<EOF
+$package_dirs
+EOF
