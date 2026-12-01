@@ -1,3 +1,5 @@
+import '../../utils/internal_logger.dart';
+
 class SentryTemplateString {
   SentryTemplateString(this.template, this.arguments);
 
@@ -31,7 +33,13 @@ class SentryTemplateString {
       return '';
     });
 
-    assert(foundPlaceholders, 'No placeholders provided in template.');
+    if (!foundPlaceholders) {
+      internalLogger.warning(
+        () =>
+            'Log template "$template" has no %s placeholders, '
+            'its ${arguments.length} argument(s) were not inserted.',
+      );
+    }
 
     return string;
   }

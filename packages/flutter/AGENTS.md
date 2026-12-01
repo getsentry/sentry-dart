@@ -7,6 +7,7 @@ Flutter SDK with native integrations across all platforms.
 `lib/sentry_flutter.dart` is the public barrel file. Changes here affect all downstream packages and users.
 
 - Every new public type must be exported from `lib/sentry_flutter.dart`
+- `api/sentry_flutter.api.json` lists this package's public API (not what it re-exports from `sentry`, which `sentry.api.json` covers), plus the Android SDK levels from `android/` — regenerate with `scripts/update-api.sh` after changing either
 
 ## Native Code
 
