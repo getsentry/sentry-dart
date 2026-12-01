@@ -746,6 +746,36 @@ void main() {
       expect(calls.last.transaction.contexts, isNot(contains('profile')));
     });
 
+    test('omits the live profile from backdated transactions', () async {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      final transaction = hub.startTransaction(
+        'previous work',
+        'task',
+        startTimestamp: DateTime.utc(2020),
+      );
+      await transaction.finish();
+      expect(
+        fixture.client.captureTransactionCalls.single.transaction.contexts,
+        isNot(contains('profile')),
+      );
+    });
+
+    test('omits the live profile from backdated streamed spans', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      final start = DateTime.utc(2020);
+      final root = hub.startIdleSpan('previous root', startTimestamp: start);
+      final child = hub.startInactiveSpan(
+        'previous child',
+        parentSpan: root,
+        startTimestamp: start,
+      );
+      child.end();
+      root.end();
+      for (final span in [root, child]) {
+        expect(span.attributes, isNot(contains('sentry.profiler_id')));
+      }
+    });
+
     test('links streamed spans independently at creation', () {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
       final root = hub.startIdleSpan('recorded');

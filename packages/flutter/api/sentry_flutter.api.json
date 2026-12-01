@@ -1981,6 +1981,28 @@
             "type": "method",
             "isStatic": true,
             "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "startProfiler",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "stopProfiler",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -2517,6 +2539,16 @@
             "name": "privacy",
             "isDeprecated": false,
             "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryProfilingOptions",
+            "name": "profiling",
+            "isDeprecated": false,
+            "isExperimental": true,
             "isStatic": false,
             "entryPoints": [],
             "isReadable": true,
@@ -3987,6 +4019,55 @@
             "entryPoints": [],
             "isReadable": true,
             "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryProfilingOptions",
+        "isDeprecated": false,
+        "isExperimental": true,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryProfilingOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "profileAppStarts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "double",
+            "name": "sessionSampleRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
           }
         ],
         "entryPoints": [

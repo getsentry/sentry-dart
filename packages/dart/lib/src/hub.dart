@@ -986,7 +986,7 @@ class Hub {
       span.setAttributes(attributes);
     }
 
-    _onRecordingSpanStarted(span);
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
   }
@@ -1046,13 +1046,19 @@ class Hub {
       _idleSpan = span;
     }
 
-    _onRecordingSpanStarted(span);
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
   }
 
-  void _onRecordingSpanStarted(RecordingSentrySpanV2 span) {
-    final profilerId = _options.profilerIdProvider?.call();
+  void _onRecordingSpanStarted(
+    RecordingSentrySpanV2 span,
+    DateTime? startTimestamp,
+  ) {
+    // The native getter only knows which profile is recording now.
+    final profilerId = startTimestamp == null
+        ? _options.profilerIdProvider?.call()
+        : null;
     if (profilerId != null) {
       span.setAttribute(
         SemanticAttributesConstants.sentryProfilerId,

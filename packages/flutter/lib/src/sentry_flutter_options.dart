@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:meta/meta.dart' as meta;
+import 'package:meta/meta.dart' as meta show internal;
+import 'package:meta/meta.dart' show experimental;
 import 'package:sentry/sentry.dart';
 
 import 'app_start/standalone/app_start_trace.dart';
@@ -364,7 +365,7 @@ class SentryFlutterOptions extends SentryOptions {
 
   /// Controls continuous profiling on iOS and macOS. When
   /// [autoInitializeNativeSdk] is false, configure profiling in Cocoa instead.
-  @meta.experimental
+  @experimental
   final profiling = SentryProfilingOptions();
 
   /// Privacy configuration for masking sensitive data in screenshots and Session Replay.

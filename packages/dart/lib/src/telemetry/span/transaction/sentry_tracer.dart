@@ -60,7 +60,9 @@ class SentryTracer extends ISentrySpan {
     Duration? autoFinishAfter,
     bool trimEnd = false,
     OnTransactionFinish? onFinish,
-  }) : profilerId = transactionContext.samplingDecision?.sampled == true
+  }) : profilerId =
+           startTimestamp == null &&
+               transactionContext.samplingDecision?.sampled == true
            ? _hub.options.profilerIdProvider?.call()
            : null {
     _rootSpan = SentrySpan(

@@ -172,7 +172,9 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
             result(nil)
 
         case "stopProfiler":
-            SentrySDK.stopProfiler()
+            if SentrySDK.internal.profiling.currentProfilerId != nil {
+                SentrySDK.stopProfiler()
+            }
             result(nil)
 
         case "pauseAppHangTracking":

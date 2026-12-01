@@ -3,10 +3,11 @@ import 'dart:ffi';
 import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, WidgetsBindingObserver;
 import 'package:meta/meta.dart';
 
 import '../../../sentry_flutter.dart';
-import '../../bindings/frame_callback_handler.dart';
 import '../../replay/replay_config.dart';
 import '../../utils/internal_logger.dart';
 import '../sentry_native_channel.dart';
@@ -16,10 +17,14 @@ import 'profile_frame.dart';
 
 @internal
 class SentryNativeCocoa extends SentryNativeChannel
+    with WidgetsBindingObserver
     implements SentryNativeProfiler {
-  final _frameHandler = DefaultFrameCallbackHandler();
+  Future<void>? _profilingSetup;
+  double? _frameRate;
+  int _lastFrameAtRateChange = -1;
   bool _recordingFrames = false;
   bool _profilingEnabled = false;
+  bool _closed = false;
   CocoaReplayRecorder? _replayRecorder;
   SentryId? _replayId;
   int _replayGeneration = 0;
@@ -86,18 +91,36 @@ class SentryNativeCocoa extends SentryNativeChannel
 
   @override
   Future<void> initProfiling() async {
-    if (!_canProfile) return;
-    if (await channel.invokeMethod<bool>('enableProfileFrames') == true) {
-      _recordingFrames = true;
-      _frameHandler.addTimingsCallback(_onTimings);
+    if (_closed) return;
+    await (_profilingSetup ??= _initProfiling());
+  }
+
+  Future<void> _initProfiling() async {
+    if (!_canProfile) {
+      // Cocoa may already be recording a manual launch profile scheduled on
+      // the previous launch, before Flutter could read the new sample rate.
+      await stopProfiler();
+      return;
     }
-    if (!options.isTracingEnabled()) return;
+    if (await channel.invokeMethod<bool>('enableProfileFrames') == true) {
+      // close() may run while Cocoa enables the tracker.
+      if (_closed) {
+        await channel.invokeMethod<void>('disableProfileFrames');
+        return;
+      }
+      _recordingFrames = true;
+      final binding = WidgetsBinding.instance;
+      binding.addObserver(this);
+      didChangeMetrics();
+      binding.addTimingsCallback(_onTimings);
+    }
+    if (_closed || !options.isTracingEnabled()) return;
 
     // Resolve once so a span can read Cocoa's current ID synchronously.
     final address = await channel.invokeMethod<int>(
       'getProfilerIdGetterAddress',
     );
-    if (address == null || address == 0) return;
+    if (_closed || address == null || address == 0) return;
     final copyId =
         Pointer<NativeFunction<Pointer<Utf8> Function()>>.fromAddress(
           address,
@@ -114,11 +137,28 @@ class SentryNativeCocoa extends SentryNativeChannel
     };
   }
 
+  @override
+  void didChangeMetrics() {
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
+    // FrameTiming has no view ID. A batch has a usable budget only when
+    // all views agree, and only for frames started after the last change.
+    final rates = dispatcher.views
+        .map((view) => view.display.refreshRate)
+        .toSet();
+    final rate = rates.singleOrNull;
+    if (rate == _frameRate) return;
+    _frameRate = rate;
+    _lastFrameAtRateChange = dispatcher.frameData.frameNumber;
+  }
+
   Future<void> _onTimings(List<FrameTiming> timings) async {
-    final views = PlatformDispatcher.instance.views;
-    if (views.isEmpty || !_recordingFrames) return;
-    final rate = views.first.display.refreshRate;
-    final frames = [for (final timing in timings) ?profileFrame(timing, rate)];
+    final rate = _frameRate;
+    if (!_recordingFrames || rate == null) return;
+    final frames = [
+      for (final timing in timings)
+        if (timing.frameNumber > _lastFrameAtRateChange)
+          ?profileFrame(timing, rate),
+    ];
     if (frames.isEmpty) return;
     try {
       await channel.invokeMethod<void>('recordProfileFrames', frames);
@@ -133,12 +173,19 @@ class SentryNativeCocoa extends SentryNativeChannel
 
   @override
   Future<void> close() async {
+    _closed = true;
     try {
+      // ignore: invalid_use_of_internal_member
+      options.profilerIdProvider = null;
       if (_recordingFrames) {
         _recordingFrames = false;
-        _frameHandler.removeTimingsCallback(_onTimings);
+        final binding = WidgetsBinding.instance;
+        binding.removeObserver(this);
+        binding.removeTimingsCallback(_onTimings);
         await channel.invokeMethod<void>('disableProfileFrames');
       }
+      // A pending enable must release its native tracker before close completes.
+      await _profilingSetup;
     } finally {
       await super.close();
     }
@@ -147,13 +194,17 @@ class SentryNativeCocoa extends SentryNativeChannel
   @override
   Future<void> startProfiler() async {
     // Without configureProfiling, Cocoa would start an unsampled profiler.
-    if (_canProfile) {
+    if (!_closed && _canProfile) {
       await channel.invokeMethod<void>('startProfiler');
     }
   }
 
   @override
-  Future<void> stopProfiler() => channel.invokeMethod<void>('stopProfiler');
+  Future<void> stopProfiler() async {
+    if (!_closed) {
+      await channel.invokeMethod<void>('stopProfiler');
+    }
+  }
 
   @override
   FutureOr<SentryId> captureReplay() async {
