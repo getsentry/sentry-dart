@@ -68,10 +68,11 @@ void main() {
       expect(() => sut.format(), throwsA(isA<AssertionError>()));
     });
 
-    test('no placeholder strings trigger assertion error', () {
+    test('no placeholder strings return template unchanged', () {
       final sut = fixture.getSut("Hello, World!", ['ignored']);
+      final result = sut.format();
 
-      expect(() => sut.format(), throwsA(isA<AssertionError>()));
+      expect(result, 'Hello, World!');
     });
 
     test('too many arguments - ignore extras', () {
