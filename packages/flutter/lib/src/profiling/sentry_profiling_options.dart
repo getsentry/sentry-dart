@@ -1,20 +1,23 @@
 import 'package:meta/meta.dart';
 
+import '../utils/internal_logger.dart';
+
 /// Experimental continuous profiling for iOS and macOS.
 @experimental
-class SentryProfilingOptions {
+final class SentryProfilingOptions {
   double _sessionSampleRate = 0;
 
   /// Fraction of foreground sessions eligible for profiling, from 0 to 1.
+  ///
   /// Defaults to 0 (disabled). Cocoa makes the sampling decision.
+  /// Values outside this range and NaN are ignored.
   double get sessionSampleRate => _sessionSampleRate;
   set sessionSampleRate(double value) {
-    if (!(value >= 0 && value <= 1)) {
-      throw ArgumentError.value(
-        value,
-        'sessionSampleRate',
-        'Must be between 0 and 1',
+    if (value.isNaN || value < 0 || value > 1) {
+      internalLogger.warning(
+        'Ignoring profiling sessionSampleRate $value. Expected a value from 0 to 1.',
       );
+      return;
     }
     _sessionSampleRate = value;
   }
