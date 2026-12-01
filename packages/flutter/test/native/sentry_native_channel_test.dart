@@ -820,12 +820,12 @@ void main() {
         channel.invokeMethod<bool>('enableProfileFrames'),
       ).thenAnswer((_) async => false);
       when(
-        channel.invokeMethod<int>('getProfilerIdCallback'),
+        channel.invokeMethod<int>('getProfilerIdGetterAddress'),
       ).thenAnswer((_) async => null);
 
       await NativeSdkIntegration(createBinding(options))(MockHub(), options);
 
-      verify(channel.invokeMethod<int>('getProfilerIdCallback')).called(1);
+      verify(channel.invokeMethod<int>('getProfilerIdGetterAddress')).called(1);
       verifyNever(channel.invokeMethod('initNativeSdk', any));
     });
 

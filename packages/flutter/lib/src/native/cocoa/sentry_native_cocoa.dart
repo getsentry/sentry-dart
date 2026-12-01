@@ -94,7 +94,9 @@ class SentryNativeCocoa extends SentryNativeChannel
     if (!options.isTracingEnabled()) return;
 
     // Resolve once so a span can read Cocoa's current ID synchronously.
-    final address = await channel.invokeMethod<int>('getProfilerIdCallback');
+    final address = await channel.invokeMethod<int>(
+      'getProfilerIdGetterAddress',
+    );
     if (address == null || address == 0) return;
     final copyId =
         Pointer<NativeFunction<Pointer<Utf8> Function()>>.fromAddress(

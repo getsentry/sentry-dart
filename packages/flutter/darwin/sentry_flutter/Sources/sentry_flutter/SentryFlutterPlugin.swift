@@ -158,9 +158,9 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
             profileFrameTracker = nil
             result(nil)
 
-        case "getProfilerIdCallback":
-            // A C calling convention keeps the getter callable from Dart FFI
-            // even when the plugin is statically linked into a release build.
+        case "getProfilerIdGetterAddress":
+            // Dart calls this getter synchronously at span start. Passing its address
+            // avoids looking up a symbol by name in statically linked release builds.
             let copyId: @convention(c) () -> UnsafeMutablePointer<CChar>? = {
                 guard let id = SentrySDK.internal.profiling.currentProfilerId else { return nil }
                 return strdup(id)
