@@ -97,6 +97,10 @@ jobs:
 
       - run: ./scripts/update-api.sh
 
+      # Without this, git diff ignores reports that the script recreated or added as untracked files.
+      - name: Include new and recreated API reports in the diff
+        run: git add --intent-to-add -- 'packages/*/api/*.api.json'
+
       - name: Check that the API reports are up to date
         id: diff
         run: git diff --exit-code -- 'packages/*/api/*.api.json'
