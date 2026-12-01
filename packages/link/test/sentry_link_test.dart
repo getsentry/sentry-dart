@@ -16,8 +16,8 @@ void main() {
       fixture = Fixture();
     });
 
-    tearDown(() {
-      fixture.hub.releaseCaptures();
+    tearDown(() async {
+      await fixture.tearDown();
     });
 
     test(
@@ -29,10 +29,7 @@ void main() {
         );
         final emitted = <Response>[];
 
-        fixture
-            .getSut()
-            .request(fixture.request, (_) => Stream.value(response))
-            .listen(emitted.add);
+        fixture.listen((_) => Stream.value(response), onData: emitted.add);
         await pumpEventQueue();
 
         expect(fixture.hub.captureEventCalls, hasLength(1));
@@ -47,10 +44,7 @@ void main() {
       );
       final errors = <Object>[];
 
-      fixture
-          .getSut()
-          .request(fixture.request, (_) => Stream.error(exception))
-          .listen(null, onError: errors.add);
+      fixture.listen((_) => Stream.error(exception), onError: errors.add);
       await pumpEventQueue();
 
       expect(fixture.hub.captureEventCalls, hasLength(1));
@@ -69,7 +63,27 @@ class Fixture {
     ),
   );
 
+  final _subscriptions = <StreamSubscription<Response>>[];
+
   Link getSut() => SentryLink.link(hub: hub);
+
+  /// Listens and records events instead of using `expectLater`, so a result
+  /// held back by a pending capture fails the test right away instead of
+  /// timing out.
+  void listen(
+    NextLink forward, {
+    void Function(Response)? onData,
+    Function? onError,
+  }) {
+    _subscriptions.add(
+      getSut().request(request, forward).listen(onData, onError: onError),
+    );
+  }
+
+  Future<void> tearDown() async {
+    await Future.wait(_subscriptions.map((s) => s.cancel()));
+    hub.releaseCaptures();
+  }
 }
 
 /// A [MockHub] whose `captureEvent` stays pending until [releaseCaptures].
