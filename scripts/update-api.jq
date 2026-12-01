@@ -11,7 +11,7 @@ del(
 # Usages start with the source file, which changes when code moves between
 # files. dart_apitool also prefixes it with src/ only when the checkout and
 # the temp dir share a parent directory.
-| .missingEntryPoints[].usages[] |= sub("^[^:]*::"; "")
+| .missingEntryPoints[].usages[] |= sub("^[^:]*\\.dart::"; "")
 
 # Source files are not API: entryPoints already says where each declaration is
 # exported from. Declaration order follows the file system's directory listing
