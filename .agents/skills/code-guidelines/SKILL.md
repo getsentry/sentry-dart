@@ -73,6 +73,17 @@ internalLogger.debug(() => 'Envelope size: ${envelope.computeSize()}');
 
 Wrap failure-prone paths during `Sentry.init` / `SentryFlutter.init` in `try/catch`, log with actionable context, and fall back so the app stays usable — SDK init must never crash the host app.
 
+### Assert vs. Log
+
+Ask: **can a caller of the public API reach this with inputs the types allow?**
+
+- **Yes → `internalLogger` and degrade gracefully.** Runtime data (log templates and arguments, payloads, user strings) is never asserted on. A debug-only assert there throws into the host app at an unrelated call site and surfaces as an SDK crash (SDK-CRASHES-DART-182: `SentryTemplateString.format` asserting on a template with no placeholders).
+- **No, only an SDK bug can → `assert`.** Internal invariants, impossible branches, misrouted platform calls (`SentryNativeChannel.init` on Android). These catch our mistakes in debug and never reach users.
+
+Option setters (`assert(maxBreadcrumbs >= 0)`) are the grey zone: deterministic, once at init. Existing ones may stay; for new options prefer log + clamp.
+
+Asserts are stripped in release, so code after one must be safe whether or not it fired — if it isn't, you need a real check, not an assert.
+
 ### Privacy
 
 - Never collect Personally Identifiable Information (PII) without checking `options.sendDefaultPii`
