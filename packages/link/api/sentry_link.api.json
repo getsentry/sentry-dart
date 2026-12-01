@@ -1,0 +1,450 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_link",
+    "interfaceDeclarations": [
+      {
+        "name": "GqlExctractors",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addGqlExtractors",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "InAppExclueds",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addSentryLinkInAppExcludes",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "LinkExceptionExtractor",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [
+          "T"
+        ],
+        "superTypeNames": [
+          "ExceptionCauseExtractor<T>",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "LinkExceptionExtractor<T>",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryGql",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Link",
+            "name": "link",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableBreadcrumbs",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "shouldStartTransaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "graphQlErrorsMarkTransactionAsFailed",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "reportExceptions",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "reportExceptionsAsBreadcrumbs",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "reportGraphQlErrors",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "reportGraphQlErrorsAsBreadcrumbs",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryOperationExtension",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Map<String, dynamic>",
+            "name": "toJson",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryRequestExtension",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Map<String, dynamic>",
+            "name": "toJson",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryRequest",
+            "name": "toSentryRequest",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryRequestSerializer",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "RequestSerializer"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryRequestSerializer",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "inner",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RequestSerializer?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "RequestSerializer",
+            "name": "inner",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryResponseExtension",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Map<String, dynamic>",
+            "name": "toJson",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryResponse",
+            "name": "toSentryResponse",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "statusCode",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "int?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      },
+      {
+        "name": "SentryResponseParser",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "ResponseParser"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryResponseParser",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "inner",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "ResponseParser?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "ResponseParser",
+            "name": "inner",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      }
+    ],
+    "executableDeclarations": [
+      {
+        "returnTypeName": "Breadcrumb? Function(Breadcrumb?, Hint)",
+        "name": "graphQlFilter",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "parameters": [
+          {
+            "isRequired": false,
+            "isNamed": false,
+            "name": "filter",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "typeName": "Breadcrumb? Function(Breadcrumb?, Hint)?"
+          }
+        ],
+        "typeParameterNames": [],
+        "type": "method",
+        "isStatic": true,
+        "entryPoints": [
+          "sentry_link.dart"
+        ]
+      }
+    ],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": null,
+    "sdkType": "dart",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "gql_error_link"
+      },
+      {
+        "packageName": "gql_exec"
+      },
+      {
+        "packageName": "gql_link"
+      },
+      {
+        "packageName": "gql"
+      },
+      {
+        "packageName": "sentry"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

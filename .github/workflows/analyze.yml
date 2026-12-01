@@ -71,14 +71,52 @@ jobs:
       package: ${{ matrix.package }}
       sdk: ${{ matrix.sdk }}
 
+  api-reports:
+    name: API reports
+    needs: changes
+    # The flutter report also records the Android SDK levels from packages/flutter/android.
+    if: needs.changes.outputs.shared == 'true' || needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read development Flutter version
+        id: toolchain
+        run: |
+          flutter_version=$(jq -er '.flutter' .fvmrc)
+          echo "flutter=$flutter_version" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
+        with:
+          flutter-version: ${{ steps.toolchain.outputs.flutter }}
+
+      - run: ./scripts/update-api.sh
+
+      # Without this, git diff ignores reports that the script recreated or added as untracked files.
+      - name: Include new and recreated API reports in the diff
+        run: git add --intent-to-add -- 'packages/*/api/*.api.json'
+
+      - name: Check that the API reports are up to date
+        id: diff
+        run: git diff --exit-code -- 'packages/*/api/*.api.json'
+
+      - if: failure() && steps.diff.outcome == 'failure'
+        run: echo "::error::The public API reports are stale. Run ./scripts/update-api.sh and commit the changes in packages/*/api."
+
   required:
     # Preserve the existing ruleset context while analysis moves into this workflow.
     name: analyze / analyze
     if: ${{ always() }}
-    needs: [changes, packages]
+    needs: [changes, packages, api-reports]
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
-      # Package analysis may be skipped, but only when change detection succeeded and chose to skip it.
-      - name: Fail unless package analysis passed or was skipped on purpose
-        if: needs.changes.result != 'success' || (needs.packages.result != 'success' && needs.packages.result != 'skipped')
+      # Package analysis and the API report check may be skipped, but only when change detection succeeded and chose to skip them.
+      - name: Fail unless package analysis and API reports passed or were skipped on purpose
+        if: needs.changes.result != 'success' || (needs.packages.result != 'success' && needs.packages.result != 'skipped') || (needs.api-reports.result != 'success' && needs.api-reports.result != 'skipped')
         run: exit 1

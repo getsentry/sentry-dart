@@ -211,6 +211,8 @@ build/
 packages/**/coverage/*
 
 pubspec.lock
+# Locks dart_apitool and its dependencies for scripts/update-api.sh.
+!/tool/api/pubspec.lock
 Podfile.lock
 
 .gradle
