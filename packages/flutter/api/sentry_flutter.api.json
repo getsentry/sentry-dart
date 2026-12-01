@@ -26,8 +26,7 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/app_start/app_start_timing.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -35,8 +34,7 @@
                 "name": "operation",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/app_start/app_start_timing.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -44,8 +42,7 @@
                 "name": "startTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/app_start/app_start_timing.dart"
+                "typeName": "DateTime"
               },
               {
                 "isRequired": true,
@@ -53,8 +50,7 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/app_start/app_start_timing.dart"
+                "typeName": "DateTime"
               },
               {
                 "isRequired": false,
@@ -62,15 +58,13 @@
                 "name": "data",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, bool>",
-                "relativePath": "lib/src/app_start/app_start_timing.dart"
+                "typeName": "Map<String, bool>"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -81,7 +75,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -92,7 +85,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -103,7 +95,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -114,7 +105,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -125,13 +115,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/app_start_timing.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/app_start/app_start_timing.dart"
+        "entryPoints": []
       },
       {
         "name": "AppStartTrace",
@@ -153,8 +141,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -168,15 +155,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "AppStartTrace",
@@ -187,8 +172,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -202,8 +186,7 @@
                 "name": "rasterInterval",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "AppStartRecordedInterval?",
-                "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+                "typeName": "AppStartRecordedInterval?"
               },
               {
                 "isRequired": false,
@@ -211,15 +194,13 @@
                 "name": "frameworkIntervals",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "List<AppStartRecordedInterval>",
-                "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+                "typeName": "List<AppStartRecordedInterval>"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -233,15 +214,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "bool",
@@ -255,15 +234,13 @@
                 "name": "startTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -274,7 +251,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -285,13 +261,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/app_start/standalone/app_start_trace.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/app_start/standalone/app_start_trace.dart"
+        "entryPoints": []
       },
       {
         "name": "BindingWrapper",
@@ -313,8 +287,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "BindingWrapper",
@@ -328,15 +301,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/bindings/binding_wrapper.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -347,13 +318,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/bindings/binding_wrapper.dart"
+        "entryPoints": []
       },
       {
         "name": "FlutterRenderer",
@@ -375,7 +344,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -386,7 +354,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -397,7 +364,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -408,7 +374,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -419,7 +384,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -430,7 +394,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -441,13 +404,11 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/renderer/renderer.dart"
+        "entryPoints": []
       },
       {
         "name": "FlutterSentryAttachment",
@@ -473,8 +434,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -482,8 +442,7 @@
                 "name": "filename",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -491,8 +450,7 @@
                 "name": "bundle",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "AssetBundle?",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "AssetBundle?"
               },
               {
                 "isRequired": false,
@@ -500,8 +458,7 @@
                 "name": "type",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -509,8 +466,7 @@
                 "name": "contentType",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -518,22 +474,19 @@
                 "name": "addToTransactions",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool?",
-                "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+                "typeName": "bool?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/attachments/flutter_sentry_attachment.dart"
+        ]
       },
       {
         "name": "FrameCallbackHandler",
@@ -558,15 +511,13 @@
                 "name": "callback",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "void Function(Duration)",
-                "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+                "typeName": "void Function(Duration)"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -580,15 +531,13 @@
                 "name": "callback",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "void Function(List<FrameTiming>)",
-                "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+                "typeName": "void Function(List<FrameTiming>)"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FrameCallbackHandler",
@@ -599,8 +548,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -614,20 +562,17 @@
                 "name": "callback",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "void Function(List<FrameTiming>)",
-                "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+                "typeName": "void Function(List<FrameTiming>)"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/bindings/frame_callback_handler.dart"
+        "entryPoints": []
       },
       {
         "name": "LoadReleaseIntegration",
@@ -650,15 +595,13 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/enrichment/load_release_integration.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/enrichment/load_release_integration.dart"
+        ]
       },
       {
         "name": "NativeAppStart",
@@ -683,15 +626,13 @@
                 "name": "json",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, dynamic>",
-                "relativePath": "lib/src/native/native_app_start.dart"
+                "typeName": "Map<String, dynamic>"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "NativeAppStart",
@@ -705,8 +646,7 @@
                 "name": "appStartTime",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "int",
-                "relativePath": "lib/src/native/native_app_start.dart"
+                "typeName": "int"
               },
               {
                 "isRequired": true,
@@ -714,8 +654,7 @@
                 "name": "pluginRegistrationTime",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "int",
-                "relativePath": "lib/src/native/native_app_start.dart"
+                "typeName": "int"
               },
               {
                 "isRequired": true,
@@ -723,8 +662,7 @@
                 "name": "isColdStart",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/native/native_app_start.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": true,
@@ -732,15 +670,13 @@
                 "name": "nativeSpanTimes",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<dynamic, dynamic>",
-                "relativePath": "lib/src/native/native_app_start.dart"
+                "typeName": "Map<dynamic, dynamic>"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -751,7 +687,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -762,7 +697,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -773,7 +707,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -784,13 +717,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/native_app_start.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/native/native_app_start.dart"
+        "entryPoints": []
       },
       {
         "name": "OnErrorIntegration",
@@ -816,15 +747,13 @@
                 "name": "dispatchWrapper",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "PlatformDispatcherWrapper?",
-                "relativePath": "lib/src/exception/on_error_integration.dart"
+                "typeName": "PlatformDispatcherWrapper?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/exception/on_error_integration.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -835,15 +764,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/exception/on_error_integration.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/exception/on_error_integration.dart"
+        ]
       },
       {
         "name": "PlatformDispatcherWrapper",
@@ -868,15 +795,13 @@
                 "name": "options",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryFlutterOptions",
-                "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+                "typeName": "SentryFlutterOptions"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "bool",
@@ -890,15 +815,13 @@
                 "name": "options",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryFlutterOptions",
-                "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+                "typeName": "SentryFlutterOptions"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "PlatformDispatcherWrapper",
@@ -912,15 +835,13 @@
                 "name": "_dispatcher",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "PlatformDispatcher?",
-                "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+                "typeName": "PlatformDispatcher?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -931,13 +852,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/bindings/platform_dispatcher_wrapper.dart"
+        "entryPoints": []
       },
       {
         "name": "RendererWrapper",
@@ -959,8 +878,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -971,13 +889,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/renderer/renderer.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/renderer/renderer.dart"
+        "entryPoints": []
       },
       {
         "name": "ReplayConfig",
@@ -1004,8 +920,7 @@
                 "name": "srcWidth",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/screen_capture/recorder_config.dart"
+                "typeName": "double"
               },
               {
                 "isRequired": true,
@@ -1013,15 +928,13 @@
                 "name": "srcHeight",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/screen_capture/recorder_config.dart"
+                "typeName": "double"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/recorder_config.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "ReplayConfig",
@@ -1035,8 +948,7 @@
                 "name": "windowWidth",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/replay/replay_config.dart"
+                "typeName": "double"
               },
               {
                 "isRequired": true,
@@ -1044,8 +956,7 @@
                 "name": "windowHeight",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/replay/replay_config.dart"
+                "typeName": "double"
               },
               {
                 "isRequired": true,
@@ -1053,8 +964,7 @@
                 "name": "width",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/replay/replay_config.dart"
+                "typeName": "double"
               },
               {
                 "isRequired": true,
@@ -1062,8 +972,7 @@
                 "name": "height",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double",
-                "relativePath": "lib/src/replay/replay_config.dart"
+                "typeName": "double"
               },
               {
                 "isRequired": false,
@@ -1071,15 +980,13 @@
                 "name": "frameRate",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "int",
-                "relativePath": "lib/src/replay/replay_config.dart"
+                "typeName": "int"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_config.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -1090,7 +997,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/scheduled_recorder_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1101,7 +1007,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1112,7 +1017,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/recorder_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1123,7 +1027,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1134,7 +1037,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1145,13 +1047,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_config.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/replay/replay_config.dart"
+        "entryPoints": []
       },
       {
         "name": "RouteObserverBreadcrumb",
@@ -1177,8 +1077,7 @@
                 "name": "navigationType",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -1186,8 +1085,7 @@
                 "name": "from",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RouteSettings?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "RouteSettings?"
               },
               {
                 "isRequired": false,
@@ -1195,8 +1093,7 @@
                 "name": "to",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RouteSettings?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "RouteSettings?"
               },
               {
                 "isRequired": false,
@@ -1204,8 +1101,7 @@
                 "name": "level",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryLevel?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "SentryLevel?"
               },
               {
                 "isRequired": false,
@@ -1213,8 +1109,7 @@
                 "name": "timestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "DateTime?"
               },
               {
                 "isRequired": false,
@@ -1222,22 +1117,19 @@
                 "name": "data",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, dynamic>?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "Map<String, dynamic>?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+        ]
       },
       {
         "name": "SentryAssetBundle",
@@ -1263,8 +1155,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/assets/sentry_asset_bundle.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -1272,8 +1163,7 @@
                 "name": "bundle",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "AssetBundle?",
-                "relativePath": "lib/src/assets/sentry_asset_bundle.dart"
+                "typeName": "AssetBundle?"
               },
               {
                 "isRequired": false,
@@ -1281,22 +1171,19 @@
                 "name": "enableStructuredDataTracing",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/assets/sentry_asset_bundle.dart"
+                "typeName": "bool"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/assets/sentry_asset_bundle.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/assets/sentry_asset_bundle.dart"
+        ]
       },
       {
         "name": "SentryDisplay",
@@ -1321,8 +1208,7 @@
                 "name": "spanId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SpanId",
-                "relativePath": "lib/src/navigation/sentry_display.dart"
+                "typeName": "SpanId"
               },
               {
                 "isRequired": false,
@@ -1330,15 +1216,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/navigation/sentry_display.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -1349,8 +1233,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -1361,15 +1244,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_display.dart"
+        ]
       },
       {
         "name": "SentryDisplayWidget",
@@ -1398,8 +1279,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+                "typeName": "Key?"
               },
               {
                 "isRequired": true,
@@ -1407,8 +1287,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -1416,15 +1295,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "_SentryDisplayWidgetState",
@@ -1438,15 +1315,13 @@
                 "name": "context",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "BuildContext",
-                "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+                "typeName": "BuildContext"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -1457,15 +1332,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+        ]
       },
       {
         "name": "SentryFeedbackForm",
@@ -1491,8 +1364,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryFeedbackForm",
@@ -1506,8 +1378,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "Key?"
               },
               {
                 "isRequired": false,
@@ -1515,8 +1386,7 @@
                 "name": "associatedEventId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryId?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "SentryId?"
               },
               {
                 "isRequired": false,
@@ -1524,8 +1394,7 @@
                 "name": "screenshot",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryAttachment?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "SentryAttachment?"
               },
               {
                 "isRequired": false,
@@ -1533,15 +1402,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -1555,8 +1422,7 @@
                 "name": "context",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "BuildContext",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "BuildContext"
               },
               {
                 "isRequired": false,
@@ -1564,8 +1430,7 @@
                 "name": "associatedEventId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryId?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "SentryId?"
               },
               {
                 "isRequired": false,
@@ -1573,8 +1438,7 @@
                 "name": "screenshot",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryAttachment?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "SentryAttachment?"
               },
               {
                 "isRequired": false,
@@ -1582,8 +1446,7 @@
                 "name": "routeSettings",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RouteSettings?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "RouteSettings?"
               },
               {
                 "isRequired": false,
@@ -1591,15 +1454,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -1610,7 +1471,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -1621,7 +1481,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1632,15 +1491,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_form.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/feedback/sentry_feedback_form.dart"
+        ]
       },
       {
         "name": "SentryFeedbackOptions",
@@ -1662,8 +1519,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -1674,7 +1530,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1685,7 +1540,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1696,7 +1550,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1707,7 +1560,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1718,7 +1570,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1729,7 +1580,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1740,7 +1590,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1751,7 +1600,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1762,7 +1610,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1773,7 +1620,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1784,7 +1630,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1795,7 +1640,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1806,7 +1650,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1817,7 +1660,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1828,7 +1670,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1839,7 +1680,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1850,7 +1690,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1861,7 +1700,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1872,7 +1710,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1883,7 +1720,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1894,7 +1730,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1905,7 +1740,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1916,7 +1750,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1927,7 +1760,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1938,7 +1770,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1949,7 +1780,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1960,7 +1790,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1971,7 +1800,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -1982,13 +1810,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/feedback/sentry_feedback_options.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/feedback/sentry_feedback_options.dart"
+        "entryPoints": []
       },
       {
         "name": "SentryFlutter",
@@ -2010,8 +1836,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryDisplay?",
@@ -2025,15 +1850,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_flutter.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -2044,8 +1867,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2056,8 +1878,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "ISentrySpan?",
@@ -2068,8 +1889,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentrySpanV2?",
@@ -2080,8 +1900,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2095,8 +1914,7 @@
                 "name": "optionsConfiguration",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "FutureOr<void> Function(SentryFlutterOptions)",
-                "relativePath": "lib/src/sentry_flutter.dart"
+                "typeName": "FutureOr<void> Function(SentryFlutterOptions)"
               },
               {
                 "isRequired": false,
@@ -2104,8 +1922,7 @@
                 "name": "appRunner",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "FutureOr<void> Function()?",
-                "relativePath": "lib/src/sentry_flutter.dart"
+                "typeName": "FutureOr<void> Function()?"
               },
               {
                 "isRequired": false,
@@ -2113,15 +1930,13 @@
                 "name": "options",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryFlutterOptions?",
-                "relativePath": "lib/src/sentry_flutter.dart"
+                "typeName": "SentryFlutterOptions?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2132,8 +1947,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2144,8 +1958,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2156,8 +1969,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -2168,8 +1980,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -2180,7 +1991,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2191,15 +2001,13 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/sentry_flutter.dart"
+        ]
       },
       {
         "name": "SentryFlutterOptions",
@@ -2225,8 +2033,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/sentry_flutter_options.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -2234,8 +2041,7 @@
                 "name": "isEnabled",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool Function(T)?",
-                "relativePath": "lib/src/sentry_flutter_options.dart"
+                "typeName": "bool Function(T)?"
               }
             ],
             "typeParameterNames": [
@@ -2243,8 +2049,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -2255,8 +2060,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryFlutterOptions",
@@ -2270,8 +2074,7 @@
                 "name": "dsn",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sentry_flutter_options.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -2279,8 +2082,7 @@
                 "name": "platform",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Platform?",
-                "relativePath": "lib/src/sentry_flutter_options.dart"
+                "typeName": "Platform?"
               },
               {
                 "isRequired": false,
@@ -2288,15 +2090,13 @@
                 "name": "checker",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RuntimeChecker?",
-                "relativePath": "lib/src/sentry_flutter_options.dart"
+                "typeName": "RuntimeChecker?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -2307,8 +2107,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -2319,8 +2118,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -2331,7 +2129,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2342,7 +2139,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2353,7 +2149,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2364,7 +2159,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2375,7 +2169,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2386,7 +2179,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2397,7 +2189,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2408,7 +2199,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2419,7 +2209,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2430,7 +2219,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2441,7 +2229,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2452,7 +2239,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2463,7 +2249,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2474,7 +2259,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2485,7 +2269,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2496,7 +2279,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2507,7 +2289,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2518,7 +2299,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2529,7 +2309,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2540,7 +2319,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2551,7 +2329,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2562,7 +2339,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2573,7 +2349,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2584,7 +2359,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2595,7 +2369,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2606,7 +2379,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2617,7 +2389,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2628,7 +2399,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2639,7 +2409,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2650,7 +2419,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2661,7 +2429,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2672,7 +2439,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2683,7 +2449,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2694,7 +2459,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -2705,7 +2469,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2716,7 +2479,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2727,7 +2489,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2738,7 +2499,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2749,7 +2509,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2760,7 +2519,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -2771,7 +2529,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2782,7 +2539,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2793,7 +2549,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2804,7 +2559,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -2815,7 +2569,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2826,7 +2579,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2837,7 +2589,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2848,7 +2599,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2859,7 +2609,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2870,7 +2619,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2881,7 +2629,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -2892,15 +2639,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_flutter_options.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/sentry_flutter_options.dart"
+        ]
       },
       {
         "name": "SentryFlutterWeb",
@@ -2925,15 +2670,13 @@
                 "name": "call",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "MethodCall",
-                "relativePath": "lib/sentry_flutter_web.dart"
+                "typeName": "MethodCall"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/sentry_flutter_web.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryFlutterWeb",
@@ -2944,8 +2687,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/sentry_flutter_web.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -2959,22 +2701,19 @@
                 "name": "registrar",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Registrar",
-                "relativePath": "lib/sentry_flutter_web.dart"
+                "typeName": "Registrar"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/sentry_flutter_web.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter_web.dart"
-        ],
-        "relativePath": "lib/sentry_flutter_web.dart"
+        ]
       },
       {
         "name": "SentryMask",
@@ -3003,8 +2742,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/screen_capture/sentry_mask_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -3012,15 +2750,13 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/screen_capture/sentry_mask_widget.dart"
+                "typeName": "Key?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_mask_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -3031,15 +2767,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_mask_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_mask_widget.dart"
+        ]
       },
       {
         "name": "SentryMaskingDecision",
@@ -3061,7 +2795,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3072,7 +2805,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3083,7 +2815,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3094,15 +2825,13 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/masking_config.dart"
+        ]
       },
       {
         "name": "SentryMaskingRule",
@@ -3129,15 +2858,13 @@
                 "name": "widget",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/screen_capture/masking_config.dart"
+                "typeName": "Widget"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryMaskingRule<T>",
@@ -3151,8 +2878,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/screen_capture/masking_config.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -3160,15 +2886,13 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/screen_capture/masking_config.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryMaskingDecision",
@@ -3182,8 +2906,7 @@
                 "name": "element",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Element",
-                "relativePath": "lib/src/screen_capture/masking_config.dart"
+                "typeName": "Element"
               },
               {
                 "isRequired": true,
@@ -3191,15 +2914,13 @@
                 "name": "widget",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "T",
-                "relativePath": "lib/src/screen_capture/masking_config.dart"
+                "typeName": "T"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -3210,7 +2931,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3221,13 +2941,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/masking_config.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/screen_capture/masking_config.dart"
+        "entryPoints": []
       },
       {
         "name": "SentryNativeBinding",
@@ -3252,8 +2970,7 @@
                 "name": "breadcrumb",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Breadcrumb",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "Breadcrumb"
               },
               {
                 "isRequired": false,
@@ -3261,8 +2978,7 @@
                 "name": "networkRequestDetail",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, dynamic>?",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "Map<String, dynamic>?"
               },
               {
                 "isRequired": false,
@@ -3270,15 +2986,13 @@
                 "name": "networkResponseDetail",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, dynamic>?",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "Map<String, dynamic>?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3292,15 +3006,13 @@
                 "name": "envelopeData",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Uint8List",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "Uint8List"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<SentryId>",
@@ -3311,8 +3023,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3323,8 +3034,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3338,15 +3048,13 @@
                 "name": "envelope",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryEnvelope",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SentryEnvelope"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3357,8 +3065,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3369,8 +3076,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<int?>",
@@ -3381,8 +3087,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<NativeAppStart?>",
@@ -3393,8 +3098,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3405,8 +3109,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<Map<dynamic, dynamic>?>",
@@ -3417,8 +3120,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3432,15 +3134,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "Hub"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<Map<String, dynamic>?>",
@@ -3451,8 +3151,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<List<DebugImage>?>",
@@ -3466,15 +3165,13 @@
                 "name": "stackTrace",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryStackTrace",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SentryStackTrace"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3485,8 +3182,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryNativeBinding",
@@ -3497,8 +3193,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3509,8 +3204,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3521,8 +3215,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3533,8 +3226,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3548,15 +3240,13 @@
                 "name": "segmentName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3570,15 +3260,13 @@
                 "name": "traceId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryId",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SentryId"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3592,15 +3280,13 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3614,15 +3300,13 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3636,15 +3320,13 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3655,8 +3337,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3667,8 +3348,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3679,8 +3359,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3694,8 +3373,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -3703,15 +3381,13 @@
                 "name": "value",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "dynamic",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "dynamic"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3725,8 +3401,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -3734,15 +3409,13 @@
                 "name": "value",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "dynamic",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "dynamic"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3756,15 +3429,13 @@
                 "name": "config",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "ReplayConfig",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "ReplayConfig"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3778,8 +3449,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -3787,15 +3457,13 @@
                 "name": "value",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3809,8 +3477,7 @@
                 "name": "traceId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryId",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SentryId"
               },
               {
                 "isRequired": true,
@@ -3818,15 +3485,13 @@
                 "name": "spanId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SpanId",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SpanId"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3840,15 +3505,13 @@
                 "name": "user",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryUser?",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "SentryUser?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3859,8 +3522,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3871,8 +3533,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3886,15 +3547,13 @@
                 "name": "ignoreDuration",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "bool"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3905,8 +3564,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3920,8 +3578,7 @@
                 "name": "errors",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "int?",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "int?"
               },
               {
                 "isRequired": false,
@@ -3929,15 +3586,13 @@
                 "name": "status",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "FutureOr<void>",
@@ -3951,15 +3606,13 @@
                 "name": "unhandled",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/native/sentry_native_binding.dart"
+                "typeName": "bool"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -3970,7 +3623,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3981,7 +3633,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -3992,7 +3643,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4003,7 +3653,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4014,7 +3663,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4025,7 +3673,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4036,13 +3683,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/native/sentry_native_binding.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/native/sentry_native_binding.dart"
+        "entryPoints": []
       },
       {
         "name": "SentryNavigatorObserver",
@@ -4069,8 +3714,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -4078,8 +3722,7 @@
                 "name": "enableAutoTransactions",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -4087,8 +3730,7 @@
                 "name": "enableNewTraceOnNavigation",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -4096,8 +3738,7 @@
                 "name": "autoFinishAfter",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Duration",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "Duration"
               },
               {
                 "isRequired": false,
@@ -4105,8 +3746,7 @@
                 "name": "setRouteNameAsTransaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -4114,8 +3754,7 @@
                 "name": "routeNameExtractor",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RouteSettings? Function(RouteSettings?)?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "RouteSettings? Function(RouteSettings?)?"
               },
               {
                 "isRequired": false,
@@ -4123,8 +3762,7 @@
                 "name": "additionalInfoProvider",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Map<String, dynamic>? Function(RouteSettings?, RouteSettings?)?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "Map<String, dynamic>? Function(RouteSettings?, RouteSettings?)?"
               },
               {
                 "isRequired": false,
@@ -4132,15 +3770,13 @@
                 "name": "ignoreRoutes",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "List<String>?",
-                "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+                "typeName": "List<String>?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4151,7 +3787,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_navigator_observer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4162,7 +3797,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_navigator_observer.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4173,15 +3807,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_navigator_observer.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+        ]
       },
       {
         "name": "SentryPrivacyOptions",
@@ -4206,8 +3838,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -4215,8 +3846,7 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [
@@ -4224,8 +3854,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -4239,8 +3868,7 @@
                 "name": "shouldMask",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryMaskingDecision Function(Element, T)",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "SentryMaskingDecision Function(Element, T)"
               },
               {
                 "isRequired": false,
@@ -4248,8 +3876,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -4257,8 +3884,7 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [
@@ -4266,8 +3892,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryPrivacyOptions",
@@ -4278,8 +3903,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Map<String, dynamic>",
@@ -4290,8 +3914,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -4305,8 +3928,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -4314,8 +3936,7 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [
@@ -4323,8 +3944,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4335,7 +3955,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4346,7 +3965,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4357,7 +3975,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4368,15 +3985,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_privacy_options.dart"
+        ]
       },
       {
         "name": "SentryReplay",
@@ -4398,8 +4013,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryReplay",
@@ -4410,8 +4024,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4422,8 +4035,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4434,8 +4046,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4446,8 +4057,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4458,8 +4068,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4470,8 +4079,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4482,8 +4090,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -4494,15 +4101,13 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_api.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/replay/replay_api.dart"
+        ]
       },
       {
         "name": "SentryReplayOptions",
@@ -4524,8 +4129,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4536,7 +4140,6 @@
             "isExperimental": true,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4547,7 +4150,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4558,7 +4160,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4569,7 +4170,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4580,7 +4180,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4591,7 +4190,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4602,7 +4200,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4613,7 +4210,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4624,7 +4220,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": true
           },
@@ -4635,15 +4230,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/sentry_replay_options.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/replay/sentry_replay_options.dart"
+        ]
       },
       {
         "name": "SentryReplayQuality",
@@ -4665,7 +4258,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4676,7 +4268,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4687,7 +4278,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4698,15 +4288,13 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/replay/replay_quality.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/replay/replay_quality.dart"
+        ]
       },
       {
         "name": "SentryScreenshotQuality",
@@ -4729,8 +4317,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4741,7 +4328,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4752,7 +4338,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4763,7 +4348,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4774,7 +4358,6 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4785,15 +4368,13 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screenshot/sentry_screenshot_quality.dart"
+        ]
       },
       {
         "name": "SentryScreenshotWidget",
@@ -4822,8 +4403,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -4831,15 +4411,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4850,7 +4428,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4861,15 +4438,13 @@
             "isExperimental": false,
             "isStatic": true,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+        ]
       },
       {
         "name": "SentryScreenshotWidgetStatus",
@@ -4894,15 +4469,13 @@
                 "name": "other",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryScreenshotWidgetStatus",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "SentryScreenshotWidgetStatus"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryScreenshotWidgetStatus",
@@ -4916,8 +4489,7 @@
                 "name": "size",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Size?",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "Size?"
               },
               {
                 "isRequired": true,
@@ -4925,8 +4497,7 @@
                 "name": "pixelRatio",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "double?",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "double?"
               },
               {
                 "isRequired": true,
@@ -4934,15 +4505,13 @@
                 "name": "orientation",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Orientation?",
-                "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+                "typeName": "Orientation?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -4953,7 +4522,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4964,7 +4532,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -4975,15 +4542,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+        ]
       },
       {
         "name": "SentryUnmask",
@@ -5012,8 +4577,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/screen_capture/sentry_unmask_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -5021,15 +4585,13 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/screen_capture/sentry_unmask_widget.dart"
+                "typeName": "Key?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_unmask_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5040,15 +4602,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/screen_capture/sentry_unmask_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_unmask_widget.dart"
+        ]
       },
       {
         "name": "SentryUserInteractionWidget",
@@ -5077,8 +4637,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart"
+                "typeName": "Key?"
               },
               {
                 "isRequired": true,
@@ -5086,8 +4645,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -5095,15 +4653,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5114,15 +4670,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/user_interaction/sentry_user_interaction_widget.dart"
+        ]
       },
       {
         "name": "SentryWidget",
@@ -5151,8 +4705,7 @@
                 "name": "key",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Key?",
-                "relativePath": "lib/src/sentry_widget.dart"
+                "typeName": "Key?"
               },
               {
                 "isRequired": true,
@@ -5160,8 +4713,7 @@
                 "name": "child",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/sentry_widget.dart"
+                "typeName": "Widget"
               },
               {
                 "isRequired": false,
@@ -5169,15 +4721,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_widget.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5188,15 +4738,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_widget.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/sentry_widget.dart"
+        ]
       },
       {
         "name": "SentryWidgetsFlutterBinding",
@@ -5231,8 +4779,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryWidgetsFlutterBinding",
@@ -5243,8 +4790,7 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5255,8 +4801,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5267,8 +4812,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5279,7 +4823,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5290,7 +4833,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5301,15 +4843,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/bindings/binding_wrapper.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/bindings/binding_wrapper.dart"
+        ]
       },
       {
         "name": "TimeToDisplayTracker",
@@ -5331,8 +4871,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5346,8 +4885,7 @@
                 "name": "transaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryTracer",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "SentryTracer"
               },
               {
                 "isRequired": true,
@@ -5355,15 +4893,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5374,8 +4910,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "TimeToDisplayTracker",
@@ -5389,8 +4924,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -5398,8 +4932,7 @@
                 "name": "ttidTracker",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "TimeToInitialDisplayTracker?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "TimeToInitialDisplayTracker?"
               },
               {
                 "isRequired": false,
@@ -5407,8 +4940,7 @@
                 "name": "ttfdTracker",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "TimeToFullDisplayTracker?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "TimeToFullDisplayTracker?"
               },
               {
                 "isRequired": true,
@@ -5416,15 +4948,13 @@
                 "name": "options",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryFlutterOptions",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "SentryFlutterOptions"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5438,15 +4968,13 @@
                 "name": "startTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5460,15 +4988,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "DateTime"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5479,8 +5005,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5494,8 +5019,7 @@
                 "name": "spanId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SpanId?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "SpanId?"
               },
               {
                 "isRequired": false,
@@ -5503,15 +5027,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "bool",
@@ -5525,15 +5047,13 @@
                 "name": "routeName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5547,8 +5067,7 @@
                 "name": "transaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "ISentrySpan",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "ISentrySpan"
               },
               {
                 "isRequired": false,
@@ -5556,15 +5075,13 @@
                 "name": "ttidEndTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5575,7 +5092,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5586,7 +5102,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5597,7 +5112,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5608,13 +5122,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker.dart",
             "isReadable": true,
             "isWriteable": true
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/navigation/time_to_display_tracker.dart"
+        "entryPoints": []
       },
       {
         "name": "TimeToDisplayTrackerV2",
@@ -5636,8 +5148,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5648,8 +5159,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5660,8 +5170,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "TimeToDisplayTrackerV2",
@@ -5675,8 +5184,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -5684,15 +5192,13 @@
                 "name": "frameCallbackHandler",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "FrameCallbackHandler?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "FrameCallbackHandler?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5706,15 +5212,13 @@
                 "name": "startTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "void",
@@ -5728,15 +5232,13 @@
                 "name": "spanId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SpanId",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "SpanId"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "bool",
@@ -5750,15 +5252,13 @@
                 "name": "routeName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentrySpanV2",
@@ -5772,8 +5272,7 @@
                 "name": "startTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "DateTime?"
               },
               {
                 "isRequired": false,
@@ -5781,15 +5280,13 @@
                 "name": "ttidEndTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentrySpanV2",
@@ -5803,15 +5300,13 @@
                 "name": "routeName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+                "typeName": "String"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -5822,7 +5317,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5833,7 +5327,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -5844,13 +5337,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/navigation/time_to_display_tracker_v2.dart"
+        "entryPoints": []
       },
       {
         "name": "TimeToFullDisplayTracker",
@@ -5872,8 +5363,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "TimeToFullDisplayTracker",
@@ -5887,15 +5377,13 @@
                 "name": "_autoFinishAfter",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Duration",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "Duration"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<bool>",
@@ -5909,8 +5397,7 @@
                 "name": "spanId",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SpanId?",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "SpanId?"
               },
               {
                 "isRequired": false,
@@ -5918,15 +5405,13 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -5940,8 +5425,7 @@
                 "name": "transaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryTracer",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "SentryTracer"
               },
               {
                 "isRequired": false,
@@ -5949,8 +5433,7 @@
                 "name": "ttidEndTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "DateTime?"
               },
               {
                 "isRequired": false,
@@ -5958,20 +5441,17 @@
                 "name": "ttfdEndTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/navigation/time_to_full_display_tracker.dart"
+        "entryPoints": []
       },
       {
         "name": "TimeToInitialDisplayTracker",
@@ -5993,8 +5473,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "TimeToInitialDisplayTracker",
@@ -6008,15 +5487,13 @@
                 "name": "frameCallbackHandler",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "FrameCallbackHandler?",
-                "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+                "typeName": "FrameCallbackHandler?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<ISentrySpan?>",
@@ -6030,8 +5507,7 @@
                 "name": "transaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryTracer",
-                "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+                "typeName": "SentryTracer"
               },
               {
                 "isRequired": false,
@@ -6039,20 +5515,17 @@
                 "name": "endTimestamp",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DateTime?",
-                "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+                "typeName": "DateTime?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/navigation/time_to_initial_display_tracker.dart"
+        "entryPoints": []
       },
       {
         "name": "UserInteractionWidgetTypes",
@@ -6077,8 +5550,7 @@
                 "name": "name",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -6086,8 +5558,7 @@
                 "name": "isEnabled",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool Function(T)?",
-                "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+                "typeName": "bool Function(T)?"
               }
             ],
             "typeParameterNames": [
@@ -6095,8 +5566,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "String?",
@@ -6110,15 +5580,13 @@
                 "name": "widget",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Widget",
-                "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+                "typeName": "Widget"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "UserInteractionWidgetTypes",
@@ -6129,13 +5597,11 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/user_interaction/user_interaction_widget_types.dart"
+        "entryPoints": []
       },
       {
         "name": "WebSessionHandler",
@@ -6160,15 +5626,13 @@
                 "name": "_native",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryNativeBinding",
-                "relativePath": "lib/src/sessions/web_session_handler.dart"
+                "typeName": "SentryNativeBinding"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sessions/web_session_handler.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -6182,8 +5646,7 @@
                 "name": "from",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sessions/web_session_handler.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -6191,15 +5654,13 @@
                 "name": "to",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sessions/web_session_handler.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sessions/web_session_handler.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<void>",
@@ -6213,20 +5674,17 @@
                 "name": "event",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryEvent",
-                "relativePath": "lib/src/sessions/web_session_handler.dart"
+                "typeName": "SentryEvent"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sessions/web_session_handler.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/sessions/web_session_handler.dart"
+        "entryPoints": []
       },
       {
         "name": "_SentryDisplayWidgetState",
@@ -6250,13 +5708,11 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
-        "entryPoints": [],
-        "relativePath": "lib/src/navigation/sentry_display_widget.dart"
+        "entryPoints": []
       }
     ],
     "executableDeclarations": [],
@@ -6269,8 +5725,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+        ]
       },
       {
         "name": "BeforeCaptureCallback",
@@ -6279,8 +5734,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/sentry_flutter_options.dart"
+        ]
       },
       {
         "name": "ErrorCallback",
@@ -6289,8 +5743,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/exception/on_error_integration.dart"
+        ]
       },
       {
         "name": "FlutterOptionsConfiguration",
@@ -6299,8 +5752,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/sentry_flutter.dart"
+        ]
       },
       {
         "name": "RouteNameExtractor",
@@ -6309,8 +5761,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/navigation/sentry_navigator_observer.dart"
+        ]
       },
       {
         "name": "SentryScreenshotWidgetOnBuildCallback",
@@ -6319,8 +5770,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_flutter.dart"
-        ],
-        "relativePath": "lib/src/screen_capture/sentry_screenshot_widget.dart"
+        ]
       }
     ],
     "semantics": [
@@ -6339,28 +5789,22 @@
         "packageName": "sentry"
       },
       {
-        "packageName": "package_info_plus",
-        "packageVersion": ">=1.0.0"
+        "packageName": "package_info_plus"
       },
       {
-        "packageName": "meta",
-        "packageVersion": "^1.3.0"
+        "packageName": "meta"
       },
       {
-        "packageName": "ffi",
-        "packageVersion": "^2.0.0"
+        "packageName": "ffi"
       },
       {
-        "packageName": "web",
-        "packageVersion": "^1.1.0"
+        "packageName": "web"
       },
       {
-        "packageName": "jni",
-        "packageVersion": "^1.1.0"
+        "packageName": "jni"
       },
       {
-        "packageName": "http",
-        "packageVersion": ">=0.13.0 <2.0.0"
+        "packageName": "http"
       }
     ]
   },
@@ -6368,153 +5812,153 @@
     {
       "type": "interface",
       "usages": [
-        "app_start/standalone/app_start_trace.dart::AppStartTrace::recordFirstFrame::frameworkIntervals",
-        "app_start/standalone/app_start_trace.dart::AppStartTrace::recordFirstFrame::rasterInterval"
+        "AppStartTrace::recordFirstFrame::frameworkIntervals",
+        "AppStartTrace::recordFirstFrame::rasterInterval"
       ],
       "name": "AppStartRecordedInterval"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::standaloneAppStartTrace",
-        "sentry_flutter_options.dart::SentryFlutterOptions::standaloneAppStartTrace"
+        "SentryFlutterOptions::standaloneAppStartTrace",
+        "SentryFlutterOptions::standaloneAppStartTrace"
       ],
       "name": "AppStartTrace"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::bindingUtils",
-        "sentry_flutter_options.dart::SentryFlutterOptions::bindingUtils"
+        "SentryFlutterOptions::bindingUtils",
+        "SentryFlutterOptions::bindingUtils"
       ],
       "name": "BindingWrapper"
     },
     {
       "type": "interface",
       "usages": [
-        "renderer/renderer.dart::FlutterRenderer::canvasKit",
-        "renderer/renderer.dart::FlutterRenderer::html",
-        "renderer/renderer.dart::FlutterRenderer::impeller",
-        "renderer/renderer.dart::FlutterRenderer::skia",
-        "renderer/renderer.dart::FlutterRenderer::skwasm",
-        "renderer/renderer.dart::FlutterRenderer::unknown",
-        "renderer/renderer.dart::FlutterRenderer::values",
-        "renderer/renderer.dart::RendererWrapper::renderer"
+        "FlutterRenderer::canvasKit",
+        "FlutterRenderer::html",
+        "FlutterRenderer::impeller",
+        "FlutterRenderer::skia",
+        "FlutterRenderer::skwasm",
+        "FlutterRenderer::unknown",
+        "FlutterRenderer::values",
+        "RendererWrapper::renderer"
       ],
       "name": "FlutterRenderer"
     },
     {
       "type": "interface",
       "usages": [
-        "navigation/time_to_display_tracker_v2.dart::TimeToDisplayTrackerV2::new::frameCallbackHandler",
-        "navigation/time_to_initial_display_tracker.dart::TimeToInitialDisplayTracker::new::frameCallbackHandler"
+        "TimeToDisplayTrackerV2::new::frameCallbackHandler",
+        "TimeToInitialDisplayTracker::new::frameCallbackHandler"
       ],
       "name": "FrameCallbackHandler"
     },
     {
       "type": "interface",
       "usages": [
-        "native/native_app_start.dart::NativeAppStart::fromJson",
-        "native/sentry_native_binding.dart::SentryNativeBinding::fetchNativeAppStart"
+        "NativeAppStart::fromJson",
+        "SentryNativeBinding::fetchNativeAppStart"
       ],
       "name": "NativeAppStart"
     },
     {
       "type": "interface",
       "usages": [
-        "exception/on_error_integration.dart::OnErrorIntegration::dispatchWrapper",
-        "exception/on_error_integration.dart::OnErrorIntegration::dispatchWrapper",
-        "exception/on_error_integration.dart::OnErrorIntegration::new::dispatchWrapper"
+        "OnErrorIntegration::dispatchWrapper",
+        "OnErrorIntegration::dispatchWrapper",
+        "OnErrorIntegration::new::dispatchWrapper"
       ],
       "name": "PlatformDispatcherWrapper"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::rendererWrapper",
-        "sentry_flutter_options.dart::SentryFlutterOptions::rendererWrapper"
+        "SentryFlutterOptions::rendererWrapper",
+        "SentryFlutterOptions::rendererWrapper"
       ],
       "name": "RendererWrapper"
     },
     {
       "type": "interface",
       "usages": [
-        "native/sentry_native_binding.dart::SentryNativeBinding::setReplayConfig::config"
+        "SentryNativeBinding::setReplayConfig::config"
       ],
       "name": "ReplayConfig"
     },
     {
       "type": "interface",
       "usages": [
-        "feedback/sentry_feedback_form.dart::SentryFeedbackForm::options",
-        "sentry_flutter_options.dart::SentryFlutterOptions::feedback"
+        "SentryFeedbackForm::options",
+        "SentryFlutterOptions::feedback"
       ],
       "name": "SentryFeedbackOptions"
     },
     {
       "type": "interface",
       "usages": [
-        "screen_capture/sentry_privacy_options.dart::SentryPrivacyOptions::userMaskingRules"
+        "SentryPrivacyOptions::userMaskingRules"
       ],
       "name": "SentryMaskingRule"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter.dart::SentryFlutter::native",
-        "sentry_flutter.dart::SentryFlutter::native",
-        "sessions/web_session_handler.dart::WebSessionHandler::new::_native"
+        "SentryFlutter::native",
+        "SentryFlutter::native",
+        "WebSessionHandler::new::_native"
       ],
       "name": "SentryNativeBinding"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::timeToDisplayTracker",
-        "sentry_flutter_options.dart::SentryFlutterOptions::timeToDisplayTracker"
+        "SentryFlutterOptions::timeToDisplayTracker",
+        "SentryFlutterOptions::timeToDisplayTracker"
       ],
       "name": "TimeToDisplayTracker"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::timeToDisplayTrackerV2",
-        "sentry_flutter_options.dart::SentryFlutterOptions::timeToDisplayTrackerV2"
+        "SentryFlutterOptions::timeToDisplayTrackerV2",
+        "SentryFlutterOptions::timeToDisplayTrackerV2"
       ],
       "name": "TimeToDisplayTrackerV2"
     },
     {
       "type": "interface",
       "usages": [
-        "navigation/time_to_display_tracker.dart::TimeToDisplayTracker::new::ttfdTracker"
+        "TimeToDisplayTracker::new::ttfdTracker"
       ],
       "name": "TimeToFullDisplayTracker"
     },
     {
       "type": "interface",
       "usages": [
-        "navigation/time_to_display_tracker.dart::TimeToDisplayTracker::new::ttidTracker"
+        "TimeToDisplayTracker::new::ttidTracker"
       ],
       "name": "TimeToInitialDisplayTracker"
     },
     {
       "type": "interface",
       "usages": [
-        "sentry_flutter_options.dart::SentryFlutterOptions::userInteractionWidgetTypes"
+        "SentryFlutterOptions::userInteractionWidgetTypes"
       ],
       "name": "UserInteractionWidgetTypes"
     },
     {
       "type": "interface",
       "usages": [
-        "navigation/sentry_navigator_observer.dart::SentryNavigatorObserver::webSessionHandler"
+        "SentryNavigatorObserver::webSessionHandler"
       ],
       "name": "WebSessionHandler"
     },
     {
       "type": "interface",
       "usages": [
-        "navigation/sentry_display_widget.dart::SentryDisplayWidget::of"
+        "SentryDisplayWidget::of"
       ],
       "name": "_SentryDisplayWidgetState"
     }

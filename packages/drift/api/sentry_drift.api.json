@@ -27,8 +27,7 @@
                 "name": "databaseName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/sentry_query_interceptor.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -36,15 +35,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_query_interceptor.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_query_interceptor.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -55,15 +52,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_query_interceptor.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_drift.dart"
-        ],
-        "relativePath": "lib/src/sentry_query_interceptor.dart"
+        ]
       },
       {
         "name": "SentrySpanHelper",
@@ -88,8 +83,7 @@
                 "name": "execute",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Future<T> Function()",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "Future<T> Function()"
               }
             ],
             "typeParameterNames": [
@@ -97,8 +91,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<T>",
@@ -112,8 +105,7 @@
                 "name": "description",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": true,
@@ -121,8 +113,7 @@
                 "name": "execute",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Future<T> Function()",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "Future<T> Function()"
               },
               {
                 "isRequired": false,
@@ -130,8 +121,7 @@
                 "name": "dbName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "String?"
               },
               {
                 "isRequired": false,
@@ -139,8 +129,7 @@
                 "name": "operation",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [
@@ -148,8 +137,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "T",
@@ -163,8 +151,7 @@
                 "name": "execute",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "T Function()",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "T Function()"
               },
               {
                 "isRequired": false,
@@ -172,8 +159,7 @@
                 "name": "dbName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [
@@ -181,8 +167,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "Future<T>",
@@ -196,8 +181,7 @@
                 "name": "execute",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Future<T> Function()",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "Future<T> Function()"
               }
             ],
             "typeParameterNames": [
@@ -205,8 +189,7 @@
             ],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentrySpanHelper",
@@ -220,8 +203,7 @@
                 "name": "_origin",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "String"
               },
               {
                 "isRequired": false,
@@ -229,15 +211,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_span_helper.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -248,13 +228,11 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_span_helper.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
-        "entryPoints": [],
-        "relativePath": "lib/src/sentry_span_helper.dart"
+        "entryPoints": []
       }
     ],
     "executableDeclarations": [],
@@ -272,12 +250,10 @@
         "packageName": "sentry"
       },
       {
-        "packageName": "meta",
-        "packageVersion": "^1.3.0"
+        "packageName": "meta"
       },
       {
-        "packageName": "drift",
-        "packageVersion": "^2.24.0"
+        "packageName": "drift"
       }
     ]
   },
@@ -285,7 +261,7 @@
     {
       "type": "interface",
       "usages": [
-        "sentry_query_interceptor.dart::SentryQueryInterceptor::spanHelper"
+        "SentryQueryInterceptor::spanHelper"
       ],
       "name": "SentrySpanHelper"
     }

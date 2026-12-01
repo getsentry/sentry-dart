@@ -28,8 +28,7 @@
                 "name": "_file",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "File",
-                "relativePath": "lib/src/sentry_file.dart"
+                "typeName": "File"
               },
               {
                 "isRequired": false,
@@ -37,15 +36,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_file.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -56,7 +53,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -67,7 +63,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -78,7 +73,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -89,7 +83,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -100,15 +93,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_file.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_file.dart"
-        ],
-        "relativePath": "lib/src/sentry_file.dart"
+        ]
       },
       {
         "name": "SentryFileExtension",
@@ -131,22 +122,19 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_file_extension.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_file_extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_file.dart"
-        ],
-        "relativePath": "lib/src/sentry_file_extension.dart"
+        ]
       },
       {
         "name": "SentryIOOverrides",
@@ -172,22 +160,19 @@
                 "name": "_hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub",
-                "relativePath": "lib/src/sentry_io_overrides.dart"
+                "typeName": "Hub"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_io_overrides.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_file.dart"
-        ],
-        "relativePath": "lib/src/sentry_io_overrides.dart"
+        ]
       },
       {
         "name": "SentryIOOverridesIntegration",
@@ -210,15 +195,13 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_io_overrides_integration.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_file.dart"
-        ],
-        "relativePath": "lib/src/sentry_io_overrides_integration.dart"
+        ]
       }
     ],
     "executableDeclarations": [],
@@ -231,8 +214,7 @@
         "isExperimental": false,
         "entryPoints": [
           "sentry_file.dart"
-        ],
-        "relativePath": "lib/src/sentry_file.dart"
+        ]
       }
     ],
     "semantics": [
@@ -247,8 +229,7 @@
         "packageName": "sentry"
       },
       {
-        "packageName": "meta",
-        "packageVersion": "^1.3.0"
+        "packageName": "meta"
       }
     ]
   },

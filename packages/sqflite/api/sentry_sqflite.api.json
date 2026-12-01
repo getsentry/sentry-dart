@@ -27,8 +27,7 @@
                 "name": "_batch",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Batch",
-                "relativePath": "lib/src/sentry_batch.dart"
+                "typeName": "Batch"
               },
               {
                 "isRequired": false,
@@ -36,8 +35,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_batch.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -45,15 +43,13 @@
                 "name": "dbName",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "String?",
-                "relativePath": "lib/src/sentry_batch.dart"
+                "typeName": "String?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_batch.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -64,15 +60,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_batch.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_batch.dart"
+        ]
       },
       {
         "name": "SentryDatabase",
@@ -101,8 +95,7 @@
                 "name": "_database",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Database",
-                "relativePath": "lib/src/sentry_database.dart"
+                "typeName": "Database"
               },
               {
                 "isRequired": false,
@@ -110,15 +103,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_database.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_database.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -129,7 +120,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_database_executor.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -140,7 +130,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_database.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -151,7 +140,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_database.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -162,7 +150,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_database.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -173,15 +160,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_database.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_database.dart"
+        ]
       },
       {
         "name": "SentrySqfliteDatabaseFactory",
@@ -210,8 +195,7 @@
                 "name": "databaseFactory",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "DatabaseFactory?",
-                "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+                "typeName": "DatabaseFactory?"
               },
               {
                 "isRequired": false,
@@ -219,22 +203,19 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_sqflite_database_factory.dart"
+        ]
       },
       {
         "name": "SentrySqfliteTransaction",
@@ -258,7 +239,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -269,7 +249,6 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
             "isReadable": true,
             "isWriteable": false
           },
@@ -280,15 +259,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_sqflite_transaction.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_sqflite_transaction.dart"
+        ]
       }
     ],
     "executableDeclarations": [
@@ -304,8 +281,7 @@
             "name": "path",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "String",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "String"
           },
           {
             "isRequired": false,
@@ -313,8 +289,7 @@
             "name": "version",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "int?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "int?"
           },
           {
             "isRequired": false,
@@ -322,8 +297,7 @@
             "name": "onConfigure",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "FutureOr<void> Function(Database)?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "FutureOr<void> Function(Database)?"
           },
           {
             "isRequired": false,
@@ -331,8 +305,7 @@
             "name": "onCreate",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "FutureOr<void> Function(Database, int)?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "FutureOr<void> Function(Database, int)?"
           },
           {
             "isRequired": false,
@@ -340,8 +313,7 @@
             "name": "onUpgrade",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "FutureOr<void> Function(Database, int, int)?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "FutureOr<void> Function(Database, int, int)?"
           },
           {
             "isRequired": false,
@@ -349,8 +321,7 @@
             "name": "onDowngrade",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "FutureOr<void> Function(Database, int, int)?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "FutureOr<void> Function(Database, int, int)?"
           },
           {
             "isRequired": false,
@@ -358,8 +329,7 @@
             "name": "onOpen",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "FutureOr<void> Function(Database)?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "FutureOr<void> Function(Database)?"
           },
           {
             "isRequired": false,
@@ -367,8 +337,7 @@
             "name": "readOnly",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "bool",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "bool"
           },
           {
             "isRequired": false,
@@ -376,8 +345,7 @@
             "name": "singleInstance",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "bool",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "bool"
           },
           {
             "isRequired": false,
@@ -385,8 +353,7 @@
             "name": "hub",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "Hub?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "Hub?"
           }
         ],
         "typeParameterNames": [],
@@ -394,8 +361,7 @@
         "isStatic": true,
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_sqflite.dart"
+        ]
       },
       {
         "returnTypeName": "Future<Database>",
@@ -409,8 +375,7 @@
             "name": "path",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "String",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "String"
           },
           {
             "isRequired": false,
@@ -418,8 +383,7 @@
             "name": "hub",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "Hub?",
-            "relativePath": "lib/src/sentry_sqflite.dart"
+            "typeName": "Hub?"
           }
         ],
         "typeParameterNames": [],
@@ -427,8 +391,7 @@
         "isStatic": true,
         "entryPoints": [
           "sentry_sqflite.dart"
-        ],
-        "relativePath": "lib/src/sentry_sqflite.dart"
+        ]
       }
     ],
     "fieldDeclarations": [],
@@ -445,20 +408,16 @@
         "packageName": "sentry"
       },
       {
-        "packageName": "sqflite",
-        "packageVersion": "^2.2.8"
+        "packageName": "sqflite"
       },
       {
-        "packageName": "sqflite_common",
-        "packageVersion": "^2.0.0"
+        "packageName": "sqflite_common"
       },
       {
-        "packageName": "meta",
-        "packageVersion": "^1.3.0"
+        "packageName": "meta"
       },
       {
-        "packageName": "path",
-        "packageVersion": "^1.8.3"
+        "packageName": "path"
       }
     ]
   },

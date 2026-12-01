@@ -27,22 +27,19 @@
                 "name": "_options",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "SentryOptions",
-                "relativePath": "lib/src/dio_event_processor.dart"
+                "typeName": "SentryOptions"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/dio_event_processor.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_dio.dart"
-        ],
-        "relativePath": "lib/src/dio_event_processor.dart"
+        ]
       },
       {
         "name": "SentryDioExtension",
@@ -65,8 +62,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_dio_extension.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -74,8 +70,7 @@
                 "name": "failedRequestStatusCodes",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "List<SentryStatusCode>",
-                "relativePath": "lib/src/sentry_dio_extension.dart"
+                "typeName": "List<SentryStatusCode>"
               },
               {
                 "isRequired": false,
@@ -83,8 +78,7 @@
                 "name": "failedRequestTargets",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "List<String>",
-                "relativePath": "lib/src/sentry_dio_extension.dart"
+                "typeName": "List<String>"
               },
               {
                 "isRequired": false,
@@ -92,22 +86,19 @@
                 "name": "captureFailedRequests",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool?",
-                "relativePath": "lib/src/sentry_dio_extension.dart"
+                "typeName": "bool?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_dio_extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_dio.dart"
-        ],
-        "relativePath": "lib/src/sentry_dio_extension.dart"
+        ]
       }
     ],
     "executableDeclarations": [],
@@ -122,8 +113,7 @@
     "minSdkVersion": "3.12.0",
     "packageDependencies": [
       {
-        "packageName": "dio",
-        "packageVersion": "^5.8.0"
+        "packageName": "dio"
       },
       {
         "packageName": "sentry"

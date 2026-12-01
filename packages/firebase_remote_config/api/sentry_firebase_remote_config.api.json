@@ -27,8 +27,7 @@
                 "name": "firebaseRemoteConfig",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "FirebaseRemoteConfig",
-                "relativePath": "lib/src/sentry_firebase_remote_config_integration.dart"
+                "typeName": "FirebaseRemoteConfig"
               },
               {
                 "isRequired": false,
@@ -36,22 +35,19 @@
                 "name": "activateOnConfigUpdated",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_firebase_remote_config_integration.dart"
+                "typeName": "bool"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_firebase_remote_config_integration.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_firebase_remote_config.dart"
-        ],
-        "relativePath": "lib/src/sentry_firebase_remote_config_integration.dart"
+        ]
       }
     ],
     "executableDeclarations": [],
@@ -66,8 +62,7 @@
     "minSdkVersion": "3.12.0",
     "packageDependencies": [
       {
-        "packageName": "firebase_remote_config",
-        "packageVersion": ">=5.4.3 <7.0.0"
+        "packageName": "firebase_remote_config"
       },
       {
         "packageName": "sentry"

@@ -21,15 +21,13 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extractors.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extractors.dart"
+        ]
       },
       {
         "name": "InAppExclueds",
@@ -49,15 +47,13 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extension.dart"
+        ]
       },
       {
         "name": "LinkExceptionExtractor",
@@ -82,15 +78,13 @@
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extractors.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extractors.dart"
+        ]
       },
       {
         "name": "SentryGql",
@@ -115,8 +109,7 @@
                 "name": "enableBreadcrumbs",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": true,
@@ -124,8 +117,7 @@
                 "name": "shouldStartTransaction",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": true,
@@ -133,8 +125,7 @@
                 "name": "graphQlErrorsMarkTransactionAsFailed",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -142,8 +133,7 @@
                 "name": "reportExceptions",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -151,8 +141,7 @@
                 "name": "reportExceptionsAsBreadcrumbs",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -160,8 +149,7 @@
                 "name": "reportGraphQlErrors",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -169,22 +157,19 @@
                 "name": "reportGraphQlErrorsAsBreadcrumbs",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_gql.dart"
+                "typeName": "bool"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": true,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_gql.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/sentry_gql.dart"
+        ]
       },
       {
         "name": "SentryOperationExtension",
@@ -204,15 +189,13 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extension.dart"
+        ]
       },
       {
         "name": "SentryRequestExtension",
@@ -232,8 +215,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryRequest",
@@ -244,15 +226,13 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extension.dart"
+        ]
       },
       {
         "name": "SentryRequestSerializer",
@@ -278,8 +258,7 @@
                 "name": "inner",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "RequestSerializer?",
-                "relativePath": "lib/src/sentry_request_serializer.dart"
+                "typeName": "RequestSerializer?"
               },
               {
                 "isRequired": false,
@@ -287,15 +266,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_request_serializer.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_request_serializer.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -306,15 +283,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_request_serializer.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/sentry_request_serializer.dart"
+        ]
       },
       {
         "name": "SentryResponseExtension",
@@ -334,8 +309,7 @@
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           },
           {
             "returnTypeName": "SentryResponse",
@@ -349,22 +323,19 @@
                 "name": "statusCode",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "int?",
-                "relativePath": "lib/src/extension.dart"
+                "typeName": "int?"
               }
             ],
             "typeParameterNames": [],
             "type": "method",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/extension.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/extension.dart"
+        ]
       },
       {
         "name": "SentryResponseParser",
@@ -390,8 +361,7 @@
                 "name": "inner",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "ResponseParser?",
-                "relativePath": "lib/src/sentry_response_parser.dart"
+                "typeName": "ResponseParser?"
               },
               {
                 "isRequired": false,
@@ -399,15 +369,13 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_response_parser.dart"
+                "typeName": "Hub?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_response_parser.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [
@@ -418,15 +386,13 @@
             "isExperimental": false,
             "isStatic": false,
             "entryPoints": [],
-            "relativePath": "lib/src/sentry_response_parser.dart",
             "isReadable": true,
             "isWriteable": false
           }
         ],
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/sentry_response_parser.dart"
+        ]
       }
     ],
     "executableDeclarations": [
@@ -442,8 +408,7 @@
             "name": "filter",
             "isDeprecated": false,
             "isExperimental": false,
-            "typeName": "Breadcrumb? Function(Breadcrumb?, Hint)?",
-            "relativePath": "lib/src/graph_gl_filter.dart"
+            "typeName": "Breadcrumb? Function(Breadcrumb?, Hint)?"
           }
         ],
         "typeParameterNames": [],
@@ -451,8 +416,7 @@
         "isStatic": true,
         "entryPoints": [
           "sentry_link.dart"
-        ],
-        "relativePath": "lib/src/graph_gl_filter.dart"
+        ]
       }
     ],
     "fieldDeclarations": [],
@@ -466,20 +430,16 @@
     "minSdkVersion": "3.12.0",
     "packageDependencies": [
       {
-        "packageName": "gql_error_link",
-        "packageVersion": ">=0.2.0 <2.0.0"
+        "packageName": "gql_error_link"
       },
       {
-        "packageName": "gql_exec",
-        "packageVersion": ">=0.4.4 <2.0.0"
+        "packageName": "gql_exec"
       },
       {
-        "packageName": "gql_link",
-        "packageVersion": ">=0.5.1 <2.0.0"
+        "packageName": "gql_link"
       },
       {
-        "packageName": "gql",
-        "packageVersion": ">=0.14.0 <2.0.0"
+        "packageName": "gql"
       },
       {
         "packageName": "sentry"

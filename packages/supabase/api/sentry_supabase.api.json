@@ -28,8 +28,7 @@
                 "name": "enableBreadcrumbs",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -37,8 +36,7 @@
                 "name": "enableTracing",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -46,8 +44,7 @@
                 "name": "enableErrors",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "bool",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "bool"
               },
               {
                 "isRequired": false,
@@ -55,8 +52,7 @@
                 "name": "client",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Client?",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "Client?"
               },
               {
                 "isRequired": false,
@@ -64,8 +60,7 @@
                 "name": "hub",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "Hub?",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "Hub?"
               },
               {
                 "isRequired": false,
@@ -73,22 +68,19 @@
                 "name": "failedRequestStatusCodes",
                 "isDeprecated": false,
                 "isExperimental": false,
-                "typeName": "List<SentryStatusCode>?",
-                "relativePath": "lib/src/sentry_supabase_client.dart"
+                "typeName": "List<SentryStatusCode>?"
               }
             ],
             "typeParameterNames": [],
             "type": "constructor",
             "isStatic": false,
-            "entryPoints": [],
-            "relativePath": "lib/src/sentry_supabase_client.dart"
+            "entryPoints": []
           }
         ],
         "fieldDeclarations": [],
         "entryPoints": [
           "sentry_supabase.dart"
-        ],
-        "relativePath": "lib/src/sentry_supabase_client.dart"
+        ]
       }
     ],
     "executableDeclarations": [],
@@ -103,12 +95,10 @@
     "minSdkVersion": "3.12.0",
     "packageDependencies": [
       {
-        "packageName": "http",
-        "packageVersion": "^1.3.0"
+        "packageName": "http"
       },
       {
-        "packageName": "meta",
-        "packageVersion": "^1.3.0"
+        "packageName": "meta"
       },
       {
         "packageName": "sentry"
