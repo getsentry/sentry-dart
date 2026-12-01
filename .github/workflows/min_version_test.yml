@@ -11,7 +11,6 @@ on:
       - 'packages/flutter/**'
       - 'min_version_test/**'
       - '!**/*.md'
-      - '!**/class-diagram.svg'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
