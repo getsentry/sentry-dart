@@ -18,17 +18,16 @@ void main() {
   }
 
   test('async re-initilization', () async {
-    await SentryFlutter.init(
-      optionsInitializer,
-      options: defaultTestOptions()..autoInitializeNativeSdk = false,
-    );
+    final native = NativeChannelFixture();
+    SentryFlutterOptions options() => defaultTestOptions()
+      ..methodChannel = native.channel
+      ..autoInitializeNativeSdk = false;
+
+    await SentryFlutter.init(optionsInitializer, options: options());
 
     await Sentry.close();
 
-    await SentryFlutter.init(
-      optionsInitializer,
-      options: defaultTestOptions()..autoInitializeNativeSdk = false,
-    );
+    await SentryFlutter.init(optionsInitializer, options: options());
 
     await Sentry.close();
   });
