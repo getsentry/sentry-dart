@@ -163,6 +163,22 @@ automatically:
 
 Only packages with staged changes are analyzed — no need to wait for the full monorepo.
 
+## Public API Reports
+
+Each package published to pub.dev has a generated report of its public API in
+`packages/<package>/api/<name>.api.json`. Reviewers use the diff of these files to see public API
+changes, and CI fails when a report is out of date.
+
+When you change a package's public API, regenerate the reports with the Flutter SDK from `.fvmrc`
+and commit them with your change:
+
+```bash
+fvm exec ./scripts/update-api.sh
+```
+
+Don't edit the reports by hand. If a merge or rebase conflicts in a report, resolve the conflicts
+in the code, then rerun the script instead of merging the report by hand.
+
 ## Branch Naming
 
 Use the format `git-username/type/short-description` for branch names.
