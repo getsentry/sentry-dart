@@ -4679,6 +4679,64 @@
         ]
       },
       {
+        "name": "SentryWebViewScript",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryWebViewScript?",
+            "name": "build",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "allowedHosts",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<String>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Set<String>",
+            "name": "allowedOriginRules",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "source",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
         "name": "SentryWidget",
         "isDeprecated": false,
         "isExperimental": false,
