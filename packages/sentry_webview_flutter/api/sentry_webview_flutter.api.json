@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_webview_flutter",
+    "interfaceDeclarations": [
+      {
+        "name": "SentryWebViewTracing",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<bool>",
+            "name": "addTracePropagation",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "controller",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "WebViewController"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "allowedHosts",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<String>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryWebViewTracing",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_webview_flutter.dart"
+        ]
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": {
+      "minSdkVersion": null,
+      "compileSdkVersion": null,
+      "targetSdkVersion": null
+    },
+    "sdkType": "flutter",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "sentry_flutter"
+      },
+      {
+        "packageName": "webview_flutter"
+      },
+      {
+        "packageName": "webview_flutter_android"
+      },
+      {
+        "packageName": "webview_flutter_wkwebview"
+      }
+    ]
+  },
+  "missingEntryPoints": []
+}

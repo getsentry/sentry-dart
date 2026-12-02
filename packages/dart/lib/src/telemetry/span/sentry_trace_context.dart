@@ -109,7 +109,6 @@ class SentryTraceContext {
       operation: 'default',
       sampled: propagationContext.sampled,
       status: SpanStatus.ok(),
-      replayId: propagationContext.baggage?.getReplayId(),
     );
   }
 }
