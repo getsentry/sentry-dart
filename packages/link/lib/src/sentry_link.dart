@@ -61,6 +61,11 @@ class SentryLinkHandler {
     return span == null ? null : (scope) => scope.setActiveSpan(span);
   }
 
+  /// A synchronous `withScope` callback makes the hub clone the scope when the
+  /// capture starts, so scope changes the app makes after receiving the result
+  /// don't end up on the event.
+  static void _snapshotScope(Scope scope) {}
+
   Stream<Response>? onGraphQlError(
     Request request,
     NextLink forward,
@@ -88,7 +93,12 @@ class SentryLinkHandler {
 
       // Don't hold back the response while the event is captured; a
       // downstream timeout would otherwise fire first.
-      unawaited(hub.captureEvent(event, withScope: _withSpanOf(response)));
+      unawaited(
+        hub.captureEvent(
+          event,
+          withScope: _withSpanOf(response) ?? _snapshotScope,
+        ),
+      );
     }
 
     yield response;
@@ -124,7 +134,7 @@ class SentryLinkHandler {
         exception: exception,
       );
 
-      unawaited(hub.captureEvent(event));
+      unawaited(hub.captureEvent(event, withScope: _snapshotScope));
     }
     yield* Stream.error(exception);
   }

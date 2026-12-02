@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:_sentry_testing/_sentry_testing.dart';
 import 'package:gql/language.dart';
 import 'package:gql_exec/gql_exec.dart';
 import 'package:gql_link/gql_link.dart';
@@ -20,41 +19,72 @@ void main() {
       await fixture.tearDown();
     });
 
-    test(
-      'emits GraphQL error response before event capture completes',
-      () async {
-        final response = Response(
-          errors: const [GraphQLError(message: 'boom')],
-          response: const {},
-        );
+    group('with GraphQL errors', () {
+      final response = Response(
+        errors: const [GraphQLError(message: 'boom')],
+        response: const {},
+      );
+
+      test('emits response before event capture completes', () async {
         final emitted = <Response>[];
 
         fixture.listen((_) => Stream.value(response), onData: emitted.add);
         await pumpEventQueue();
 
-        expect(fixture.hub.captureEventCalls, hasLength(1));
+        expect(fixture.pendingEvents, hasLength(1));
         expect(emitted, [response]);
-      },
-    );
+      });
 
-    test('emits link exception before event capture completes', () async {
+      test('ignores attachments added after the response', () async {
+        fixture.listen(
+          (_) => Stream.value(response),
+          onData: (_) => fixture.addLateAttachment(),
+        );
+        await fixture.completeCaptures();
+
+        expect(fixture.sentAttachmentNames, [<String>[]]);
+      });
+    });
+
+    group('with link exception', () {
       final exception = ServerException(
         originalException: Exception('boom'),
         parsedResponse: null,
       );
-      final errors = <Object>[];
 
-      fixture.listen((_) => Stream.error(exception), onError: errors.add);
-      await pumpEventQueue();
+      test('emits exception before event capture completes', () async {
+        final errors = <Object>[];
 
-      expect(fixture.hub.captureEventCalls, hasLength(1));
-      expect(errors, [exception]);
+        fixture.listen((_) => Stream.error(exception), onError: errors.add);
+        await pumpEventQueue();
+
+        expect(fixture.pendingEvents, hasLength(1));
+        expect(errors, [exception]);
+      });
+
+      test('ignores attachments added after the exception', () async {
+        fixture.listen(
+          (_) => Stream.error(exception),
+          onError: (_) => fixture.addLateAttachment(),
+        );
+        await fixture.completeCaptures();
+
+        expect(fixture.sentAttachmentNames, [<String>[]]);
+      });
     });
   });
 }
 
 class Fixture {
-  final hub = _PendingCaptureHub();
+  /// Events that reached `beforeSend`, whose capture stays pending until
+  /// [completeCaptures] or [tearDown].
+  final pendingEvents = <SentryEvent>[];
+
+  final _transport = _RecordingTransport();
+  final _releaseCaptures = Completer<void>();
+  final _subscriptions = <StreamSubscription<Response>>[];
+
+  late final Hub hub;
 
   final request = Request(
     operation: Operation(
@@ -63,7 +93,19 @@ class Fixture {
     ),
   );
 
-  final _subscriptions = <StreamSubscription<Response>>[];
+  Fixture() {
+    final options =
+        SentryOptions(dsn: 'https://abc@def.ingest.sentry.io/1234567')
+          // ignore: invalid_use_of_internal_member
+          ..automatedTestMode = true
+          ..transport = _transport
+          ..beforeSend = (event, hint) async {
+            pendingEvents.add(event);
+            await _releaseCaptures.future;
+            return event;
+          };
+    hub = Hub(options);
+  }
 
   Link getSut() => SentryLink.link(hub: hub);
 
@@ -80,36 +122,46 @@ class Fixture {
     );
   }
 
+  /// Attachment file names of each sent envelope.
+  List<List<String?>> get sentAttachmentNames => [
+    for (final envelope in _transport.envelopes)
+      [
+        for (final item in envelope.items)
+          if (item.header.type == 'attachment') item.header.fileName,
+      ],
+  ];
+
+  /// Changes the scope the way an app might in reaction to a result.
+  void addLateAttachment() {
+    hub.configureScope(
+      (scope) =>
+          scope.addAttachment(SentryAttachment.fromIntList([1], 'late.txt')),
+    );
+  }
+
+  Future<void> completeCaptures() async {
+    await pumpEventQueue();
+    if (!_releaseCaptures.isCompleted) {
+      _releaseCaptures.complete();
+    }
+    await pumpEventQueue();
+  }
+
   Future<void> tearDown() async {
+    // Release pending captures first: cancelling waits for a generator that is
+    // still suspended in a capture.
+    await completeCaptures();
     await Future.wait(_subscriptions.map((s) => s.cancel()));
-    hub.releaseCaptures();
+    await hub.close();
   }
 }
 
-/// A [MockHub] whose `captureEvent` stays pending until [releaseCaptures].
-class _PendingCaptureHub extends MockHub {
-  final _pending = Completer<void>();
-
-  void releaseCaptures() {
-    if (!_pending.isCompleted) {
-      _pending.complete();
-    }
-  }
+class _RecordingTransport implements Transport {
+  final envelopes = <SentryEnvelope>[];
 
   @override
-  Future<SentryId> captureEvent(
-    SentryEvent event, {
-    dynamic stackTrace,
-    Hint? hint,
-    ScopeCallback? withScope,
-  }) async {
-    final id = await super.captureEvent(
-      event,
-      stackTrace: stackTrace,
-      hint: hint,
-      withScope: withScope,
-    );
-    await _pending.future;
-    return id;
+  Future<SentryId?> send(SentryEnvelope envelope) async {
+    envelopes.add(envelope);
+    return envelope.header.eventId;
   }
 }
