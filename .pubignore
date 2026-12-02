@@ -2,3 +2,4 @@
 tool
 analysis_options.yaml
 pubspec_overrides.yaml
+/packages/*/api/
