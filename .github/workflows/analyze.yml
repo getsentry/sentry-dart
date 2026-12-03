@@ -1,25 +1,20 @@
 name: Analyze
 
 on:
-  pull_request:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      shared:
+        type: boolean
+        required: true
+      android:
+        type: boolean
+        required: true
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   packages:
     name: ${{ matrix.name }}
-    needs: changes
     # Platform-only changes touch no Dart code.
-    if: needs.changes.outputs.shared == 'true'
+    if: inputs.shared
     strategy:
       fail-fast: false
       matrix:
@@ -76,9 +71,8 @@ jobs:
 
   api-reports:
     name: API reports
-    needs: changes
     # The flutter report also records the Android SDK levels from packages/flutter/android.
-    if: needs.changes.outputs.shared == 'true' || needs.changes.outputs.android == 'true'
+    if: inputs.shared || inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -113,13 +107,18 @@ jobs:
 
   required:
     # Preserve the existing ruleset context while analysis moves into this workflow.
-    name: analyze / analyze
+    name: analyze
     if: ${{ always() }}
-    needs: [changes, packages, api-reports]
+    needs: [packages, api-reports]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      # Package analysis and the API report check may be skipped, but only when change detection succeeded and chose to skip them.
-      - name: Fail unless package analysis and API reports passed or were skipped on purpose
-        if: needs.changes.result != 'success' || (needs.packages.result != 'success' && needs.packages.result != 'skipped') || (needs.api-reports.result != 'success' && needs.api-reports.result != 'skipped')
-        run: exit 1
+      - name: Check expected analysis results
+        env:
+          PACKAGE_RESULT: ${{ needs.packages.result }}
+          API_RESULT: ${{ needs.api-reports.result }}
+          EXPECT_PACKAGES: ${{ inputs.shared && 'success' || 'skipped' }}
+          EXPECT_API: ${{ (inputs.shared || inputs.android) && 'success' || 'skipped' }}
+        run: |
+          test "$PACKAGE_RESULT" = "$EXPECT_PACKAGES"
+          test "$API_RESULT" = "$EXPECT_API"

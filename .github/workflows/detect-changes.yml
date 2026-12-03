@@ -5,7 +5,14 @@ name: Detect Changes
 # .github/scripts/detect-changes.ts for the rules.
 on:
   workflow_call:
+    inputs:
+      package-plan:
+        type: boolean
+        default: false
     outputs:
+      plan:
+        description: Selected CI jobs and advisory package matrix
+        value: ${{ jobs.changes.outputs.plan }}
       shared:
         description: 'A change can affect every platform, such as Dart code'
         value: ${{ jobs.changes.outputs.shared }}
@@ -34,11 +41,12 @@ jobs:
   changes:
     name: Detect File Changes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
     outputs:
+      plan: ${{ steps.plan.outputs.plan }}
       shared: ${{ steps.select.outputs.shared }}
       pana: ${{ steps.select.outputs.pana }}
       android: ${{ steps.select.outputs.android }}
@@ -50,6 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.package-plan && '0' || '1' }}
 
       - name: Match changed files
         id: filter
@@ -69,3 +78,36 @@ jobs:
           script: |
             const {detectChanges} = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/detect-changes.ts`);
             detectChanges({core, eventName: process.env.EVENT_NAME, filterOutputs: JSON.parse(process.env.FILTER_OUTPUTS)});
+
+      - name: Read development Flutter version
+        if: inputs.package-plan
+        id: toolchain
+        run: echo "flutter=$(jq -er .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
+        if: inputs.package-plan
+        with:
+          flutter-version: ${{ steps.toolchain.outputs.flutter }}
+
+      - name: Select affected packages and root apps
+        if: inputs.package-plan
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          FILTERS: ${{ toJSON(steps.filter.outputs) }}
+          PLATFORMS: ${{ toJSON(steps.select.outputs) }}
+        run: |
+          export MELOS_SDK_PATH="$FLUTTER_ROOT"
+          dart pub get
+          removed="$RUNNER_TEMP/removed-manifests"
+          : > "$removed"
+          diff_args=()
+          if [[ "$EVENT" == pull_request ]]; then
+            git merge-base "$BASE" "$HEAD" >/dev/null
+            git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
+            diff_args+=(--diff="$BASE...$HEAD")
+          fi
+          dart run melos list --json --include-dependents "${diff_args[@]}" > "$RUNNER_TEMP/affected.json"
+          ruby .github/scripts/ci-plan.rb "$RUNNER_TEMP/affected.json" "$removed"

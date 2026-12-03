@@ -1,15 +1,6 @@
 name: CI Scripts
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/ci-scripts.yml'
-      - '.github/scripts/*.ts'
-      - '.github/file-filters.yml'
-      - '.github/workflows/detect-changes.yml'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions: {}
 
@@ -30,3 +21,5 @@ jobs:
           node-version: '24'
 
       - run: node --test .github/scripts/detect-changes.test.ts
+
+      - run: ruby .github/scripts/ci-plan_test.rb

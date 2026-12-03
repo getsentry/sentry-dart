@@ -1,44 +1,9 @@
 name: sentry-webview-flutter
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/webview-flutter.yml'
-      - '.github/workflows/package-analysis.yml'
-      - 'packages/dart/**'
-      - 'packages/flutter/**'
-      - 'packages/sentry_webview_flutter/**'
-      - '!**/*.md'
-      - '!**/class-diagram.svg'
-      - 'packages/sentry_webview_flutter/README.md'
-      - 'packages/sentry_webview_flutter/CHANGELOG.md'
-      - 'CHANGELOG.md'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 jobs:
-  changes:
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
-  package-analysis:
-    needs: changes
-    if: needs.changes.outputs.pana == 'true'
-    uses: ./.github/workflows/package-analysis.yml
-    with:
-      package: packages/sentry_webview_flutter
-      sdk: flutter
-
   minimum-flutter:
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

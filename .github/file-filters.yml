@@ -19,6 +19,8 @@ ci_changed:
 # Files no PR job tests: docs and the fastlane setup that only testflight.yml uses.
 ci_ignored:
   - "**/*.md"
+  - "metrics/Gemfile"
+  - "metrics/Gemfile.lock"
   - "packages/flutter/example/ios/Gemfile"
   - "packages/flutter/example/ios/Gemfile.lock"
   - "packages/flutter/example/ios/fastlane/**"
