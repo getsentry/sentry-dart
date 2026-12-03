@@ -80,7 +80,10 @@ class CIPlanTest < Minitest::Test
     assert_equal (blocking + advisory + ['preview']).sort, jobs.keys.sort
     packages.each do |id|
       assert_includes jobs.fetch(id).fetch('if'), "'#{id}'"
+      file = id == 'webview' ? 'webview-flutter' : id
+      assert_equal "./.github/workflows/#{file}.yml", jobs.fetch(id).fetch('uses')
       next if id == 'webview'
+      assert_equal 'stable', jobs.fetch(id).fetch('with').fetch('channel')
       assert_equal jobs.fetch(id).fetch('uses'), jobs.fetch("#{id}_beta").fetch('uses')
       assert_equal 'beta', jobs.fetch("#{id}_beta").fetch('with').fetch('channel')
     end
@@ -91,6 +94,42 @@ class CIPlanTest < Minitest::Test
       File.basename(path, '.yml') if (events.keys & %w[pull_request pull_request_target]).any?
     end
     assert_equal %w[changelog-preview changes-in-high-risk-code ci native-bump-recheck pr-classifiers pr-title size-analysis testflight], standalone.sort
+  end
+
+  def test_minimum_version_builds_cover_the_selected_platforms
+    caller = workflow('ci').fetch('jobs').fetch('minimum')
+    builds = workflow('min_version_test').fetch('jobs')
+    { 'android' => 'android', 'ios' => 'cocoa', 'web' => 'web' }.each do |target, flag|
+      assert_equal "${{ needs.changes.outputs.#{flag} == 'true' }}", caller.fetch('with').fetch(flag)
+      assert_equal "inputs.#{flag}", builds.fetch("build-#{target}").fetch('if')
+    end
+  end
+
+  def test_required_analysis_reports_detection_failure_even_if_its_suites_skip
+    caller = workflow('ci').fetch('jobs').fetch('analyze')
+    assert_equal 'always()', caller.fetch('if')
+    assert_equal '${{ needs.changes.result }}', caller.fetch('with').fetch('detection-result')
+    step = workflow('analyze').fetch('jobs').fetch('required').fetch('steps').last
+    assert_equal '${{ inputs.detection-result }}', step.fetch('env').fetch('DETECTION_RESULT')
+    env = %w[PACKAGE_RESULT API_RESULT EXPECT_PACKAGES EXPECT_API].to_h { |key| [key, 'skipped'] }
+    %w[success failure cancelled skipped].each do |result|
+      status = Open3.capture3(env.merge('DETECTION_RESULT' => result), 'bash', '-ec', step.fetch('run')).last
+      assert_equal result == 'success', status.success?, result
+    end
+  end
+
+  def test_all_git_paths_are_classified_including_dotfiles_and_nested_directories
+    require_relative 'ci-changed-files'
+    docs = Array.new(3100) { |i| "docs/#{i}.md" }
+    source = 'packages/dio/lib/source.dart'
+    android = 'packages/flutter/android/.settings/nested/plugin.gradle'
+    unusual = "docs/release notes\nnext.md"
+    paths = docs + [source, android, unusual, 'README.md', 'packages/dio/README.md']
+    filters = classify_git_paths(paths)
+    assert_equal paths, JSON.parse(filters.fetch('ci_changed_files'))
+    assert_equal [android], JSON.parse(filters.fetch('ci_android_files'))
+    assert_equal docs + [unusual, 'README.md', 'packages/dio/README.md'], JSON.parse(filters.fetch('ci_ignored_files'))
+    assert_equal ['packages/dio/README.md'], JSON.parse(filters.fetch('ci_package_docs_files'))
   end
 
   def test_gate_requires_selected_success_and_accepts_intentional_skips

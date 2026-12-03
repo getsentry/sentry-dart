@@ -44,7 +44,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
       shared: ${{ steps.select.outputs.shared }}
@@ -58,26 +57,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ inputs.package-plan && '0' || '1' }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
-      - name: Match changed files
-        id: filter
+      - name: Classify paths from the complete PR diff
         if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: .github/file-filters.yml
-          list-files: json
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -o pipefail
+          git diff --name-only --no-renames -z "$BASE...$HEAD" |
+            ruby .github/scripts/ci-changed-files.rb > "$RUNNER_TEMP/ci-filters.json"
 
       - name: Select platform jobs
         id: select
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           EVENT_NAME: ${{ github.event_name }}
-          FILTER_OUTPUTS: ${{ toJSON(steps.filter.outputs) }}
         with:
           script: |
             const {detectChanges} = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/detect-changes.ts`);
-            detectChanges({core, eventName: process.env.EVENT_NAME, filterOutputs: JSON.parse(process.env.FILTER_OUTPUTS)});
+            const {readFileSync} = require('node:fs');
+            const eventName = process.env.EVENT_NAME;
+            const filterOutputs = eventName === 'pull_request'
+              ? JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/ci-filters.json`, 'utf8'))
+              : {};
+            detectChanges({core, eventName, filterOutputs});
 
       - name: Read development Flutter version
         if: inputs.package-plan
@@ -96,7 +102,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          FILTERS: ${{ toJSON(steps.filter.outputs) }}
           PLATFORMS: ${{ toJSON(steps.select.outputs) }}
         run: |
           export MELOS_SDK_PATH="$FLUTTER_ROOT"
@@ -105,9 +110,8 @@ jobs:
           : > "$removed"
           diff_args=()
           if [[ "$EVENT" == pull_request ]]; then
-            git merge-base "$BASE" "$HEAD" >/dev/null
             git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
             diff_args+=(--diff="$BASE...$HEAD")
           fi
           dart run melos list --json --include-dependents "${diff_args[@]}" > "$RUNNER_TEMP/affected.json"
-          ruby .github/scripts/ci-plan.rb "$RUNNER_TEMP/affected.json" "$removed"
+          ruby .github/scripts/ci-plan.rb "$RUNNER_TEMP/affected.json" "$removed" "$RUNNER_TEMP/ci-filters.json"

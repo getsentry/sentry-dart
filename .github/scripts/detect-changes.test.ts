@@ -27,9 +27,9 @@ function readFilters(): Record<string, string[]> {
 
 const FILTERS = readFilters();
 
-// Builds dorny/paths-filter outputs (list-files: json) for a PR's changed files
-// from the real filters. `ci_changed` ("**") lists every file, as dorny does
-// with dot: true. node's matchesGlob does not match dotfiles for the other
+// Builds classifier outputs (list-files: json) for a PR's changed files
+// from the real filters. `ci_changed` ("**") lists every file, as the classifier does
+// including dotfiles. node's matchesGlob does not match dotfiles for the other
 // filters, so the cases below avoid dot segments inside platform folders.
 function filterOutputs(changed: string[]) {
   const outputs: Record<string, string> = {};

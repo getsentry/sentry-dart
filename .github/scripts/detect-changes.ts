@@ -1,4 +1,4 @@
-// Decides which platform jobs a pull request needs, from the dorny/paths-filter
+// Decides which platform jobs a pull request needs, from the Git path classifier
 // outputs of the `ci_*` filters in .github/file-filters.yml.
 //
 // A changed file that matches no platform filter (Dart code, pubspecs, CI
@@ -34,13 +34,13 @@ export interface Selection {
 const EVERYTHING: Selection = { shared: true, pana: true, platforms: new Set(PLATFORMS) };
 
 export function selectJobs(filterOutputs: Record<string, string>): Selection {
-  // dorny/paths-filter sets `<filter>_files` for every filter, even with no
+  // The classifier sets `<filter>_files` for every filter, even with no
   // match. A missing one means a filter was renamed or removed, and treating it
   // as empty could skip jobs, so fail instead.
   const files = (filter: string): Set<string> => {
     const output = filterOutputs[`ci_${filter}_files`];
     if (output === undefined) {
-      throw new Error(`Missing paths-filter output ci_${filter}_files; check .github/file-filters.yml`);
+      throw new Error(`Missing path filter output ci_${filter}_files; check .github/file-filters.yml`);
     }
     return new Set(JSON.parse(output));
   };

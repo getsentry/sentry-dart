@@ -82,7 +82,7 @@ end
 
 if $PROGRAM_NAME == __FILE__
   push = ENV.fetch('EVENT') != 'pull_request'
-  filters = JSON.parse(ENV.fetch('FILTERS'))
+  filters = push ? {} : JSON.parse(File.read(ARGV.fetch(2)))
   files = push ? [] : JSON.parse(filters.fetch('ci_changed_files'))
   ignored = push ? [] : JSON.parse(filters.fetch('ci_ignored_files'))
   affected = JSON.parse(File.read(ARGV.fetch(0))).map { |item| item.fetch('name') }
