@@ -75,6 +75,7 @@ Run from within the package directory (e.g., `cd packages/dart/`):
 ## Pull Requests
 
 - **Title** — same format as commit subject where the beginning of subject must be capitalized for human-authored PRs (Conventional Commits): `type(scope): Capitalized description` (automated bot PRs may start lowercase)
+- **Title scope** — product area first (`fix(replay)`, not `fix(flutter)`), then the integration package (`fix(dio)`), and `dart` / `flutter` only as a last resort; put a platform in the subject, not the scope. See [CONTRIBUTING.md](CONTRIBUTING.md#pr-title-scope)
 - **Branch naming** — `<type>/<short-description>` (e.g., `feat/session-replay-privacy`, `fix/memory-leak-scope`)
 - **PR template** — `.github/pull_request_template.md` includes: description, motivation, how tested, checklist
 - **Reviewers** — assigned via `CODEOWNERS` (`.github/CODEOWNERS`); one maintainer approval is sufficient
