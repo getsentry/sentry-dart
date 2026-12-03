@@ -4,6 +4,7 @@ import 'replay_test.dart' as b;
 import 'platform_integrations_test.dart' as c;
 import 'native_jni_utils_test.dart' as d;
 import 'native_sdk_lifecycle_test.dart' as e;
+import 'worker_exit_gate_test.dart' as worker_exit_gate;
 import 'replay_config_test.dart' as f;
 import 'cocoa_replay_test.dart' as g;
 import 'android_replay_network_details_test.dart' as h;
@@ -16,6 +17,7 @@ void main() {
   c.main();
   d.main();
   e.main();
+  worker_exit_gate.main();
   f.main();
   g.main();
   h.main();
