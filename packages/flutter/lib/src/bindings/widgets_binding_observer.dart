@@ -89,13 +89,20 @@ class SentryWidgetsBindingObserver with WidgetsBindingObserver {
       );
     }
 
+    // Flush buffered telemetry before the app may get suspended or killed.
+    // `paused` also covers items added after the `inactive` flush, e.g. by
+    // the app's own lifecycle observers.
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      _options.telemetryProcessor.flush();
+    }
+
     // Enable app lifecycle trace generation if:
     // - SentryNavigatorObserver is not used
     // - Platform is not web, app lifecycle hooks are not reliable enough on web
     if (!_isNavigatorObserverCreated() && !_options.platform.isWeb) {
       if (state == AppLifecycleState.inactive) {
         _appInBackgroundStopwatch.start();
-        _options.telemetryProcessor.flush();
       } else if (_appInBackgroundStopwatch.isRunning &&
           state == AppLifecycleState.resumed) {
         _appInBackgroundStopwatch.stop();

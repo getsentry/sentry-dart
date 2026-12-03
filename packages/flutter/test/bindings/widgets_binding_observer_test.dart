@@ -619,5 +619,65 @@ void main() {
         instance.removeObserver(observer);
       },
     );
+
+    for (final (isNavigatorObserverCreated, isWeb) in [
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      testWidgets(
+        'calls flush on telemetry processor when transitioning to inactive state '
+        'with isNavigatorObserverCreated: $isNavigatorObserverCreated and isWeb: $isWeb',
+        (WidgetTester tester) async {
+          final mockProcessor = MockTelemetryProcessor();
+
+          final options = defaultTestOptions();
+          options.platform = MockPlatform(isWeb: isWeb);
+          options.bindingUtils = TestBindingWrapper();
+          options.telemetryProcessor = mockProcessor;
+
+          final observer = SentryWidgetsBindingObserver(
+            hub: MockHub(),
+            options: options,
+            isNavigatorObserverCreated: () => isNavigatorObserverCreated,
+          );
+          final instance = options.bindingUtils.instance!;
+          instance.addObserver(observer);
+
+          await sendLifecycle('inactive');
+
+          expect(mockProcessor.flushCalls, 1);
+
+          instance.removeObserver(observer);
+        },
+      );
+    }
+
+    testWidgets(
+      'calls flush on telemetry processor again when transitioning to paused state',
+      (WidgetTester tester) async {
+        final mockProcessor = MockTelemetryProcessor();
+
+        final options = defaultTestOptions();
+        options.platform = MockPlatform(isWeb: false);
+        options.bindingUtils = TestBindingWrapper();
+        options.telemetryProcessor = mockProcessor;
+
+        final observer = SentryWidgetsBindingObserver(
+          hub: MockHub(),
+          options: options,
+          isNavigatorObserverCreated: () => false,
+        );
+        final instance = options.bindingUtils.instance!;
+        instance.addObserver(observer);
+
+        await sendLifecycle('inactive');
+        await sendLifecycle('paused');
+
+        expect(mockProcessor.flushCalls, 2);
+
+        instance.removeObserver(observer);
+      },
+    );
   });
 }
