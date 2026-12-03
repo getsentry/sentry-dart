@@ -1,14 +1,21 @@
 import 'dart:async';
+import 'dart:ffi';
 
+import 'package:ffi/ffi.dart';
 import 'package:meta/meta.dart';
 
 import '../../../sentry_flutter.dart';
 import '../../replay/replay_config.dart';
 import '../sentry_native_channel.dart';
+import '../sentry_native_binding.dart';
 import 'cocoa_replay_recorder.dart';
 
 @internal
-class SentryNativeCocoa extends SentryNativeChannel {
+class SentryNativeCocoa extends SentryNativeChannel
+    implements SentryNativeProfiler {
+  Future<void>? _profilingSetup;
+  bool _profilingEnabled = false;
+  bool _closed = false;
   CocoaReplayRecorder? _replayRecorder;
   SentryId? _replayId;
   int _replayGeneration = 0;
@@ -56,7 +63,84 @@ class SentryNativeCocoa extends SentryNativeChannel {
       });
     }
 
-    return super.init(hub);
+    final profiling = options.profiling;
+    _profilingEnabled = profiling.sessionSampleRate > 0;
+    if (_profilingEnabled) {
+      // ignore: invalid_use_of_internal_member
+      options.sdk.addFeature(SentryFeatures.continuousProfiling);
+    }
+    return initNativeSdk({
+      if (_profilingEnabled)
+        'profiling': {
+          'sessionSampleRate': profiling.sessionSampleRate,
+          'profileAppStarts': profiling.profileAppStarts,
+        },
+    });
+  }
+
+  bool get _canProfile => _profilingEnabled || !options.autoInitializeNativeSdk;
+
+  @override
+  Future<void> initProfiling() async {
+    if (_closed) return;
+    await (_profilingSetup ??= _initProfiling());
+  }
+
+  Future<void> _initProfiling() async {
+    if (!_canProfile) {
+      // Cocoa may already be recording a manual launch profile scheduled on
+      // the previous launch, before Flutter could read the new sample rate.
+      await stopProfiler();
+      return;
+    }
+    if (!options.isTracingEnabled()) return;
+
+    // Resolve once so a span can read Cocoa's current ID synchronously.
+    final address = await channel.invokeMethod<int>(
+      'getProfilerIdGetterAddress',
+    );
+    if (_closed || address == null || address == 0) return;
+    final copyId =
+        Pointer<NativeFunction<Pointer<Utf8> Function()>>.fromAddress(
+          address,
+        ).asFunction<Pointer<Utf8> Function()>();
+    // ignore: invalid_use_of_internal_member
+    options.profilerIdProvider = () {
+      final id = copyId();
+      if (id == nullptr) return null;
+      try {
+        return id.toDartString();
+      } finally {
+        malloc.free(id);
+      }
+    };
+  }
+
+  @override
+  Future<void> close() async {
+    _closed = true;
+    try {
+      // ignore: invalid_use_of_internal_member
+      options.profilerIdProvider = null;
+      await _profilingSetup;
+    } finally {
+      await super.close();
+    }
+  }
+
+  @override
+  Future<void> startProfiler() async {
+    // Without configureProfiling, Cocoa would start an unsampled profiler.
+    if (!_closed && _canProfile) {
+      await channel.invokeMethod<void>('startProfiler');
+    }
+  }
+
+  @override
+  Future<void> stopProfiler() async {
+    if (!_closed) {
+      await channel.invokeMethod<void>('stopProfiler');
+    }
   }
 
   @override

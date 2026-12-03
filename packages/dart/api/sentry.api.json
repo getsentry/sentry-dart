@@ -23837,6 +23837,16 @@
             "isWriteable": true
           },
           {
+            "typeName": "String?",
+            "name": "profilerId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
             "typeName": "SentryTracesSamplingDecision?",
             "name": "samplingDecision",
             "isDeprecated": false,

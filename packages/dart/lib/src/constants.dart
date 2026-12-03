@@ -56,6 +56,7 @@ class SentryFeatures {
   static const String beforeSendLog = 'beforeSendLog';
   static const String beforeSendMetric = 'beforeSendMetric';
   static const String featureFlags = 'featureFlags';
+  static const String continuousProfiling = 'continuousProfiling';
   static const String replayNetworkDetailsCapturing =
       'replayNetworkDetailsCapturing';
   static const String standaloneAppStartTracing = 'standaloneAppStartTracing';
@@ -108,6 +109,9 @@ abstract class SemanticAttributesConstants {
 
   /// The version of the Sentry SDK
   static const sentrySdkVersion = 'sentry.sdk.version';
+
+  /// The ID shared by a continuous profiler's chunks.
+  static const sentryProfilerId = 'sentry.profiler_id';
 
   /// The replay ID.
   static const sentryReplayId = 'sentry.replay_id';
