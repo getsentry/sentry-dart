@@ -58,7 +58,7 @@ void main() {
         await SentryFlutter.startProfiler();
         await SentryFlutter.stopProfiler();
         if (mockPlatform.isAndroid) {
-          verifyZeroInteractions(channel);
+          verifyNever(channel.invokeMethod(any, any));
         } else {
           verifyInOrder([
             channel.invokeMethod<void>('startProfiler'),
