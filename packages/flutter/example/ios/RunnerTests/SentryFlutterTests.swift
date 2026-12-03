@@ -7,7 +7,7 @@
 
 import XCTest
 import sentry_flutter
-import Sentry
+@_spi(Private) import Sentry
 #if os(iOS)
 import Flutter
 import sentry_flutter_objc
