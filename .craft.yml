@@ -24,6 +24,7 @@ targets:
       packages/firebase_remote_config:
       packages/supabase:
       packages/grpc:
+      packages/sentry_webview_flutter:
   - name: github
   - name: registry
     sdks:

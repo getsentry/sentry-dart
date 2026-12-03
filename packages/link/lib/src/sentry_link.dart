@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:gql_error_link/gql_error_link.dart';
 import 'package:gql_exec/gql_exec.dart';
 import 'package:gql_link/gql_link.dart';
@@ -59,6 +61,11 @@ class SentryLinkHandler {
     return span == null ? null : (scope) => scope.setActiveSpan(span);
   }
 
+  /// A synchronous `withScope` callback makes the hub clone the scope when the
+  /// capture starts, so scope changes the app makes after receiving the result
+  /// don't end up on the event.
+  static void _snapshotScope(Scope scope) {}
+
   Stream<Response>? onGraphQlError(
     Request request,
     NextLink forward,
@@ -84,7 +91,14 @@ class SentryLinkHandler {
         response: response,
       );
 
-      await hub.captureEvent(event, withScope: _withSpanOf(response));
+      // Don't hold back the response while the event is captured; a
+      // downstream timeout would otherwise fire first.
+      unawaited(
+        hub.captureEvent(
+          event,
+          withScope: _withSpanOf(response) ?? _snapshotScope,
+        ),
+      );
     }
 
     yield response;
@@ -120,7 +134,7 @@ class SentryLinkHandler {
         exception: exception,
       );
 
-      await hub.captureEvent(event);
+      unawaited(hub.captureEvent(event, withScope: _snapshotScope));
     }
     yield* Stream.error(exception);
   }

@@ -2501,6 +2501,28 @@ void main() {
       fakeEvent = getFakeEvent();
     });
 
+    test(
+      'links the first event on a new trace to the ongoing replay',
+      () async {
+        final client = fixture.getSut();
+        final replayId = SentryId.newId();
+        final scope = Scope(fixture.options)..replayId = replayId;
+        await client.captureEvent(SentryEvent(), scope: scope);
+
+        scope.propagationContext.generateNewTrace();
+        await client.captureEvent(SentryEvent(), scope: scope);
+
+        final envelope = fixture.transport.envelopes.last;
+        final event = await eventFromEnvelope(envelope);
+        expect(
+          envelope.header.traceContext?.traceId,
+          scope.propagationContext.traceId,
+        );
+        expect(event.contexts.trace?.traceId, scope.propagationContext.traceId);
+        expect(event.contexts.trace?.replayId, replayId);
+      },
+    );
+
     test('captureEvent adds trace context', () async {
       final client = fixture.getSut();
 
@@ -2525,18 +2547,25 @@ void main() {
         final client = fixture.getSut();
         final scope = Scope(fixture.options);
         await client.captureEvent(SentryEvent(), scope: scope);
-        scope.replayId = SentryId.fromId('12345678901234567890123456789012');
+        final replayId = SentryId.newId();
+        fixture.options.lifecycleRegistry.registerCallback<OnBeforeSendEvent>((
+          _,
+        ) {
+          scope.replayId = replayId;
+        });
 
         await client.captureEvent(
           SentryEvent(throwable: Exception('boom')),
           scope: scope,
         );
 
+        final envelope = fixture.transport.envelopes.last;
+        final event = await eventFromEnvelope(envelope);
         expect(
-          fixture.transport.envelopes.last.header.traceContext
-              ?.toJson()['replay_id'],
-          '12345678901234567890123456789012',
+          envelope.header.traceContext?.toJson()['replay_id'],
+          replayId.toString(),
         );
+        expect(event.contexts.trace?.replayId, replayId);
       },
     );
 
@@ -2554,10 +2583,49 @@ void main() {
           scope: scope,
         );
 
+        final envelope = fixture.transport.envelopes.last;
+        final event = await eventFromEnvelope(envelope);
+        expect(event.contexts.trace?.replayId, isNull);
         expect(
-          fixture.transport.envelopes.last.header.traceContext!.toJson(),
+          envelope.header.traceContext!.toJson(),
           isNot(contains('replay_id')),
         );
+      },
+    );
+
+    test('preserves the replay ID supplied by an event processor', () async {
+      final replayId = SentryId.newId();
+      final client = fixture.getSut(
+        eventProcessor: FunctionEventProcessor((event, hint) {
+          event.contexts.trace?.replayId = replayId;
+          return event;
+        }),
+      );
+      await client.captureEvent(SentryEvent(), scope: Scope(fixture.options));
+
+      final event = await eventFromEnvelope(fixture.transport.envelopes.single);
+      expect(event.contexts.trace?.replayId, replayId);
+    });
+
+    test(
+      'exposes the ongoing replay to beforeSend and respects removal',
+      () async {
+        final replayId = SentryId.newId();
+        final scope = Scope(fixture.options)..replayId = replayId;
+        final seen = <SentryId?>[];
+        final client = fixture.getSut(
+          beforeSend: (event, _) {
+            seen.add(event.contexts.trace?.replayId);
+            event.contexts.trace?.replayId = null;
+            return event;
+          },
+        );
+        await client.captureEvent(SentryEvent(), scope: scope);
+        await client.captureEvent(SentryEvent(), scope: scope);
+
+        final event = await eventFromEnvelope(fixture.transport.envelopes.last);
+        expect(seen, [replayId, replayId]);
+        expect(event.contexts.trace?.replayId, isNull);
       },
     );
 
