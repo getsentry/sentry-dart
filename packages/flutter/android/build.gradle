@@ -69,3 +69,5 @@ dependencies {
     // Required -- JUnit 4 framework
     testImplementation "junit:junit:4.13.2"
 }
+
+// CI selection fixture for the Flutter Android plugin.
