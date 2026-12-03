@@ -13,6 +13,9 @@ const _projectSlug = 'sentry-flutter';
 final _token = Platform.environment['SENTRY_AUTH_TOKEN_E2E'] ?? '';
 
 void main(List<String> arguments) async {
+  if (arguments.isEmpty) {
+    throw StateError('Intentional advisory failure for the CI preview fixture');
+  }
   print('Starting');
   if (_token.trim().isEmpty) {
     print('AUTH TOKEN is not set');
