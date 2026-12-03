@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: '24'
 
-      - run: node --test .github/scripts/detect-changes.test.ts
+      - run: npm ci --ignore-scripts --prefix .github/scripts
 
-      - run: ruby .github/scripts/ci-plan_test.rb
+      - run: node --test .github/scripts/*.test.ts

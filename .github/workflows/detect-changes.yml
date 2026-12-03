@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
+      plan: ${{ steps.select.outputs.plan }}
       shared: ${{ steps.select.outputs.shared }}
       pana: ${{ steps.select.outputs.pana }}
       android: ${{ steps.select.outputs.android }}
@@ -59,31 +59,18 @@ jobs:
           persist-credentials: false
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
-      - name: Classify paths from the complete PR diff
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - run: npm ci --ignore-scripts --prefix .github/scripts
+
+      - name: Read the complete PR diff
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        shell: bash
-        run: |
-          set -o pipefail
-          git diff --name-only --no-renames -z "$BASE...$HEAD" |
-            ruby .github/scripts/ci-changed-files.rb > "$RUNNER_TEMP/ci-filters.json"
-
-      - name: Select platform jobs
-        id: select
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        with:
-          script: |
-            const {detectChanges} = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/detect-changes.ts`);
-            const {readFileSync} = require('node:fs');
-            const eventName = process.env.EVENT_NAME;
-            const filterOutputs = eventName === 'pull_request'
-              ? JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/ci-filters.json`, 'utf8'))
-              : {};
-            detectChanges({core, eventName, filterOutputs});
+        run: git diff --name-only --no-renames -z "$BASE...$HEAD" > "$RUNNER_TEMP/ci-paths"
 
       - name: Read development Flutter version
         if: inputs.package-plan
@@ -95,14 +82,12 @@ jobs:
         with:
           flutter-version: ${{ steps.toolchain.outputs.flutter }}
 
-      - name: Select affected packages and root apps
+      - name: List affected Melos packages
         if: inputs.package-plan
-        id: plan
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          PLATFORMS: ${{ toJSON(steps.select.outputs) }}
         run: |
           export MELOS_SDK_PATH="$FLUTTER_ROOT"
           dart pub get
@@ -114,4 +99,10 @@ jobs:
             diff_args+=(--diff="$BASE...$HEAD")
           fi
           dart run melos list --json --include-dependents "${diff_args[@]}" > "$RUNNER_TEMP/affected.json"
-          ruby .github/scripts/ci-plan.rb "$RUNNER_TEMP/affected.json" "$removed" "$RUNNER_TEMP/ci-filters.json"
+
+      - name: Select CI jobs
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          PACKAGE_PLAN: ${{ inputs.package-plan }}
+        run: node .github/scripts/detect-changes.ts

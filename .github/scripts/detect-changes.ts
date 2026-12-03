@@ -1,91 +1,88 @@
-// Decides which platform jobs a pull request needs, from the Git path classifier
-// outputs of the `ci_*` filters in .github/file-filters.yml.
-//
-// A changed file that matches no platform filter (Dart code, pubspecs, CI
-// config, anything unknown) selects every job, so an unlisted path can never
-// skip a test. Files in `ci_ignored` select nothing, except that a package
-// README or CHANGELOG still runs package analysis, because pana scores them.
+import { appendFileSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { Minimatch } from 'minimatch';
+import { parse } from 'yaml';
 
-interface Core {
-  info(message: string): void;
-  setOutput(name: string, value: string): void;
-}
+import { buildPlan } from './ci-plan.ts';
 
-// sentry-flutter build targets per platform, with the name shown in check names.
 const TARGETS_BY_PLATFORM = {
   android: { android: 'Android' },
   cocoa: { ios: 'iOS', macos: 'macOS' },
   desktop: { linux: 'Linux', windows: 'Windows' },
   web: { js: 'Web', wasm: 'Wasm' },
 };
-
 type Platform = keyof typeof TARGETS_BY_PLATFORM;
-
 const PLATFORMS = Object.keys(TARGETS_BY_PLATFORM) as Platform[];
 
 export interface Selection {
-  // True when a change can affect every platform, such as Dart code.
   shared: boolean;
-  // True when package analysis (pana) should run.
   pana: boolean;
   platforms: Set<Platform>;
 }
 
-const EVERYTHING: Selection = { shared: true, pana: true, platforms: new Set(PLATFORMS) };
+export function classifyPaths(paths: string[]): Record<string, string[]> {
+  const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
+  const filters: Record<string, string[]> = {};
+  for (const [name, patterns] of Object.entries(rules)) {
+    if (!name.startsWith('ci_')) continue;
+    const globs = patterns.map(pattern => new Minimatch(pattern, { dot: true }));
+    filters[name] = paths.filter(path => globs.some(glob => glob.match(path)));
+  }
+  return filters;
+}
 
-export function selectJobs(filterOutputs: Record<string, string>): Selection {
-  // The classifier sets `<filter>_files` for every filter, even with no
-  // match. A missing one means a filter was renamed or removed, and treating it
-  // as empty could skip jobs, so fail instead.
-  const files = (filter: string): Set<string> => {
-    const output = filterOutputs[`ci_${filter}_files`];
-    if (output === undefined) {
-      throw new Error(`Missing path filter output ci_${filter}_files; check .github/file-filters.yml`);
-    }
-    return new Set(JSON.parse(output));
-  };
-
-  const ignored = files('ignored');
-  const pana = files('package_docs').size > 0;
-  const filesByPlatform = PLATFORMS.map((platform) => [platform, files(platform)] as const);
-  const platforms = new Set<Platform>();
-
-  for (const file of files('changed')) {
-    if (ignored.has(file)) continue;
-    const matched = filesByPlatform.filter(([, platformFiles]) => platformFiles.has(file));
-    if (matched.length === 0) return EVERYTHING;
-    for (const [platform] of matched) platforms.add(platform);
+export function selectJobs(event: string, filters: Record<string, string[]>): Selection {
+  const everything = { shared: true, pana: true, platforms: new Set(PLATFORMS) };
+  if (event !== 'pull_request') return everything;
+  function files(name: string) {
+    if (!Array.isArray(filters[name])) throw new Error(`Missing path filter ${name}; check .github/file-filters.yml`);
+    return new Set(filters[name]);
   }
 
+  const ignored = files('ci_ignored');
+  const pana = files('ci_package_docs').size > 0;
+  const filesByPlatform = PLATFORMS.map(platform => [platform, files('ci_' + platform)] as const);
+  const platforms = new Set<Platform>();
+  for (const file of files('ci_changed')) {
+    if (ignored.has(file)) continue;
+    const matched = filesByPlatform.filter(([, paths]) => paths.has(file));
+    if (matched.length === 0) return everything;
+    for (const [platform] of matched) platforms.add(platform);
+  }
   return { shared: false, pana, platforms };
 }
 
-export function detectChanges({
-  core,
-  eventName,
-  filterOutputs,
-}: {
-  core: Core;
-  eventName: string;
-  filterOutputs: Record<string, string>;
-}): void {
-  // Pushes to main and release branches always run everything.
-  const selection = eventName === 'pull_request' ? selectJobs(filterOutputs) : EVERYTHING;
-  const targets = PLATFORMS.filter((platform) => selection.platforms.has(platform)).flatMap(
-    (platform) => Object.entries(TARGETS_BY_PLATFORM[platform]),
+export function platformOutputs({ shared, pana, platforms }: Selection): Record<string, string> {
+  const targets = PLATFORMS.filter(platform => platforms.has(platform)).flatMap(
+    platform => Object.entries(TARGETS_BY_PLATFORM[platform]),
   );
-  // Matrix `target` and `include` keys for the sentry-flutter build job. Each
-  // include entry only adds the display name to a selected target.
-  const flutterMatrix = {
-    target: targets.map(([target]) => target),
-    include: targets.map(([target, name]) => ({ target, platform: name })),
+  return {
+    shared: String(shared), pana: String(pana),
+    ...Object.fromEntries(PLATFORMS.map(platform => [platform, String(platforms.has(platform))])),
+    flutter_matrix: JSON.stringify({
+      target: targets.map(([target]) => target),
+      include: targets.map(([target, platform]) => ({ target, platform })),
+    }),
   };
+}
 
-  core.setOutput('shared', String(selection.shared));
-  core.setOutput('pana', String(selection.pana));
-  for (const platform of PLATFORMS) {
-    core.setOutput(platform, String(selection.platforms.has(platform)));
+if (import.meta.main) {
+  const { EVENT, RUNNER_TEMP, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, PACKAGE_PLAN } = process.env;
+  if (!EVENT || !RUNNER_TEMP || !GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Missing CI environment');
+  const push = EVENT !== 'pull_request';
+  const filters = push ? {} : classifyPaths(readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean));
+  const selection = selectJobs(EVENT, filters);
+  const outputs = platformOutputs(selection);
+
+  if (PACKAGE_PLAN === 'true') {
+    const affected = JSON.parse(readFileSync(join(RUNNER_TEMP, 'affected.json'), 'utf8')).map((pkg: { name: string }) => {
+      if (typeof pkg.name !== 'string') throw new Error('Expected a package name from Melos');
+      return pkg.name;
+    });
+    const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
+    const plan = buildPlan(filters.ci_changed ?? [], filters.ci_ignored ?? [], affected, selection, { push, removedManifest });
+    outputs.plan = JSON.stringify(plan);
+    appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));
   }
-  core.setOutput('flutter_matrix', JSON.stringify(flutterMatrix));
-  core.info(`shared=${selection.shared} flutter_matrix=${JSON.stringify(flutterMatrix)}`);
+  for (const [key, value] of Object.entries(outputs)) appendFileSync(GITHUB_OUTPUT, `${key}=${value}\n`);
 }
