@@ -194,7 +194,6 @@ class NativeChannelFixture {
     when(handler('initNativeSdk', any)).thenAnswer((_) => Future.value());
     when(handler('closeNativeSdk', any)).thenAnswer((_) => Future.value());
     when(handler('stopProfiler')).thenAnswer((_) async => null);
-    when(handler('enableProfileFrames')).thenAnswer((_) async => false);
     when(handler('setTrace', any)).thenAnswer((_) => Future.value());
     when(handler('registerTraceId', any)).thenAnswer((_) => Future.value());
     _messenger.setMockMethodCallHandler(
