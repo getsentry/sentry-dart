@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { globSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname } from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { globSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
-import { classifyPaths, selectJobs } from './detect-changes.ts';
+import { selectJobs } from './ci-platforms.ts';
+import { classifyPaths } from './detect-changes.ts';
 
 const baseline = ['changes', 'validation', 'analyze'];
 function plan(files: string[], affected: string[] = [], options: { push?: boolean; removedManifest?: boolean } = {}) {
   const filters = classifyPaths(files);
-  return buildPlan(files, filters.ci_ignored, affected, selectJobs(options.push ? 'push' : 'pull_request', filters), options);
+  return buildPlan(files, filters.ci_ignored, affected, selectJobs(options.push ? 'push' : 'pull_request', filters), options).plan;
 }
 function workflow(name: string) {
   return parse(readFileSync(`.github/workflows/${name}.yml`, 'utf8'));
@@ -61,6 +63,24 @@ test('fallbacks match full push coverage', () => {
   assert.deepEqual(plan(['packages/dio/lib/moved.dart']), full);
   assert.deepEqual(plan(['packages/dio/pubspec.yaml'], ['sentry_dio'], { removedManifest: true }), full);
   assert.equal(full.dart_e2e, true);
+});
+
+test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ci-plan-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'ci-paths'), 'packages/flutter/example/android/app/build.gradle\0');
+  writeFileSync(join(dir, 'affected.json'), JSON.stringify([{ name: 'sentry_flutter_example' }]));
+  writeFileSync(join(dir, 'removed-manifests'), '');
+
+  function outputs(event: string) {
+    const output = join(dir, event);
+    execFileSync(process.execPath, ['.github/scripts/detect-changes.ts'], {
+      env: { ...process.env, EVENT: event, PACKAGE_PLAN: 'true', RUNNER_TEMP: dir,
+        GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary') },
+    });
+    return readFileSync(output, 'utf8').trim().split('\n').sort();
+  }
+  assert.deepEqual(outputs('pull_request'), outputs('push'));
 });
 
 test('the dispatcher covers every publishable package and classifies every PR workflow', () => {

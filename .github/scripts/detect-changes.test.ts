@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classifyPaths, selectJobs, platformOutputs } from './detect-changes.ts';
+import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { classifyPaths } from './detect-changes.ts';
 
 function run(event: string, filters: Record<string, string[]>) {
   return platformOutputs(selectJobs(event, filters));

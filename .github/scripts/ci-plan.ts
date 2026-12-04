@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-import type { Selection } from './detect-changes.ts';
+import { fullSelection, type Selection } from './ci-platforms.ts';
 
 type Dependency = string | { path?: string } | null;
 interface Pubspec {
@@ -36,7 +36,7 @@ export function buildPlan(
   files: string[],
   ignored: string[],
   affectedNames: string[],
-  selection: Selection,
+  pathSelection: Selection,
   { push = false, removedManifest = false } = {},
 ) {
   const packages = new Map<string, Pubspec>();
@@ -69,6 +69,7 @@ export function buildPlan(
     selected.add('flutter');
   }
 
+  const selection = all ? fullSelection() : pathSelection;
   const { platforms, shared } = selection;
   const android = platforms.has('android');
   const cocoa = platforms.has('cocoa');
@@ -106,10 +107,11 @@ export function buildPlan(
       pana.push({ package: path, sdk });
     }
   }
-  return {
+  const plan = {
     blocking,
     pana,
     integration: selected.has('flutter') && (android || cocoa),
     dart_e2e: appSelected('e2e_test'),
   };
+  return { selection, plan };
 }
