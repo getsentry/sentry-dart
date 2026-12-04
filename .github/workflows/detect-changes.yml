@@ -5,7 +5,14 @@ name: Detect Changes
 # .github/scripts/detect-changes.ts for the rules.
 on:
   workflow_call:
+    inputs:
+      package-plan:
+        type: boolean
+        default: false
     outputs:
+      plan:
+        description: Selected CI jobs and advisory package matrix
+        value: ${{ jobs.changes.outputs.plan }}
       shared:
         description: 'A change can affect every platform, such as Dart code'
         value: ${{ jobs.changes.outputs.shared }}
@@ -34,11 +41,11 @@ jobs:
   changes:
     name: Detect File Changes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: read
     outputs:
+      plan: ${{ steps.select.outputs.plan }}
       shared: ${{ steps.select.outputs.shared }}
       pana: ${{ steps.select.outputs.pana }}
       android: ${{ steps.select.outputs.android }}
@@ -50,22 +57,52 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
-      - name: Match changed files
-        id: filter
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - run: npm ci --ignore-scripts --prefix .github/scripts
+
+      - name: Read the complete PR diff
         if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: .github/file-filters.yml
-          list-files: json
-
-      - name: Select platform jobs
-        id: select
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          FILTER_OUTPUTS: ${{ toJSON(steps.filter.outputs) }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git diff --name-only --no-renames -z "$BASE...$HEAD" > "$RUNNER_TEMP/ci-paths"
+
+      - name: Read development Flutter version
+        if: inputs.package-plan
+        id: toolchain
+        run: echo "flutter=$(jq -er .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
+        if: inputs.package-plan
         with:
-          script: |
-            const {detectChanges} = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/detect-changes.ts`);
-            detectChanges({core, eventName: process.env.EVENT_NAME, filterOutputs: JSON.parse(process.env.FILTER_OUTPUTS)});
+          flutter-version: ${{ steps.toolchain.outputs.flutter }}
+
+      - name: List affected Melos packages
+        if: inputs.package-plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          export MELOS_SDK_PATH="$FLUTTER_ROOT"
+          dart pub get
+          removed="$RUNNER_TEMP/removed-manifests"
+          : > "$removed"
+          diff_args=()
+          if [[ "$EVENT" == pull_request ]]; then
+            git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
+            diff_args+=(--diff="$BASE...$HEAD")
+          fi
+          dart run melos list --json --include-dependents "${diff_args[@]}" > "$RUNNER_TEMP/affected.json"
+
+      - name: Select CI jobs
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          PACKAGE_PLAN: ${{ inputs.package-plan }}
+        run: node .github/scripts/detect-changes.ts
