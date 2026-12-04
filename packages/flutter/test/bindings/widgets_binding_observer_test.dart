@@ -591,36 +591,28 @@ void main() {
       instance.removeObserver(observer);
     });
 
-    testWidgets(
-      'calls flush on telemetry processor when transitioning to inactive state',
-      (WidgetTester tester) async {
-        final hub = MockHub();
-
-        final mockProcessor = MockTelemetryProcessor();
-
-        final options = defaultTestOptions();
-        options.platform = MockPlatform(isWeb: false);
-        options.bindingUtils = TestBindingWrapper();
-
-        options.telemetryProcessor = mockProcessor;
-
-        final observer = SentryWidgetsBindingObserver(
-          hub: hub,
-          options: options,
-          isNavigatorObserverCreated: () => false,
-        );
-        final instance = options.bindingUtils.instance!;
-        instance.addObserver(observer);
-
-        await sendLifecycle('inactive');
-
-        expect(mockProcessor.flushCalls, 1);
-
-        instance.removeObserver(observer);
-      },
-    );
+    MockTelemetryProcessor registerTelemetryObserver({
+      required bool isNavigatorObserverCreated,
+      required bool isWeb,
+    }) {
+      final processor = MockTelemetryProcessor();
+      final options = defaultTestOptions()
+        ..platform = MockPlatform(isWeb: isWeb)
+        ..bindingUtils = TestBindingWrapper()
+        ..telemetryProcessor = processor;
+      final observer = SentryWidgetsBindingObserver(
+        hub: MockHub(),
+        options: options,
+        isNavigatorObserverCreated: () => isNavigatorObserverCreated,
+      );
+      final instance = options.bindingUtils.instance!;
+      instance.addObserver(observer);
+      addTearDown(() => instance.removeObserver(observer));
+      return processor;
+    }
 
     for (final (isNavigatorObserverCreated, isWeb) in [
+      (false, false),
       (true, false),
       (false, true),
       (true, true),
@@ -629,26 +621,14 @@ void main() {
         'calls flush on telemetry processor when transitioning to inactive state '
         'with isNavigatorObserverCreated: $isNavigatorObserverCreated and isWeb: $isWeb',
         (WidgetTester tester) async {
-          final mockProcessor = MockTelemetryProcessor();
-
-          final options = defaultTestOptions();
-          options.platform = MockPlatform(isWeb: isWeb);
-          options.bindingUtils = TestBindingWrapper();
-          options.telemetryProcessor = mockProcessor;
-
-          final observer = SentryWidgetsBindingObserver(
-            hub: MockHub(),
-            options: options,
-            isNavigatorObserverCreated: () => isNavigatorObserverCreated,
+          final processor = registerTelemetryObserver(
+            isNavigatorObserverCreated: isNavigatorObserverCreated,
+            isWeb: isWeb,
           );
-          final instance = options.bindingUtils.instance!;
-          instance.addObserver(observer);
 
           await sendLifecycle('inactive');
 
-          expect(mockProcessor.flushCalls, 1);
-
-          instance.removeObserver(observer);
+          expect(processor.flushCalls, 1);
         },
       );
     }
@@ -656,27 +636,19 @@ void main() {
     testWidgets(
       'calls flush on telemetry processor again when transitioning to paused state',
       (WidgetTester tester) async {
-        final mockProcessor = MockTelemetryProcessor();
-
-        final options = defaultTestOptions();
-        options.platform = MockPlatform(isWeb: false);
-        options.bindingUtils = TestBindingWrapper();
-        options.telemetryProcessor = mockProcessor;
-
-        final observer = SentryWidgetsBindingObserver(
-          hub: MockHub(),
-          options: options,
-          isNavigatorObserverCreated: () => false,
+        final processor = registerTelemetryObserver(
+          isNavigatorObserverCreated: true,
+          isWeb: false,
         );
-        final instance = options.bindingUtils.instance!;
-        instance.addObserver(observer);
 
         await sendLifecycle('inactive');
+        expect(processor.flushCalls, 1);
+
+        await sendLifecycle('hidden');
+        expect(processor.flushCalls, 1);
+
         await sendLifecycle('paused');
-
-        expect(mockProcessor.flushCalls, 2);
-
-        instance.removeObserver(observer);
+        expect(processor.flushCalls, 2);
       },
     );
   });
