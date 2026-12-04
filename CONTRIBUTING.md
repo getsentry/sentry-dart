@@ -255,6 +255,20 @@ Add a new function called `foo` which prints "Hello, world!"
 The text under "Changelog Entry" will be used verbatim in the changelog instead of the PR title. If
 no such section is present, the PR title is used as usual.
 
+### PR Title Scope
+
+Pick the scope that tells a reader which part of the SDK changed, in this order:
+
+1. **Product area** — the feature the change affects, such as `replay`, `tracing`, `logs`,
+   `metrics`, `feedback`, or `profiling`.
+2. **Integration package** — if no product area fits, the package name without the `sentry_`
+   prefix, such as `dio`, `sqflite`, `drift`, or `firebase_remote_config`.
+3. **Core SDK** — only if neither fits, `dart` or `flutter`.
+
+For example, `fix(replay): Mask text in dialogs` is better than `fix(flutter): Mask text in
+dialogs`, and `fix(dio): Capture request body on retry` is right when no product area fits. Put a
+platform in the subject, not the scope: `fix(replay): Prevent crash on iOS`.
+
 ## Code Style
 
 We follow [Effective Dart](https://dart.dev/effective-dart) conventions.
