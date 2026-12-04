@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.8.0-beta.1
+
+### Fixes
+
+- (flutter) Flush telemetry on inactive and paused by @buenaflor with @sentry-junior in [#4271](https://github.com/getsentry/sentry-dart/pull/4271)
+
+### Internal Changes
+
+- Add PR title scope guidance by @buenaflor with @sentry-junior in [#4269](https://github.com/getsentry/sentry-dart/pull/4269)
+
 ## 10.8.0-beta.0
 
 ### Features
