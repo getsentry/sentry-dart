@@ -96,6 +96,22 @@ void main() {
       expect(SentryFlutter.native?.replayId, isNot(bufferedReplayId));
       await fixture.expectLogReplay(isBuffering: true);
     }, skip: !Platform.isIOS);
+
+    testWidgets('resumes capture after the first screenshot is missing', (
+      tester,
+    ) async {
+      final replay = await fixture.getSut(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await replay.startBuffering();
+      await fixture.waitForScreenshot();
+      expect(fixture.channel.capturedFrame, isFalse);
+
+      await fixture.pumpReplayWidget(tester);
+      await fixture.waitFor(
+        () => fixture.channel.capturedFrame,
+        'Cocoa did not capture a frame after the widget was attached',
+      );
+    }, skip: !Platform.isIOS);
   });
 }
 
@@ -113,13 +129,17 @@ class Fixture {
         ..sessionSampleRate = 0
         ..onErrorSampleRate = 0;
     }, options: SentryFlutterOptions()..methodChannel = channel);
+    await pumpReplayWidget(tester);
+    return SentryFlutter.replay;
+  }
+
+  Future<void> pumpReplayWidget(WidgetTester tester) async {
     await tester.pumpWidget(
       SentryWidget(
         child: const MaterialApp(home: Scaffold(body: Text('Replay test'))),
       ),
     );
     await tester.pump();
-    return SentryFlutter.replay;
   }
 
   Future<void> expectLogReplay({required bool isBuffering}) async {
@@ -160,6 +180,7 @@ class ReplayScreenshotChannel extends MethodChannel {
   ReplayScreenshotChannel() : super('sentry_flutter');
 
   int screenshotCount = 0;
+  bool capturedFrame = false;
 
   @override
   void setMethodCallHandler(
@@ -170,7 +191,10 @@ class ReplayScreenshotChannel extends MethodChannel {
           ? null
           : (call) async {
               final result = await handler(call);
-              if (call.method == 'captureReplayScreenshot') screenshotCount++;
+              if (call.method == 'captureReplayScreenshot') {
+                screenshotCount++;
+                capturedFrame = result != null;
+              }
               return result;
             },
     );

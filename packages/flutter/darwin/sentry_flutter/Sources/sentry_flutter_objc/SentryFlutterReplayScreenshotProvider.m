@@ -93,12 +93,15 @@
                 NSLog(@"SentryFlutterReplayScreenshotProvider received an "
                       @"error: %@. Cannot capture a replay screenshot.",
                       error.message);
-                return;
               } else {
                 NSLog(@"SentryFlutterReplayScreenshotProvider received an "
                       @"unexpected result. "
                       @"Cannot capture a replay screenshot.");
               }
+              // Cocoa waits for a non-null image before requesting another
+              // screenshot. An empty UIImage has no PNG data, so its replay
+              // writer (SentryOnDemandReplay.addFrame) drops the missing frame.
+              onComplete([[UIImage alloc] init]);
             }];
 }
 

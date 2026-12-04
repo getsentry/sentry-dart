@@ -1,5 +1,65 @@
 # Changelog
 
+## 10.8.0-beta.0
+
+### Features
+
+#### Flutter
+
+- Add experimental continuous profiling for Flutter on iOS and macOS. Set `options.profiling.sessionSampleRate` in `SentryFlutter.init`, then start and stop the profiler around the work you want to measure. See the [profiling guide](https://github.com/getsentry/sentry-dart/blob/main/packages/flutter/README.md#continuous-profiling-on-ios-and-macos-experimental) for app startup profiling and release symbols. by @buenaflor in [#4203](https://github.com/getsentry/sentry-dart/pull/4203)
+  ```dart
+  await SentryFlutter.init((options) {
+    options.dsn = 'YOUR_DSN';
+    options.profiling.sessionSampleRate = 1.0; // Use 0.1 to sample 10% of sessions.
+  });
+  
+  await SentryFlutter.startProfiler();
+  try {
+    await loadDashboard(); // Your app's work.
+  } finally {
+    await SentryFlutter.stopProfiler();
+  }
+  ```
+- Continue Flutter traces into `webview_flutter` page loads on Android, iOS, and macOS. Run `flutter pub add sentry_webview_flutter`, enable tracing in Flutter and on the page, and replace `checkout.example.com` with your trusted host. by @buenaflor in [#4223](https://github.com/getsentry/sentry-dart/pull/4223)
+  ```dart
+  const host = 'checkout.example.com';
+  await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+  await SentryWebViewTracing.addTracePropagation(controller, allowedHosts: [host]);
+  await controller.loadRequest(Uri.https(host, '/'));
+  ```
+
+### Fixes
+
+#### Replay
+
+- Resume iOS capture after a missing frame by @buenaflor with @sentry-junior in [#4258](https://github.com/getsentry/sentry-dart/pull/4258)
+- Close worker spawned after stop by @buenaflor in [#4185](https://github.com/getsentry/sentry-dart/pull/4185)
+- Avoid TypeError when closed during init by @buenaflor with @sentry-junior in [#4248](https://github.com/getsentry/sentry-dart/pull/4248)
+
+#### Other
+
+- Fix a crash in `vkDestroyFramebuffer` on Android after the Activity is destroyed. Engine teardown now waits up to one second for the SDK's worker isolates to exit. by @buenaflor in [#4186](https://github.com/getsentry/sentry-dart/pull/4186)
+- (dart) Handle missing formatted in SentryMessage.fromJson by @buenaflor with @sentry-junior in [#4246](https://github.com/getsentry/sentry-dart/pull/4246)
+- (ios) Add missing nullability annotations to SentryFlutterReplayScreenshotProvider.h by @VectoDE in [#4234](https://github.com/getsentry/sentry-dart/pull/4234)
+- (link) Don't block responses on event capture by @buenaflor with @sentry-junior in [#4247](https://github.com/getsentry/sentry-dart/pull/4247)
+- (logs) Don't assert on templates without placeholders by @buenaflor with @sentry-junior in [#4245](https://github.com/getsentry/sentry-dart/pull/4245)
+
+### Dependencies
+
+#### Deps
+
+- chore(deps): update Cocoa SDK to v9.36.1 by @github-actions in [#4261](https://github.com/getsentry/sentry-dart/pull/4261)
+- chore(deps): update Android SDK to v8.67.0 by @buenaflor with @github-actions in [#4254](https://github.com/getsentry/sentry-dart/pull/4254)
+- chore(deps): update JavaScript SDK to v11.20.0 by @buenaflor with @github-actions in [#4238](https://github.com/getsentry/sentry-dart/pull/4238)
+
+### Internal Changes
+
+- (craft) Add sentry_webview_flutter to registry target by @buenaflor with @sentry-junior in [#4257](https://github.com/getsentry/sentry-dart/pull/4257)
+- (flutter) Ignore handler setup in profiler test by @buenaflor with @sentry-junior in [#4259](https://github.com/getsentry/sentry-dart/pull/4259)
+- (replay) Cover network detail leak on Android and Cocoa by @buenaflor with @sentry-junior in [#4241](https://github.com/getsentry/sentry-dart/pull/4241)
+- (skills) Fix @internal note in review skill by @buenaflor with @sentry-junior in [#4249](https://github.com/getsentry/sentry-dart/pull/4249)
+- Remove dead diagram and format workflows by @buenaflor with @sentry-junior in [#4242](https://github.com/getsentry/sentry-dart/pull/4242)
+
 ## 10.7.0
 
 ### Features
