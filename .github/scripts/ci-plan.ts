@@ -47,17 +47,17 @@ export function buildPlan(
     if (spec.publish_to !== 'none') packages.set(dir, spec);
   }
 
-  const all = push || removedManifest || code.some(path => {
+  const fullFallback = push || removedManifest || code.some(path => {
     if (path.startsWith('min_version_test/') || path.startsWith('e2e_test/') || path === 'metrics/flutter.properties') {
       return false;
     }
-    if (path.startsWith('packages/dart/') || path.startsWith('packages/_sentry_testing/')) return true;
     const [root, dir] = path.split('/');
     const owner = packages.get(dir);
     // Unknown paths and package moves missing from the current graph need full coverage.
     return root !== 'packages' || !owner || !affected.has(owner.name);
   });
 
+  const all = fullFallback || code.some(path => path.startsWith('packages/dart/'));
   const flutterLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
   const selected = new Set<string>();
   for (const [dir, spec] of packages) {
@@ -101,7 +101,8 @@ export function buildPlan(
   for (const [dir, spec] of packages) {
     const path = 'packages/' + dir;
     const docs = changedPaths.has('CHANGELOG.md') || changedPaths.has(path + '/README.md') || changedPaths.has(path + '/CHANGELOG.md');
-    if (docs || all || (shared && selected.has(dir))) {
+    // Pana scores the package in this directory, independent of which packages need tests.
+    if (docs || fullFallback || (shared && code.some(file => file.startsWith(path + '/')))) {
       // Supabase's existing pana job uses Flutter even though its package is Dart-only.
       const sdk = dir === 'supabase' || Object.hasOwn(spec.environment ?? {}, 'flutter') ? 'flutter' : 'dart';
       pana.push({ package: path, sdk });

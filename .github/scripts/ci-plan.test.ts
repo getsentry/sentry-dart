@@ -41,6 +41,7 @@ test('Dio selects its Flutter example dependent and the minimum-version app', ()
   assert.deepEqual(result.blocking.sort(), [...baseline, 'dio', 'flutter', 'minimum'].sort());
   assert.equal(result.integration, true);
   assert.equal(result.dart_e2e, false);
+  assert.deepEqual(result.pana, [{ package: 'packages/dio', sdk: 'dart' }]);
 });
 
 test('Android edit mixed with docs selects native Android checks', () => {
@@ -65,13 +66,24 @@ test('fallbacks match full push coverage', () => {
   assert.equal(full.dart_e2e, true);
 });
 
-test('a core manifest change skips only native fetch from the full plan', () => {
+test('a core manifest gets full test coverage and pana for the directly changed packages', () => {
   const full = plan([], [], { push: true });
   const paths = ['packages/dart/pubspec.yaml', 'packages/dio/README.md'];
+  const pana = [{ package: 'packages/dart', sdk: 'dart' }, { package: 'packages/dio', sdk: 'dart' }];
   assert.deepEqual(plan(paths, ['sentry']), {
-    ...full, blocking: full.blocking.filter(job => job !== 'native_fetch'),
+    ...full, blocking: full.blocking.filter(job => job !== 'native_fetch'), pana,
   });
-  assert.deepEqual(plan([...paths, 'packages/flutter/scripts/update-native.sh'], ['sentry', 'sentry_flutter']), full);
+  assert.deepEqual(plan([...paths, 'packages/flutter/scripts/update-native.sh'], ['sentry', 'sentry_flutter']), {
+    ...full, pana: [...pana, { package: 'packages/flutter', sdk: 'flutter' }],
+  });
+});
+
+test('pana covers every publishable package for shared inputs', () => {
+  const full = plan([], [], { push: true }).pana;
+  assert.ok(full.length > 1);
+  for (const path of ['CHANGELOG.md', 'analysis_options.yaml', '.github/workflows/package-analysis.yml']) {
+    assert.deepEqual(plan(['packages/dart/lib/src/hub.dart', path], ['sentry']).pana, full, path);
+  }
 });
 
 test('an implementation-only core PR selects Dart and Flutter as its only package tests', () => {
@@ -80,6 +92,7 @@ test('an implementation-only core PR selects Dart and Flutter as its only packag
   const { plan: result } = buildPlan(sources, sources, new Set(['sentry', 'sentry_dio', 'sentry_flutter']),
     selectJobs('pull_request', filters), { coreImplementation: true });
   assert.equal(result.flutter_linux_only, true);
+  assert.deepEqual(result.pana, [{ package: 'packages/dart', sdk: 'dart' }]);
   assert.deepEqual(result.blocking, [...baseline, 'dart', 'flutter', 'minimum', 'kotlin']);
   assert.equal(result.integration, true);
   assert.equal(result.dart_e2e, true);
