@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:stack_trace/stack_trace.dart';
 
 import 'origin.dart';
+import 'vm_frame_parser.dart';
 import '../protocol.dart';
 import '../sentry_options.dart';
 import '../utils/stacktrace_utils.dart';
@@ -11,7 +12,23 @@ import '../utils/internal_logger.dart';
 class SentryStackTraceFactory {
   final SentryOptions _options;
 
-  static final _frameRegex = RegExp(r'^\s*#', multiLine: true);
+  static final _webFrameStartRegex = RegExp(r'^\s*#', multiLine: true);
+  static final _numberedFrameRegex = RegExp(
+    r'^[ \t]*#\d+[ \t]',
+    multiLine: true,
+  );
+  static final _vmGapRegex = RegExp(
+    r'^<asynchronous suspension>$',
+    multiLine: true,
+  );
+  static const _friendlyGap =
+      '===== asynchronous gap ===========================\n';
+  // Like the friendly format marker in package:stack_trace, with line
+  // terminators also accepted as whitespace before the member.
+  static final _friendlyFrameRegex = RegExp(
+    r'^[^\s<]\S*( \d+(:\d+)?)?[ \t\r\u2028\u2029]+\S+$',
+  );
+  static final _lineTerminatorRegex = RegExp(r'[\r\u2028\u2029]');
   static final _baseAddrRegex = RegExp(r'isolate_dso_base[:=] *([A-Fa-f0-9]+)');
   static final SentryStackFrame _asynchronousGapFrameJson = SentryStackFrame(
     absPath: '<asynchronous suspension>',
@@ -88,11 +105,7 @@ class SentryStackTraceFactory {
       //     #00 abs 000000723d6346d7 _kDartIsolateSnapshotInstructions+0x1e26d7
       //     #01 abs 000000723d637527 _kDartIsolateSnapshotInstructions+0x1e5527
 
-      final startOffset = _frameRegex.firstMatch(stackTrace)?.start ?? 0;
-      final chain = Chain.parse(
-        startOffset == 0 ? stackTrace : stackTrace.substring(startOffset),
-      );
-      final info = _StackInfo(chain.traces);
+      final info = _StackInfo(_parseTraces(stackTrace));
       info.buildId = buildIdRegex.firstMatch(stackTrace)?.group(1);
       info.baseAddr = _baseAddrRegex.firstMatch(stackTrace)?.group(1);
       if (info.baseAddr != null) {
@@ -101,6 +114,74 @@ class SentryStackTraceFactory {
       return info;
     }
     return _StackInfo([]);
+  }
+
+  List<Trace> _parseTraces(String stackTrace) {
+    if (_options.platform.isWeb) {
+      final start = _webFrameStartRegex.firstMatch(stackTrace)?.start ?? 0;
+      return Chain.parse(stackTrace.substring(start)).traces;
+    }
+
+    // Chain.parse also probes browser formats on native. Only VM and friendly
+    // traces are needed here.
+    final normalized = stackTrace.replaceAll('\r\n', '\n');
+    final firstFrame = _numberedFrameRegex.firstMatch(normalized);
+    final text = normalized.substring(firstFrame?.start ?? 0);
+    if (_vmGapRegex.hasMatch(text)) {
+      final segments = text.split(_vmGapRegex).map((segment) => segment.trim());
+      return [
+        for (final segment in segments)
+          if (segment.isNotEmpty) _parseVmTrace(segment.split('\n')),
+      ];
+    }
+    if (text.contains(_friendlyGap)) {
+      return [
+        for (final segment in text.split(_friendlyGap))
+          _parseFriendlyTrace(segment.trim().split('\n')),
+      ];
+    }
+    final lines = text.trim().split('\n');
+    if (firstFrame == null && lines.any(_friendlyFrameRegex.hasMatch)) {
+      return [_parseFriendlyTrace(lines)];
+    }
+    return [_parseVmTrace(lines)];
+  }
+
+  Trace _parseVmTrace(List<String> lines) {
+    // Match Trace.parseVM's handling of a truncated final ".dart" line.
+    if (lines.last.endsWith('.da')) lines.removeLast();
+    return Trace(lines.where((line) => line.isNotEmpty).map(parseVmFrame));
+  }
+
+  Trace _parseFriendlyTrace(List<String> lines) {
+    if (lines.length == 1 && lines.single.isEmpty) return Trace(const []);
+    return Trace(
+      lines.where((line) => !line.startsWith('=====')).map(_parseFriendlyFrame),
+    );
+  }
+
+  Frame _parseFriendlyFrame(String line) {
+    if (!_lineTerminatorRegex.hasMatch(line)) return Frame.parseFriendly(line);
+
+    // A tab keeps the separator one code unit wide and cannot introduce a
+    // line number (that requires a space). The upstream regex can then match
+    // the member without backtracking across a line terminator.
+    final singleLine = line.replaceAll(_lineTerminatorRegex, '\t');
+    final parsed = Frame.parseFriendly(singleLine);
+    if (parsed is UnparsedFrame) return UnparsedFrame(line);
+
+    // The first member character may be any non-digit, even a terminator.
+    // The remainder must fit on one line. Keep the original member spelling.
+    final memberStart = line.length - parsed.member!.length;
+    if (line.indexOf(_lineTerminatorRegex, memberStart + 1) != -1) {
+      return UnparsedFrame(line);
+    }
+    return Frame(
+      parsed.uri,
+      parsed.line,
+      parsed.column,
+      line.substring(memberStart),
+    );
   }
 
   /// converts [Frame] to [SentryStackFrame]

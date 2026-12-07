@@ -307,6 +307,83 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ]);
     });
 
+    test('preserves friendly source locations and async gaps with CRLF', () {
+      final trace = StackTrace.fromString(
+        'package:app/main.dart 10:2  first\r\n'
+        '===== asynchronous gap ===========================\r\n'
+        'package:app/main.dart 20:4  last\r\n',
+      );
+      final frames = Fixture().getSut().parse(trace).frames;
+
+      expect(frames.map((f) => (f.function ?? f.absPath, f.lineNo, f.colNo)), [
+        ('last', 20, 4),
+        ('<asynchronous suspension>', null, null),
+        ('first', 10, 2),
+      ]);
+    });
+
+    test('uses the browser stack format only on web', () {
+      const line = 'load@https://example.com/app.js:10:2';
+      final fixture = Fixture();
+      expect(fixture.getSut().parse(line).frames.single.function, line);
+
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final webFrame = fixture.getSut().parse(line).frames.single;
+      expect(
+        (webFrame.function, webFrame.lineNo, webFrame.colNo),
+        ('load', 10, 2),
+      );
+    });
+
+    for (final friendly in [false, true]) {
+      final format = friendly ? 'friendly' : 'VM';
+      test('preserves long $format frames and strips private directories', () {
+        final member = 'identifier' * 160;
+        const uri = 'file:///private-directory/app.dart';
+        final line = friendly ? '$uri 10:2  $member' : '#0 $member ($uri:10:2)';
+        final json = Fixture().getSut().parse(line).frames.single.toJson();
+
+        expect(json['function'], member);
+        expect(json['filename'], 'app.dart');
+        expect(json['abs_path'], '${eventOrigin}app.dart');
+        expect((json['lineno'], json['colno']), (10, 2));
+        expect(json.toString(), isNot(contains('private-directory')));
+      });
+    }
+
+    test('preserves friendly locations with embedded line separators', () {
+      for (final separator in ['\r', '\u2028', '\u2029']) {
+        final line = 'file:///private-directory/app.dart 10:2${separator}run';
+        final json = Fixture().getSut().parse(line).frames.single.toJson();
+
+        expect(json['function'], 'run');
+        expect((json['lineno'], json['colno']), (10, 2));
+        expect(json.toString(), isNot(contains('private-directory')));
+      }
+    });
+
+    test('preserves friendly member text around line separators', () {
+      const prefix = 'package:app/main.dart 1:2  first\n';
+      const location = 'package:app/main.dart 2:3';
+      for (final line in [
+        '$location \u2028123',
+        '$location  \u2029',
+        '$location  one\u2029two',
+        'package:app/main.dart\u20282:3  run',
+      ]) {
+        final expected = Frame.parseFriendly(line);
+        final actual = Fixture()
+            .getSut()
+            .parse('$prefix$line\n$prefix')
+            .frames[1];
+        expect(
+          (actual.function, actual.lineNo, actual.colNo),
+          (expected.member, expected.line, expected.column),
+          reason: line,
+        );
+      }
+    });
+
     test('remove frames if only async gap is left', () {
       final frames = Fixture()
           .getSut(considerInAppFramesByDefault: true)
