@@ -72,11 +72,20 @@ class WebEnricherEventProcessor implements EnricherEventProcessor {
 
     header.putIfAbsent('User-Agent', () => _window.navigator.userAgent);
 
-    final url = request?.url ?? _window.location.toString();
+    final url = request?.url ?? _pageUrl();
     request ??= SentryRequest(url: url);
     return request
       ..headers = header
       ..sanitize();
+  }
+
+  // Hash routes can carry sensitive data in the query and the fragment.
+  String _pageUrl() {
+    final location = _window.location;
+    if (_options.sendDefaultPii) {
+      return location.toString();
+    }
+    return '${location.origin}${location.pathname}';
   }
 
   Map<String, dynamic> _getDartContext() {
