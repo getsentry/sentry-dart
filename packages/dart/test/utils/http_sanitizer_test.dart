@@ -52,6 +52,17 @@ void main() {
     );
   });
 
+  test('keeps brackets around IPv6 host', () {
+    expect(
+      HttpSanitizer.sanitizeUrl("http://[::1]:8080/app")?.url,
+      "http://[::1]:8080/app",
+    );
+    expect(
+      HttpSanitizer.sanitizeUrl("http://[::1]/app")?.url,
+      "http://[::1]/app",
+    );
+  });
+
   test('omits default port', () {
     final sanitizedUri = HttpSanitizer.sanitizeUrl("https://sentry.io:443/api");
     expect(sanitizedUri?.url, "https://sentry.io/api");
