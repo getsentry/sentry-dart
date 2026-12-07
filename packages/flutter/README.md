@@ -109,7 +109,9 @@ runApp(
 This adds performance tracing for all `AssetBundle` usages, where the `AssetBundle` is accessed with `DefaultAssetBundle.of(context)`.
 This includes all of Flutters internal access of `AssetBundle`s, like `Image.asset` for example.
 
-##### Continuous profiling on iOS and macOS (experimental)
+<a id="continuous-profiling-on-ios-and-macos-experimental"></a>
+
+##### Continuous profiling on iOS, macOS, and Android (experimental)
 
 Set a session sample rate during initialization, then call the profiler around the work you want to record:
 
@@ -127,13 +129,15 @@ try {
 }
 ```
 
-When Flutter initializes Cocoa, profiling is disabled by default. If you initialize Cocoa yourself, set its session sample rate in `configureProfiling`. Without that configuration, Cocoa records every manual start.
+When Flutter initializes the native SDK, profiling is disabled by default. If you initialize Cocoa yourself, set its session sample rate in `configureProfiling`. Without that configuration, Cocoa records every manual start. If you initialize Android yourself, set `profileSessionSampleRate` and `enableLegacyProfiling = false` in its options.
 
-With tracing enabled, Dart transactions and streamed spans that start while Cocoa is recording link to that profile automatically. When a span or transaction supplies an explicit start timestamp, the SDK omits the link because Cocoa only exposes the currently active profile.
+On Android, profiling records only on API 35 (Android 15) and later, where the system profiler can sample Dart frames. On older devices `startProfiler()` records nothing.
 
-To capture startup work, also set `options.profiling.profileAppStarts = true`. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. If Flutter initializes Cocoa with profiling disabled on the next launch, it requests a stop for any recording already in progress. Cocoa finishes the current profile chunk before stopping.
+With tracing enabled, Dart transactions and streamed spans that start while the native profiler is recording link to that profile automatically. When a span or transaction supplies an explicit start timestamp, the SDK omits the link because the native SDK only exposes the currently active profile.
 
-Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. This experimental API currently supports manual recording on iOS and macOS.
+To capture startup work on iOS and macOS, also set `options.profiling.profileAppStarts = true`. Android does not support app start profiling yet. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. If Flutter initializes Cocoa with profiling disabled on the next launch, it requests a stop for any recording already in progress. Cocoa finishes the current profile chunk before stopping.
+
+Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. On Android, Sentry does not resolve Dart frames in profiles yet, so they show without function names. This experimental API currently supports manual recording only.
 
 ##### Tracking HTTP events
 

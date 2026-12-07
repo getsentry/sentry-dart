@@ -69,6 +69,8 @@
 -keep,includedescriptorclasses class io.sentry.rrweb.RRWebSpanEvent$* { *; }
 -keep,includedescriptorclasses class io.sentry.SentryTraceHeader { *; }
 -keep,includedescriptorclasses class io.sentry.SentryTraceHeader$* { *; }
+-keep,includedescriptorclasses class io.sentry.IContinuousProfiler { *; }
+-keep,includedescriptorclasses class io.sentry.IContinuousProfiler$* { *; }
 # AUTO-GENERATED-END
 
 # NDK-layer native method signatures and other JNI/reflection needs of the underlying Java SDK

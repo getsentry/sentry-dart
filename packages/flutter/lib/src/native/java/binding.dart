@@ -44254,6 +44254,564 @@ final class $SentryTraceHeader$Type$ extends jni$_.JType<SentryTraceHeader> {
   String get signature => r'Lio/sentry/SentryTraceHeader;';
 }
 
+/// from: `io.sentry.IContinuousProfiler`
+extension type IContinuousProfiler._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(r'io/sentry/IContinuousProfiler');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<IContinuousProfiler> type =
+      $IContinuousProfiler$Type$();
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<core$_.int, $IContinuousProfiler> _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(0, descriptor.address, args.address),
+    );
+  }
+
+  static final jni$_.Pointer<
+    jni$_.NativeFunction<
+      jni$_.JObjectPtr Function(jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)
+    >
+  >
+  _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d == r'isRunning()Z') {
+        final $r = _$impls[$p]!.isRunning();
+        return $r.toJBoolean().reference.toPointer();
+      }
+      if ($d ==
+          r'startProfiler(Lio/sentry/ProfileLifecycle;Lio/sentry/TracesSampler;)V') {
+        _$impls[$p]!.startProfiler(
+          ($a![0] as ProfileLifecycle),
+          ($a![1] as TracesSampler),
+        );
+        return jni$_.nullptr;
+      }
+      if ($d == r'stopProfiler(Lio/sentry/ProfileLifecycle;)V') {
+        _$impls[$p]!.stopProfiler(($a![0] as ProfileLifecycle));
+        return jni$_.nullptr;
+      }
+      if ($d == r'close(Z)V') {
+        _$impls[$p]!.close(
+          ($a![0] as jni$_.JBoolean).toDartBool(releaseOriginal: true),
+        );
+        return jni$_.nullptr;
+      }
+      if ($d == r'reevaluateSampling()V') {
+        _$impls[$p]!.reevaluateSampling();
+        return jni$_.nullptr;
+      }
+      if ($d == r'getProfilerId()Lio/sentry/protocol/SentryId;') {
+        final $r = _$impls[$p]!.getProfilerId();
+        return ($r as jni$_.JObject?)
+                ?.as(const jni$_.$JObject$Type$())
+                .reference
+                .toPointer() ??
+            jni$_.nullptr;
+      }
+      if ($d == r'getChunkId()Lio/sentry/protocol/SentryId;') {
+        final $r = _$impls[$p]!.getChunkId();
+        return ($r as jni$_.JObject?)
+                ?.as(const jni$_.$JObject$Type$())
+                .reference
+                .toPointer() ??
+            jni$_.nullptr;
+      }
+      if ($d ==
+          r'getProfileRecordingState(Lio/sentry/protocol/SentryId;Lio/sentry/SentryDate;Lio/sentry/SentryDate;)Lio/sentry/profiling/ProfileRecordingState;') {
+        final $r = _$impls[$p]!.getProfileRecordingState(
+          ($a![0] as SentryId),
+          ($a![1] as SentryDate),
+          ($a![2] as SentryDate),
+        );
+        return ($r as jni$_.JObject?)
+                ?.as(const jni$_.$JObject$Type$())
+                .reference
+                .toPointer() ??
+            jni$_.nullptr;
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn(
+    jni$_.JImplementer implementer,
+    $IContinuousProfiler $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(r'io.sentry.IContinuousProfiler', $p, _$invokePointer, [
+      if ($impl.startProfiler$async)
+        r'startProfiler(Lio/sentry/ProfileLifecycle;Lio/sentry/TracesSampler;)V',
+      if ($impl.stopProfiler$async)
+        r'stopProfiler(Lio/sentry/ProfileLifecycle;)V',
+      if ($impl.close$async) r'close(Z)V',
+      if ($impl.reevaluateSampling$async) r'reevaluateSampling()V',
+    ]);
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory IContinuousProfiler.implement($IContinuousProfiler $impl) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<IContinuousProfiler>();
+  }
+}
+
+extension IContinuousProfiler$$Methods on IContinuousProfiler {
+  static final _id_isRunning = IContinuousProfiler._class.instanceMethodId(
+    r'isRunning',
+    r'()Z',
+  );
+
+  static final _isRunning =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public abstract boolean isRunning()`
+  core$_.bool isRunning() {
+    final _$$selfRef = reference;
+    return _isRunning(_$$selfRef.pointer, _id_isRunning.pointer).boolean;
+  }
+
+  static final _id_startProfiler = IContinuousProfiler._class.instanceMethodId(
+    r'startProfiler',
+    r'(Lio/sentry/ProfileLifecycle;Lio/sentry/TracesSampler;)V',
+  );
+
+  static final _startProfiler =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public abstract void startProfiler(io.sentry.ProfileLifecycle profileLifecycle, io.sentry.TracesSampler tracesSampler)`
+  void startProfiler(
+    ProfileLifecycle profileLifecycle,
+    TracesSampler tracesSampler,
+  ) {
+    final _$$selfRef = reference;
+    final _$profileLifecycle = profileLifecycle.reference;
+    final _$tracesSampler = tracesSampler.reference;
+    _startProfiler(
+      _$$selfRef.pointer,
+      _id_startProfiler.pointer,
+      _$profileLifecycle.pointer,
+      _$tracesSampler.pointer,
+    ).check();
+  }
+
+  static final _id_stopProfiler = IContinuousProfiler._class.instanceMethodId(
+    r'stopProfiler',
+    r'(Lio/sentry/ProfileLifecycle;)V',
+  );
+
+  static final _stopProfiler =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public abstract void stopProfiler(io.sentry.ProfileLifecycle profileLifecycle)`
+  void stopProfiler(ProfileLifecycle profileLifecycle) {
+    final _$$selfRef = reference;
+    final _$profileLifecycle = profileLifecycle.reference;
+    _stopProfiler(
+      _$$selfRef.pointer,
+      _id_stopProfiler.pointer,
+      _$profileLifecycle.pointer,
+    ).check();
+  }
+
+  static final _id_close = IContinuousProfiler._class.instanceMethodId(
+    r'close',
+    r'(Z)V',
+  );
+
+  static final _close =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int32,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public abstract void close(boolean z)`
+  void close(core$_.bool z) {
+    final _$$selfRef = reference;
+    _close(_$$selfRef.pointer, _id_close.pointer, z ? 1 : 0).check();
+  }
+
+  static final _id_reevaluateSampling = IContinuousProfiler._class
+      .instanceMethodId(r'reevaluateSampling', r'()V');
+
+  static final _reevaluateSampling =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public abstract void reevaluateSampling()`
+  void reevaluateSampling() {
+    final _$$selfRef = reference;
+    _reevaluateSampling(
+      _$$selfRef.pointer,
+      _id_reevaluateSampling.pointer,
+    ).check();
+  }
+
+  static final _id_getProfilerId = IContinuousProfiler._class.instanceMethodId(
+    r'getProfilerId',
+    r'()Lio/sentry/protocol/SentryId;',
+  );
+
+  static final _getProfilerId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public abstract io.sentry.protocol.SentryId getProfilerId()`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryId getProfilerId() {
+    final _$$selfRef = reference;
+    return _getProfilerId(
+      _$$selfRef.pointer,
+      _id_getProfilerId.pointer,
+    ).object<SentryId>();
+  }
+
+  static final _id_getChunkId = IContinuousProfiler._class.instanceMethodId(
+    r'getChunkId',
+    r'()Lio/sentry/protocol/SentryId;',
+  );
+
+  static final _getChunkId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public abstract io.sentry.protocol.SentryId getChunkId()`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryId getChunkId() {
+    final _$$selfRef = reference;
+    return _getChunkId(
+      _$$selfRef.pointer,
+      _id_getChunkId.pointer,
+    ).object<SentryId>();
+  }
+
+  static final _id_getProfileRecordingState = IContinuousProfiler._class
+      .instanceMethodId(
+        r'getProfileRecordingState',
+        r'(Lio/sentry/protocol/SentryId;Lio/sentry/SentryDate;Lio/sentry/SentryDate;)Lio/sentry/profiling/ProfileRecordingState;',
+      );
+
+  static final _getProfileRecordingState =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public abstract io.sentry.profiling.ProfileRecordingState getProfileRecordingState(io.sentry.protocol.SentryId sentryId, io.sentry.SentryDate sentryDate, io.sentry.SentryDate sentryDate1)`
+  /// The returned object must be released after use, by calling the [release] method.
+  ProfileRecordingState getProfileRecordingState(
+    SentryId sentryId,
+    SentryDate sentryDate,
+    SentryDate sentryDate1,
+  ) {
+    final _$$selfRef = reference;
+    final _$sentryId = sentryId.reference;
+    final _$sentryDate = sentryDate.reference;
+    final _$sentryDate1 = sentryDate1.reference;
+    return _getProfileRecordingState(
+      _$$selfRef.pointer,
+      _id_getProfileRecordingState.pointer,
+      _$sentryId.pointer,
+      _$sentryDate.pointer,
+      _$sentryDate1.pointer,
+    ).object<ProfileRecordingState>();
+  }
+}
+
+abstract base mixin class $IContinuousProfiler {
+  factory $IContinuousProfiler({
+    required core$_.bool Function() isRunning,
+    required void Function(
+      ProfileLifecycle profileLifecycle,
+      TracesSampler tracesSampler,
+    )
+    startProfiler,
+    core$_.bool startProfiler$async,
+    required void Function(ProfileLifecycle profileLifecycle) stopProfiler,
+    core$_.bool stopProfiler$async,
+    required void Function(core$_.bool z) close,
+    core$_.bool close$async,
+    required void Function() reevaluateSampling,
+    core$_.bool reevaluateSampling$async,
+    required SentryId Function() getProfilerId,
+    required SentryId Function() getChunkId,
+    required ProfileRecordingState Function(
+      SentryId sentryId,
+      SentryDate sentryDate,
+      SentryDate sentryDate1,
+    )
+    getProfileRecordingState,
+  }) = _$IContinuousProfiler;
+
+  core$_.bool isRunning();
+  void startProfiler(
+    ProfileLifecycle profileLifecycle,
+    TracesSampler tracesSampler,
+  );
+  core$_.bool get startProfiler$async => false;
+  void stopProfiler(ProfileLifecycle profileLifecycle);
+  core$_.bool get stopProfiler$async => false;
+  void close(core$_.bool z);
+  core$_.bool get close$async => false;
+  void reevaluateSampling();
+  core$_.bool get reevaluateSampling$async => false;
+  SentryId getProfilerId();
+  SentryId getChunkId();
+  ProfileRecordingState getProfileRecordingState(
+    SentryId sentryId,
+    SentryDate sentryDate,
+    SentryDate sentryDate1,
+  );
+}
+
+final class _$IContinuousProfiler with $IContinuousProfiler {
+  _$IContinuousProfiler({
+    required core$_.bool Function() isRunning,
+    required void Function(
+      ProfileLifecycle profileLifecycle,
+      TracesSampler tracesSampler,
+    )
+    startProfiler,
+    this.startProfiler$async = false,
+    required void Function(ProfileLifecycle profileLifecycle) stopProfiler,
+    this.stopProfiler$async = false,
+    required void Function(core$_.bool z) close,
+    this.close$async = false,
+    required void Function() reevaluateSampling,
+    this.reevaluateSampling$async = false,
+    required SentryId Function() getProfilerId,
+    required SentryId Function() getChunkId,
+    required ProfileRecordingState Function(
+      SentryId sentryId,
+      SentryDate sentryDate,
+      SentryDate sentryDate1,
+    )
+    getProfileRecordingState,
+  }) : _isRunning = isRunning,
+       _startProfiler = startProfiler,
+       _stopProfiler = stopProfiler,
+       _close = close,
+       _reevaluateSampling = reevaluateSampling,
+       _getProfilerId = getProfilerId,
+       _getChunkId = getChunkId,
+       _getProfileRecordingState = getProfileRecordingState;
+
+  final core$_.bool Function() _isRunning;
+  final void Function(
+    ProfileLifecycle profileLifecycle,
+    TracesSampler tracesSampler,
+  )
+  _startProfiler;
+  final core$_.bool startProfiler$async;
+  final void Function(ProfileLifecycle profileLifecycle) _stopProfiler;
+  final core$_.bool stopProfiler$async;
+  final void Function(core$_.bool z) _close;
+  final core$_.bool close$async;
+  final void Function() _reevaluateSampling;
+  final core$_.bool reevaluateSampling$async;
+  final SentryId Function() _getProfilerId;
+  final SentryId Function() _getChunkId;
+  final ProfileRecordingState Function(
+    SentryId sentryId,
+    SentryDate sentryDate,
+    SentryDate sentryDate1,
+  )
+  _getProfileRecordingState;
+
+  core$_.bool isRunning() {
+    return _isRunning();
+  }
+
+  void startProfiler(
+    ProfileLifecycle profileLifecycle,
+    TracesSampler tracesSampler,
+  ) {
+    return _startProfiler(profileLifecycle, tracesSampler);
+  }
+
+  void stopProfiler(ProfileLifecycle profileLifecycle) {
+    return _stopProfiler(profileLifecycle);
+  }
+
+  void close(core$_.bool z) {
+    return _close(z);
+  }
+
+  void reevaluateSampling() {
+    return _reevaluateSampling();
+  }
+
+  SentryId getProfilerId() {
+    return _getProfilerId();
+  }
+
+  SentryId getChunkId() {
+    return _getChunkId();
+  }
+
+  ProfileRecordingState getProfileRecordingState(
+    SentryId sentryId,
+    SentryDate sentryDate,
+    SentryDate sentryDate1,
+  ) {
+    return _getProfileRecordingState(sentryId, sentryDate, sentryDate1);
+  }
+}
+
+final class $IContinuousProfiler$Type$
+    extends jni$_.JType<IContinuousProfiler> {
+  @jni$_.internal
+  const $IContinuousProfiler$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/IContinuousProfiler;';
+}
+
 /// from: `java.net.Proxy$Type`
 extension type Proxy$Type._(jni$_.JObject _$this) implements Enum {
   static final _class = jni$_.JClass.forName(r'java/net/Proxy$Type');
@@ -55332,27 +55890,6 @@ final class $ITransactionProfiler$Type$
   String get signature => r'Lio/sentry/ITransactionProfiler;';
 }
 
-/// from: `io.sentry.IContinuousProfiler`
-///
-/// WARNING: IContinuousProfiler is a stub. To generate bindings for this class, include
-/// io.sentry.IContinuousProfiler in your config's classes list.
-///
-extension type IContinuousProfiler._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<IContinuousProfiler> type =
-      $IContinuousProfiler$Type$();
-}
-
-final class $IContinuousProfiler$Type$
-    extends jni$_.JType<IContinuousProfiler> {
-  @jni$_.internal
-  const $IContinuousProfiler$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lio/sentry/IContinuousProfiler;';
-}
-
 /// from: `io.sentry.ProfileLifecycle`
 ///
 /// WARNING: ProfileLifecycle is a stub. To generate bindings for this class, include
@@ -57742,6 +58279,45 @@ final class $SpanId$Type$ extends jni$_.JType<SpanId> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/SpanId;';
+}
+
+/// from: `io.sentry.profiling.ProfileRecordingState`
+///
+/// WARNING: ProfileRecordingState is a stub. To generate bindings for this class, include
+/// io.sentry.profiling.ProfileRecordingState in your config's classes list.
+///
+extension type ProfileRecordingState._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<ProfileRecordingState> type =
+      $ProfileRecordingState$Type$();
+}
+
+final class $ProfileRecordingState$Type$
+    extends jni$_.JType<ProfileRecordingState> {
+  @jni$_.internal
+  const $ProfileRecordingState$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/profiling/ProfileRecordingState;';
+}
+
+/// from: `io.sentry.SentryDate`
+///
+/// WARNING: SentryDate is a stub. To generate bindings for this class, include
+/// io.sentry.SentryDate in your config's classes list.
+///
+extension type SentryDate._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<SentryDate> type = $SentryDate$Type$();
+}
+
+final class $SentryDate$Type$ extends jni$_.JType<SentryDate> {
+  @jni$_.internal
+  const $SentryDate$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryDate;';
 }
 
 /// from: `java.net.SocketAddress`

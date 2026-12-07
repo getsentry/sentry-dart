@@ -81,6 +81,7 @@ Future<void> main() async {
         'io.sentry.rrweb.RRWebEvent',
         'io.sentry.rrweb.RRWebSpanEvent',
         'io.sentry.SentryTraceHeader',
+        'io.sentry.IContinuousProfiler',
         'java.net.Proxy',
         'android.graphics.Bitmap',
         'android.content.Context',

@@ -40,7 +40,7 @@ void main() {
         sut = createBinding(options);
       });
 
-      test('manual profiler controls only reach Cocoa', () async {
+      test('manual profiler controls reach the native SDK', () async {
         final previous = SentryFlutter.native;
         addTearDown(() => SentryFlutter.native = previous);
         // The host owns the configured native SDK in this case.
@@ -55,11 +55,15 @@ void main() {
         when(
           channel.invokeMethod<void>('stopProfiler'),
         ).thenAnswer((_) async {});
-        await SentryFlutter.startProfiler();
-        await SentryFlutter.stopProfiler();
         if (mockPlatform.isAndroid) {
+          // Android calls sentry-java over JNI, which unit tests cannot load.
+          final matcher = _nativeUnavailableMatcher();
+          await expectLater(SentryFlutter.startProfiler, matcher);
+          await expectLater(SentryFlutter.stopProfiler, matcher);
           verifyNever(channel.invokeMethod(any, any));
         } else {
+          await SentryFlutter.startProfiler();
+          await SentryFlutter.stopProfiler();
           verifyInOrder([
             channel.invokeMethod<void>('startProfiler'),
             channel.invokeMethod<void>('stopProfiler'),

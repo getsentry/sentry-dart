@@ -12,6 +12,7 @@ import '../../replay/replay_config.dart';
 import '../../replay/scheduled_recorder_config.dart';
 import '../../utils/internal_logger.dart';
 import '../native_app_start.dart';
+import '../sentry_native_binding.dart';
 import '../sentry_native_channel.dart';
 import '../utils/data_normalizer.dart';
 import '../utils/utf8_json.dart';
@@ -22,7 +23,10 @@ import 'binding.dart' as native;
 part 'sentry_native_java_init.dart';
 
 @internal
-class SentryNativeJava extends SentryNativeChannel {
+class SentryNativeJava extends SentryNativeChannel
+    implements SentryNativeProfiler {
+  bool _profilingEnabled = false;
+  bool _profilingClosed = false;
   AndroidReplayRecorder? _replayRecorder;
   AndroidCoreWorker? _coreWorker;
   native.ReplayIntegration? _nativeReplay;
@@ -158,6 +162,10 @@ class SentryNativeJava extends SentryNativeChannel {
   @override
   void init(Hub hub) {
     _hub = hub;
+    _profilingEnabled = options.profiling.sessionSampleRate > 0;
+    if (_profilingEnabled) {
+      options.sdk.addFeature(SentryFeatures.continuousProfiling);
+    }
     // Only record the native SDK as initialized if init actually attempted
     // to run - initSentryAndroid can bail out early (e.g. a null
     // application context), and a later close() shouldn't try to tear down
@@ -240,8 +248,63 @@ class SentryNativeJava extends SentryNativeChannel {
     assert(false, 'resumeAppHangTracking is not supported on Android.');
   }
 
+  bool get _canProfile => _profilingEnabled || !options.autoInitializeNativeSdk;
+
+  @override
+  Future<void> initProfiling() async {
+    if (_profilingClosed || !_canProfile || !options.isTracingEnabled()) {
+      return;
+    }
+    // JNI calls are synchronous, so a span can read the active profiler ID
+    // directly when it starts.
+    options.profilerIdProvider = _currentProfilerId;
+  }
+
+  String? _currentProfilerId() {
+    native.ScopesAdapter? scopes;
+    native.SentryOptions? nativeOptions;
+    native.IContinuousProfiler? profiler;
+    native.SentryId? profilerId;
+    return tryCatchSync(
+      'currentProfilerId',
+      () {
+        scopes = native.ScopesAdapter.instance;
+        nativeOptions = scopes?.options;
+        profiler = nativeOptions?.continuousProfiler;
+        if (profiler == null || !profiler!.isRunning()) return null;
+        profilerId = profiler!.getProfilerId();
+        final id = profilerId!.toString$1()?.toDartString(
+          releaseOriginal: true,
+        );
+        return id == null || id == SentryId.empty().toString() ? null : id;
+      },
+      finallyFn: () {
+        profilerId?.release();
+        profiler?.release();
+        nativeOptions?.release();
+        scopes?.release();
+      },
+    );
+  }
+
+  @override
+  Future<void> startProfiler() async {
+    if (!_profilingClosed) {
+      tryCatchSync('startProfiler', native.Sentry.startProfiler);
+    }
+  }
+
+  @override
+  Future<void> stopProfiler() async {
+    if (!_profilingClosed) {
+      tryCatchSync('stopProfiler', native.Sentry.stopProfiler);
+    }
+  }
+
   @override
   Future<void> close() async {
+    _profilingClosed = true;
+    options.profilerIdProvider = null;
     _replayConfig = null;
     // Start worker shutdown before awaiting replay cleanup.
     final coreWorkerClosed = _coreWorker?.close();

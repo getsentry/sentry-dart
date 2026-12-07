@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print, invalid_use_of_internal_member, unused_local_variable, deprecated_member_use, depend_on_referenced_packages
+// ignore_for_file: avoid_print, invalid_use_of_internal_member, unused_local_variable, deprecated_member_use, depend_on_referenced_packages, experimental_member_use
 
 import 'dart:async';
 import 'dart:convert';
@@ -302,6 +302,7 @@ void main() {
           options.readTimeout = const Duration(milliseconds: 2345);
           options.enableTombstone = true;
           options.proguardUuid = 'c3bd4245-1865-372f-9919-87061e189470';
+          options.profiling.sessionSampleRate = 0.3;
         },
       );
     });
@@ -373,6 +374,13 @@ void main() {
     }
     expect(androidOptions.isEnableAutoTraceIdGeneration, isFalse);
     expect(androidOptions.isTombstoneEnabled, isTrue);
+    expect(
+      androidOptions.profileSessionSampleRate?.toDartDouble(
+        releaseOriginal: true,
+      ),
+      0.3,
+    );
+    expect(androidOptions.isEnableLegacyProfiling, isFalse);
 
     final androidProxy = androidOptions.proxy;
     expect(androidProxy, isNotNull);

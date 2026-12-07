@@ -11,13 +11,25 @@ import 'package:sentry_flutter/src/native/java/binding.dart' as native;
 
 import 'utils.dart';
 
+/// Android records profiles only with the API 35+ system profiler.
+bool _recordsProfiles() {
+  if (Platform.isIOS || Platform.isMacOS) return true;
+  if (!Platform.isAndroid) return false;
+  final version = JClass.forName(r'android/os/Build$VERSION');
+  try {
+    return version.staticFieldId('SDK_INT', 'I').get(version, jint.type) >= 35;
+  } finally {
+    version.release();
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   group('SentryFlutter native lifecycle', () {
     tearDown(Sentry.close);
 
-    testWidgets('links a Dart span to the active Cocoa profiler', (
+    testWidgets('links a Dart span to the active native profiler', (
       tester,
     ) async {
       await restoreFlutterOnErrorAfter(() async {
@@ -39,7 +51,7 @@ void main() {
       } finally {
         await SentryFlutter.stopProfiler();
       }
-    }, skip: !Platform.isIOS && !Platform.isMacOS);
+    }, skip: !_recordsProfiles());
 
     testWidgets('keeps native reporting enabled across detach and reattach', (
       tester,

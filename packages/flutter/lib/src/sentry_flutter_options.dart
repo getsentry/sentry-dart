@@ -363,8 +363,9 @@ class SentryFlutterOptions extends SentryOptions {
   /// Replay recording configuration.
   final replay = SentryReplayOptions();
 
-  /// Controls continuous profiling on iOS and macOS. When
-  /// [autoInitializeNativeSdk] is false, configure profiling in Cocoa instead.
+  /// Controls continuous profiling on iOS, macOS, and Android. When
+  /// [autoInitializeNativeSdk] is false, configure profiling in the native SDK
+  /// instead.
   @experimental
   final profiling = SentryProfilingOptions();
 

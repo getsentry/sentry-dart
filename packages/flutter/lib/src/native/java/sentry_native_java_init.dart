@@ -251,6 +251,15 @@ void configureAndroidOptions({
       androidOptions.anrEnabled = false;
     }
 
+    final profileSessionSampleRate = options.profiling.sessionSampleRate;
+    if (profileSessionSampleRate > 0) {
+      androidOptions.profileSessionSampleRate =
+          profileSessionSampleRate.toJDouble()..releasedBy(arena);
+      // Below API 35 the legacy profiler samples only Java frames, so a
+      // profile would show none of the app's Dart code.
+      androidOptions.enableLegacyProfiling = false;
+    }
+
     androidOptions.sendClientReports = options.sendClientReports;
     androidOptions.maxAttachmentSize = options.maxAttachmentSize;
     androidOptions.strictTraceContinuation = options.strictTraceContinuation;
