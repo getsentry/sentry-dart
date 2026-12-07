@@ -8,6 +8,8 @@ reportOn = "medium"
 [[skills]]
 name = "review"
 incremental = true
+# Per-hunk cap on agent turns, so a single run can't loop for an hour.
+maxTurns = 30
 
 [[skills.triggers]]
 type = "pull_request"
