@@ -28,29 +28,36 @@ Future<void> main() async {
     }
 
     // Exercise member normalization across many frames while keeping each
-    // capture small. The missing closing bracket is significant.
-    final member = '<' * 1000;
+    // capture small. Runs of "<" make upstream's async-body regex quadratic.
+    // Both members contain "_async_body>" so the async-body rewrite runs, and
+    // neither is rewritten. The second makes every "<" reuse one far ">".
+    final members = ['_async_body>${'<' * 1000}', '${'<' * 1000}>_async_body>'];
     const framesPerCapture = 10;
-    final trace = StackTrace.fromString(
-      [
-        for (var i = 0; i < framesPerCapture; i++)
-          '#$i $member (package:app/main.dart:${i + 1}:2)',
-      ].join('\n'),
-    );
-    for (var i = 0; i < 200; i++) {
-      captured = null;
-      await Sentry.captureException(StateError('VM stack'), stackTrace: trace);
-      final frames = captured?.frames;
-      if (frames == null || frames.length != framesPerCapture) {
-        throw StateError('Expected $framesPerCapture captured VM frames');
-      }
-      for (var j = 0; j < frames.length; j++) {
-        final frame = frames[j];
-        if (frame.function != member ||
-            frame.fileName != 'main.dart' ||
-            frame.lineNo != framesPerCapture - j ||
-            frame.colNo != 2) {
-          throw StateError('Unexpected VM frame at index $j');
+    for (final member in members) {
+      final trace = StackTrace.fromString(
+        [
+          for (var i = 0; i < framesPerCapture; i++)
+            '#$i $member (package:app/main.dart:${i + 1}:2)',
+        ].join('\n'),
+      );
+      for (var i = 0; i < 200; i++) {
+        captured = null;
+        await Sentry.captureException(
+          StateError('VM stack'),
+          stackTrace: trace,
+        );
+        final frames = captured?.frames;
+        if (frames == null || frames.length != framesPerCapture) {
+          throw StateError('Expected $framesPerCapture captured VM frames');
+        }
+        for (var j = 0; j < frames.length; j++) {
+          final frame = frames[j];
+          if (frame.function != member ||
+              frame.fileName != 'main.dart' ||
+              frame.lineNo != framesPerCapture - j ||
+              frame.colNo != 2) {
+            throw StateError('Unexpected VM frame at index $j');
+          }
         }
       }
     }
