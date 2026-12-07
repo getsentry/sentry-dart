@@ -28,6 +28,7 @@ jobs:
     uses: ./.github/workflows/analyze.yml
     with:
       detection-result: ${{ needs.changes.result }}
+      analysis-matrix: ${{ needs.changes.outputs.analysis_matrix }}
       shared: ${{ needs.changes.outputs.shared == 'true' }}
       android: ${{ needs.changes.outputs.android == 'true' }}
 

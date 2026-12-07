@@ -1,0 +1,46 @@
+include:
+  - name: dart
+    package: packages/dart
+    sdk: dart
+  - name: dio
+    package: packages/dio
+    sdk: dart
+  - name: drift
+    package: packages/drift
+    sdk: dart
+  - name: e2e-dart
+    package: e2e_test
+    sdk: dart
+  - name: file
+    package: packages/file
+    sdk: dart
+  - name: firebase-remote-config
+    package: packages/firebase_remote_config
+    sdk: flutter
+  - name: flutter
+    package: packages/flutter
+    sdk: flutter
+  - name: grpc
+    package: packages/grpc
+    sdk: dart
+  - name: hive
+    package: packages/hive
+    sdk: dart
+  - name: isar
+    package: packages/isar
+    sdk: flutter
+  - name: link
+    package: packages/link
+    sdk: dart
+  - name: logging
+    package: packages/logging
+    sdk: dart
+  - name: sentry-webview-flutter
+    package: packages/sentry_webview_flutter
+    sdk: flutter
+  - name: sqflite
+    package: packages/sqflite
+    sdk: flutter
+  - name: supabase
+    package: packages/supabase
+    sdk: flutter

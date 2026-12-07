@@ -22,4 +22,7 @@ jobs:
 
       - run: npm ci --ignore-scripts --prefix .github/scripts
 
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # pin@v1.8.2
+      - run: dart pub get
+
       - run: node --test .github/scripts/*.test.ts

@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
@@ -45,6 +46,28 @@ export function isCoreImplementation(code: string[], base?: string, head?: strin
   throw new Error('Could not inspect core Dart platform bindings', { cause: result.error });
 }
 
+type AnalysisPackage = { name: string; package: string; sdk: string };
+
+export function analysisMatrix(corePaths?: string[], cwd = process.cwd()) {
+  const full: { include: AnalysisPackage[] } = parse(readFileSync(new URL('./analysis-matrix.yml', import.meta.url), 'utf8'));
+  if (!corePaths) return full;
+  try {
+    const script = fileURLToPath(new URL('./core_consumers.dart', import.meta.url));
+    const files: string[] = JSON.parse(execFileSync('dart', [script, ...corePaths], { cwd, encoding: 'utf8' }));
+    const selected = new Set(['packages/dart']);
+    for (const file of files) {
+      const owner = full.include.find(row => file.startsWith(row.package + '/'));
+      // A shared helper outside the matrix may be used by several packages.
+      if (!owner) return full;
+      selected.add(owner.package);
+    }
+    return { include: full.include.filter(row => selected.has(row.package)) };
+  } catch (error) {
+    console.warn('Using full analysis matrix because core consumers could not be determined:', error);
+    return full;
+  }
+}
+
 export function classifyPaths(paths: string[]): Record<string, string[]> {
   const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
   const filters: Record<string, string[]> = {};
@@ -73,8 +96,9 @@ if (import.meta.main) {
     const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
     const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
     const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation });
-    outputs = { ...platformOutputs(selection, plan.flutter_linux_only), plan: JSON.stringify(plan) };
-    appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));
+    const analysis = analysisMatrix(plan.flutter_linux_only ? code.filter(path => path.endsWith('.dart')) : undefined);
+    outputs = { ...platformOutputs(selection, plan.flutter_linux_only), analysis_matrix: JSON.stringify(analysis), plan: JSON.stringify(plan) };
+    appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify({ ...plan, analysis: selection.shared ? analysis.include.map(row => row.name) : [] }, null, 2), '```', ''].join('\n'));
   } else {
     outputs = platformOutputs(pathSelection);
   }

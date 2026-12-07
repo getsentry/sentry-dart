@@ -8,7 +8,7 @@ import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
 import { selectJobs } from './ci-platforms.ts';
-import { classifyPaths, isCoreImplementation } from './detect-changes.ts';
+import { analysisMatrix, classifyPaths, isCoreImplementation } from './detect-changes.ts';
 
 const baseline = ['changes', 'validation', 'analyze'];
 function plan(files: string[], affected: string[] = [], options: { push?: boolean; removedManifest?: boolean } = {}) {
@@ -173,9 +173,50 @@ test('a core implementation PR limits the Flutter test matrix and preserves comp
     { name: 'sentry_flutter', location: 'packages/flutter', dependents: [] }];
   const outputs = runDetector(t, files, packages);
   assert.equal(JSON.parse(outputs.plan).flutter_linux_only, true);
+  assert.deepEqual(JSON.parse(outputs.analysis_matrix).include.map((row: { name: string }) => row.name), ['dart']);
   assert.deepEqual(JSON.parse(outputs.flutter_matrix), { target: ['linux'], include: [{ target: 'linux', platform: 'Linux' }] });
   for (const platform of ['android', 'cocoa', 'desktop', 'web']) assert.equal(outputs[platform], 'true', platform);
   assert.equal(JSON.parse(runDetector(t, files, packages, 'push').plan).flutter_linux_only, false);
+});
+
+test('analysis follows imports, conditional re-exports and parts, including deleted targets', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'ci-consumers-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const files = {
+    'packages/dart/pubspec.yaml': 'name: sentry',
+    'packages/dio/pubspec.yaml': 'name: sentry_dio',
+    'packages/grpc/pubspec.yaml': 'name: sentry_grpc',
+    'packages/dart/lib/src/barrel.dart': "export 'other.dart' if (dart.library.io) 'deleted.dart';",
+    'packages/dart/lib/src/wrapper.dart': "import 'deleted.dart';",
+    'packages/dio/lib/dio.dart': "export 'package:sentry/src/barrel.dart' show Helper;",
+    'packages/grpc/test/grpc_test.dart': "import 'package:sentry/src/deleted.dart';",
+    'e2e_test/bin/main.dart': "import 'package:sentry_dio/dio.dart';",
+    'packages/file/lib/file.dart': "import 'package:sentry/src/wrapper.dart';",
+    'packages/dart/lib/src/parts.dart': "part 'piece.dart';",
+    'packages/link/lib/link.dart': "import '../../dart/lib/src/parts.dart';",
+    'packages/hive/lib/hive.dart': "// import 'package:sentry/src/barrel.dart';",
+    'packages/_sentry_testing/lib/testing.dart': "import 'package:sentry/src/shared.dart';",
+  };
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(cwd, file)), { recursive: true });
+    writeFileSync(join(cwd, file), content);
+  }
+  execFileSync('git', ['init', '--quiet'], { cwd });
+  execFileSync('git', ['add', '.'], { cwd });
+  const names = (files: string[]) => analysisMatrix(files, cwd).include.map(row => row.name);
+  assert.deepEqual(names(['packages/dart/lib/src/deleted.dart']), ['dart', 'dio', 'e2e-dart', 'grpc']);
+  assert.deepEqual(names(['packages/dart/lib/src/piece.dart']), ['dart', 'link']);
+  assert.deepEqual(analysisMatrix(['packages/dart/lib/src/shared.dart'], cwd), analysisMatrix());
+});
+
+test('the analysis workflow uses the selected matrix and keeps API reports and the required gate', () => {
+  const caller = workflow('ci').jobs.analyze;
+  const { packages, 'api-reports': api, required } = workflow('analyze').jobs;
+  assert.equal(caller.with['analysis-matrix'], '${{ needs.changes.outputs.analysis_matrix }}');
+  assert.equal(packages.strategy.matrix, '${{ fromJSON(inputs.analysis-matrix) }}');
+  assert.deepEqual(required.needs, ['packages', 'api-reports']);
+  assert.ok(api.if.includes('inputs.shared || inputs.android'));
+  assert.ok(required.steps.at(-1).env.EXPECT_PACKAGES.includes('inputs.shared'));
 });
 
 test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
