@@ -152,9 +152,17 @@ test('minimum-version builds cover each selected platform', () => {
   }
 });
 
+test('a newer PR run cancels the previous run including its aggregate jobs', () => {
+  const ci = workflow('ci');
+  assert.equal(ci.concurrency['cancel-in-progress'], true);
+  assert.equal(ci.concurrency.group, 'ci-preview-${{ github.event.pull_request.number || github.run_id }}');
+  for (const job of [ci.jobs.analyze, ci.jobs.preview, workflow('analyze').jobs.required]) {
+    assert.equal(job.if, '${{ !cancelled() }}');
+  }
+});
+
 test('required analysis reports detector failure even if its suites skip', () => {
   const caller = workflow('ci').jobs.analyze;
-  assert.equal(caller.if, 'always()');
   assert.equal(caller.with['detection-result'], '${{ needs.changes.result }}');
   const step = workflow('analyze').jobs.required.steps.at(-1);
   assert.equal(step.env.DETECTION_RESULT, '${{ inputs.detection-result }}');

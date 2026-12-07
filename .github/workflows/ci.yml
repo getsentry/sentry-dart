@@ -23,7 +23,7 @@ jobs:
     uses: ./.github/workflows/ci-scripts.yml
 
   analyze:
-    if: always()
+    if: ${{ !cancelled() }}
     needs: changes
     uses: ./.github/workflows/analyze.yml
     with:
@@ -274,7 +274,7 @@ jobs:
 
   preview:
     name: CI preview
-    if: always()
+    if: ${{ !cancelled() }}
     needs:
       - changes
       - validation

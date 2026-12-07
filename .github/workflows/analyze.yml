@@ -111,7 +111,7 @@ jobs:
   required:
     # Preserve the existing ruleset context while analysis moves into this workflow.
     name: analyze
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     needs: [packages, api-reports]
     runs-on: ubuntu-latest
     permissions: {}
