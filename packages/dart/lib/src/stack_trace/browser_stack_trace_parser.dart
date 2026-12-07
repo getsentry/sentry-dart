@@ -12,7 +12,7 @@ final _evalOrigin = RegExp(r'(?:^|\s)[^\s@]*@\S+ line \d+ >');
 final _evalPosition = RegExp(r' (?:Function|eval):\d+:\d+');
 
 /// Dispatches to the same browser parsers as [Trace.parse] without running
-/// its backtracking Firefox/Safari format detector on arbitrary native stacks.
+/// its backtracking Firefox/Safari format detector on arbitrary stack strings.
 @internal
 Trace? tryParseBrowserStackTrace(String text) {
   if (_v8Frame.hasMatch(text)) {

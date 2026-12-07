@@ -1,5 +1,10 @@
 import 'package:sentry/sentry.dart';
 
+// The short, unrecognized stack from getsentry/sentry-dart#4188.
+const unknownStackFromIssue4188 =
+    '(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)'
+    '(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)!';
+
 Future<void> main() async {
   SentryStackTrace? captured;
   await Sentry.init((options) {
@@ -10,19 +15,15 @@ Future<void> main() async {
     };
   });
   try {
-    // The short, unrecognized stack from getsentry/sentry-dart#4188.
-    const unknown =
-        '(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)'
-        '(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)!';
     // Several independent captures make a multi-second regression visible
     // under the parent's generous deadline, including on a fast test host.
     for (var i = 0; i < 3; i++) {
       captured = null;
       await Sentry.captureException(
         StateError('unknown stack'),
-        stackTrace: StackTrace.fromString(unknown),
+        stackTrace: StackTrace.fromString(unknownStackFromIssue4188),
       );
-      if (captured?.frames.single.function != unknown) {
+      if (captured?.frames.single.function != unknownStackFromIssue4188) {
         throw StateError('Expected the original unparsed frame');
       }
     }

@@ -8,6 +8,8 @@ import 'package:sentry/src/stack_trace/sentry_stack_trace_factory.dart';
 import 'package:stack_trace/stack_trace.dart';
 import 'package:test/test.dart';
 
+import '../../test_resources/capture_native_stack.dart'
+    show unknownStackFromIssue4188;
 import '../test_utils.dart';
 
 void main() {
@@ -354,24 +356,69 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       'Safari': 'https://example.com/app.js:10:2\n[native code]',
       'Safari without a column': 'https://example.com/app.js:10:',
     }.entries) {
-      test('preserves native frames for ${entry.key}', () {
-        final sut = Fixture().getSut();
-        final expected = sut.parse(Chain.parse(entry.value)).toJson();
-        expect(
-          sut.parse(StackTrace.fromString(entry.value)).toJson(),
-          expected,
-        );
-      });
+      for (final isWeb in [false, true]) {
+        final platform = isWeb ? 'web' : 'native';
+        test('preserves $platform frames for ${entry.key}', () {
+          final fixture = Fixture()
+            ..options.platform = MockPlatform(isWeb: isWeb);
+          final sut = fixture.getSut();
+          final expected = sut.parse(Chain.parse(entry.value)).toJson();
+          expect(
+            sut.parse(StackTrace.fromString(entry.value)).toJson(),
+            expected,
+          );
+        });
+      }
     }
 
-    test('parses browser frames on web', () {
+    test('preserves a stack captured by the browser runtime', () {
       final fixture = Fixture()..options.platform = MockPlatform(isWeb: true);
-      final frame = fixture
-          .getSut()
-          .parse('load@https://example.com/app.js:10:2')
-          .frames
-          .single;
-      expect((frame.function, frame.lineNo, frame.colNo), ('load', 10, 2));
+      final sut = fixture.getSut();
+      final stack = StackTrace.current;
+      final expected = sut.parse(Chain.parse(stack.toString()));
+
+      expect(expected.frames, isNotEmpty);
+      expect(sut.parse(stack).toJson(), expected.toJson());
+    }, testOn: 'browser');
+
+    test('parses the issue 4188 stack promptly on web', () {
+      final fixture = Fixture()..options.platform = MockPlatform(isWeb: true);
+      final sut = fixture.getSut();
+      final timer = Stopwatch()..start();
+      final frame = sut.parse(unknownStackFromIssue4188).frames.single;
+      timer.stop();
+
+      expect(frame.function, unknownStackFromIssue4188);
+      expect(timer.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
+    test('preserves web header stripping and async gap precedence', () {
+      const vm = '#0 main (package:app/main.dart:1:2)';
+      const js = 'load@https://example.com/app.js:10:2';
+      const friendlyGap = '===== asynchronous gap ===========================';
+      final fixture = Fixture()..options.platform = MockPlatform(isWeb: true);
+      final sut = fixture.getSut();
+      for (final (input, afterHeader) in [
+        (
+          'before\n \n # header\n\tat load (app.js:1:2)',
+          ' \n # header\n\tat load (app.js:1:2)',
+        ),
+        ('before\r\n\u00a0# header\n$js', '\n\u00a0# header\n$js'),
+        (
+          '$vm\n<asynchronous suspension>\n$js',
+          '$vm\n<asynchronous suspension>\n$js',
+        ),
+        ('$js\n$friendlyGap\n$vm', vm),
+        ('$js\n$friendlyGap\n$js', '$js\n$friendlyGap\n$js'),
+        ('$js\r\n$friendlyGap\r\n$js', '$js\r\n$friendlyGap\r\n$js'),
+        ('package:app/main.dart 1:2  main', 'package:app/main.dart 1:2  main'),
+      ]) {
+        expect(
+          sut.parse(input).toJson(),
+          sut.parse(Chain.parse(afterHeader)).toJson(),
+          reason: input,
+        );
+      }
     });
 
     for (final friendly in [false, true]) {

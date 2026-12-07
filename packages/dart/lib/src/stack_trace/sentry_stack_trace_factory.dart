@@ -13,7 +13,12 @@ import '../utils/internal_logger.dart';
 class SentryStackTraceFactory {
   final SentryOptions _options;
 
-  static final _webFrameStartRegex = RegExp(r'^\s*#', multiLine: true);
+  // Consume each whitespace run once, including blank lines before a header.
+  static final _webLineStart = RegExp(r'^\s*(\S)?', multiLine: true);
+  static final _webFriendlyFrame = RegExp(
+    r'^[^\s<]\S*( \d+(:\d+)?)?[ \t]+\S+$',
+    multiLine: true,
+  );
   static final _numberedFrameRegex = RegExp(
     r'^[ \t]*#\d+[ \t]',
     multiLine: true,
@@ -119,10 +124,7 @@ class SentryStackTraceFactory {
   }
 
   List<Trace> _parseTraces(String stackTrace) {
-    if (_options.platform.isWeb) {
-      final start = _webFrameStartRegex.firstMatch(stackTrace)?.start ?? 0;
-      return Chain.parse(stackTrace.substring(start)).traces;
-    }
+    if (_options.platform.isWeb) return _parseWebTraces(stackTrace);
 
     final firstFrame = _numberedFrameRegex.firstMatch(stackTrace);
     final raw = stackTrace.substring(firstFrame?.start ?? 0);
@@ -156,6 +158,27 @@ class SentryStackTraceFactory {
       return [_parseFriendlyTrace(lines)];
     }
     return [_parseVmTrace(lines)];
+  }
+
+  List<Trace> _parseWebTraces(String text) {
+    if (text.contains('#')) {
+      for (final line in _webLineStart.allMatches(text)) {
+        if (line.group(1) == '#') {
+          text = text.substring(line.start);
+          break;
+        }
+      }
+    }
+
+    // Chain.parse handles explicit async gaps before it probes browser formats.
+    // Use the original text so CRLF and blank frames keep their web semantics.
+    if (_vmGapRegex.hasMatch(text) || text.contains(_friendlyGap)) {
+      return Chain.parse(text).traces;
+    }
+    final browserTrace = tryParseBrowserStackTrace(text);
+    if (browserTrace != null) return [browserTrace];
+    if (_webFriendlyFrame.hasMatch(text)) return [Trace.parseFriendly(text)];
+    return [_parseVmTrace(text.trim().split('\n'))];
   }
 
   Trace _parseVmTrace(List<String> lines) {
