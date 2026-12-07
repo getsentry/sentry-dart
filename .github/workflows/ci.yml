@@ -44,7 +44,6 @@ jobs:
     uses: ./.github/workflows/dio.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   drift:
     needs: changes
@@ -52,7 +51,6 @@ jobs:
     uses: ./.github/workflows/drift.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   file:
     needs: changes
@@ -60,7 +58,6 @@ jobs:
     uses: ./.github/workflows/file.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   firebase_remote_config:
     needs: changes
@@ -68,7 +65,6 @@ jobs:
     uses: ./.github/workflows/firebase_remote_config.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   flutter:
     needs: changes
@@ -77,8 +73,8 @@ jobs:
     with:
       channel: stable
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && needs.changes.outputs.android == 'true' }}
+      cocoa: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && needs.changes.outputs.cocoa == 'true' }}
 
   grpc:
     needs: changes
@@ -86,7 +82,6 @@ jobs:
     uses: ./.github/workflows/grpc.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   hive:
     needs: changes
@@ -94,7 +89,6 @@ jobs:
     uses: ./.github/workflows/hive.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   isar:
     needs: changes
@@ -102,7 +96,6 @@ jobs:
     uses: ./.github/workflows/isar.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   link:
     needs: changes
@@ -110,7 +103,6 @@ jobs:
     uses: ./.github/workflows/link.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   logging:
     needs: changes
@@ -118,7 +110,6 @@ jobs:
     uses: ./.github/workflows/logging.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   sqflite:
     needs: changes
@@ -126,7 +117,6 @@ jobs:
     uses: ./.github/workflows/sqflite.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   supabase:
     needs: changes
@@ -134,7 +124,6 @@ jobs:
     uses: ./.github/workflows/supabase.yml
     with:
       channel: stable
-      linux-only: ${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}
 
   webview:
     needs: changes
@@ -150,35 +139,35 @@ jobs:
 
   dio_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio')
     uses: ./.github/workflows/dio.yml
     with:
       channel: beta
 
   drift_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift')
     uses: ./.github/workflows/drift.yml
     with:
       channel: beta
 
   file_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'file') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'file')
     uses: ./.github/workflows/file.yml
     with:
       channel: beta
 
   firebase_remote_config_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config')
     uses: ./.github/workflows/firebase_remote_config.yml
     with:
       channel: beta
 
   flutter_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter') }}
+    if: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter') }}
     uses: ./.github/workflows/flutter.yml
     with:
       channel: beta
@@ -188,49 +177,49 @@ jobs:
 
   grpc_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc')
     uses: ./.github/workflows/grpc.yml
     with:
       channel: beta
 
   hive_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive')
     uses: ./.github/workflows/hive.yml
     with:
       channel: beta
 
   isar_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar')
     uses: ./.github/workflows/isar.yml
     with:
       channel: beta
 
   link_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'link') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'link')
     uses: ./.github/workflows/link.yml
     with:
       channel: beta
 
   logging_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging')
     uses: ./.github/workflows/logging.yml
     with:
       channel: beta
 
   sqflite_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite')
     uses: ./.github/workflows/sqflite.yml
     with:
       channel: beta
 
   supabase_beta:
     needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).downstream_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase') }}
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase')
     uses: ./.github/workflows/supabase.yml
     with:
       channel: beta

@@ -73,7 +73,7 @@ if (import.meta.main) {
     const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
     const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
     const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation });
-    outputs = { ...platformOutputs(selection, plan.downstream_linux_only), plan: JSON.stringify(plan) };
+    outputs = { ...platformOutputs(selection, plan.flutter_linux_only), plan: JSON.stringify(plan) };
     appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));
   } else {
     outputs = platformOutputs(pathSelection);

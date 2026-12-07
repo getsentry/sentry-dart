@@ -58,10 +58,11 @@ export function buildPlan(
     return root !== 'packages' || !owner || !affected.has(owner.name);
   });
 
-  const downstreamLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
+  const flutterLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
   const selected = new Set<string>();
   for (const [dir, spec] of packages) {
-    if ((all && !downstreamLinuxOnly) || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
+    if (flutterLinuxOnly && dir !== 'dart' && dir !== 'flutter') continue;
+    if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
   if (code.includes('metrics/flutter.properties') || (code.length > 0 && affected.has('sentry_flutter_example'))) {
     selected.add('flutter');
@@ -107,7 +108,7 @@ export function buildPlan(
     }
   }
   const plan = {
-    downstream_linux_only: downstreamLinuxOnly,
+    flutter_linux_only: flutterLinuxOnly,
     blocking,
     pana,
     integration: selected.has('flutter') && (android || cocoa),

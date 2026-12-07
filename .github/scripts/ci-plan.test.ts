@@ -22,11 +22,11 @@ function workflow(name: string) {
 
 test('package documentation runs only its pana job', () => {
   const result = plan(['packages/dio/README.md'], ['sentry_dio', 'sentry_flutter_example']);
-  assert.deepEqual(result, { downstream_linux_only: false, blocking: baseline, pana: [{ package: 'packages/dio', sdk: 'dart' }], integration: false, dart_e2e: false });
+  assert.deepEqual(result, { flutter_linux_only: false, blocking: baseline, pana: [{ package: 'packages/dio', sdk: 'dart' }], integration: false, dart_e2e: false });
 });
 
 test('root README selects the baseline jobs', () => {
-  assert.deepEqual(plan(['README.md']), { downstream_linux_only: false, blocking: baseline, pana: [], integration: false, dart_e2e: false });
+  assert.deepEqual(plan(['README.md']), { flutter_linux_only: false, blocking: baseline, pana: [], integration: false, dart_e2e: false });
 });
 
 test('root apps can run without a Melos package', () => {
@@ -74,18 +74,13 @@ test('a core manifest change skips only native fetch from the full plan', () => 
   assert.deepEqual(plan([...paths, 'packages/flutter/scripts/update-native.sh'], ['sentry', 'sentry_flutter']), full);
 });
 
-test('an implementation-only core PR keeps one stable test for each affected downstream package', () => {
+test('an implementation-only core PR selects Dart and Flutter as its only package tests', () => {
   const sources = ['packages/dart/lib/src/exception/parser.dart', 'packages/dart/test/exception/parser_test.dart'];
   const filters = classifyPaths(sources);
   const { plan: result } = buildPlan(sources, sources, new Set(['sentry', 'sentry_dio', 'sentry_flutter']),
     selectJobs('pull_request', filters), { coreImplementation: true });
-  assert.equal(result.downstream_linux_only, true);
-  assert.ok(result.blocking.includes('dart'));
-  assert.ok(result.blocking.includes('dio'));
-  assert.ok(result.blocking.includes('flutter'));
-  assert.ok(!result.blocking.includes('grpc'));
-  assert.ok(result.blocking.includes('minimum'));
-  assert.ok(result.blocking.includes('kotlin'));
+  assert.equal(result.flutter_linux_only, true);
+  assert.deepEqual(result.blocking, [...baseline, 'dart', 'flutter', 'minimum', 'kotlin']);
   assert.equal(result.integration, true);
   assert.equal(result.dart_e2e, true);
 });
@@ -164,10 +159,10 @@ test('a core implementation PR limits the Flutter test matrix and preserves comp
   const packages = [{ name: 'sentry', location: 'packages/dart', dependents: ['sentry_flutter'] },
     { name: 'sentry_flutter', location: 'packages/flutter', dependents: [] }];
   const outputs = runDetector(t, files, packages);
-  assert.equal(JSON.parse(outputs.plan).downstream_linux_only, true);
+  assert.equal(JSON.parse(outputs.plan).flutter_linux_only, true);
   assert.deepEqual(JSON.parse(outputs.flutter_matrix), { target: ['linux'], include: [{ target: 'linux', platform: 'Linux' }] });
   for (const platform of ['android', 'cocoa', 'desktop', 'web']) assert.equal(outputs[platform], 'true', platform);
-  assert.equal(JSON.parse(runDetector(t, files, packages, 'push').plan).downstream_linux_only, false);
+  assert.equal(JSON.parse(runDetector(t, files, packages, 'push').plan).flutter_linux_only, false);
 });
 
 test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
@@ -205,29 +200,17 @@ test('the dispatcher covers every publishable package and classifies every PR wo
     'pr-classifiers', 'pr-title', 'size-analysis', 'testflight']);
 });
 
-test('each selected downstream package runs one Linux job in the reduced matrix', () => {
-  const { jobs } = workflow('ci');
-  for (const id of Object.keys(jobs)) {
-    const caller = jobs[id];
-    if (caller.with?.channel !== 'stable' || id === 'dart') continue;
-    assert.ok(jobs[id + '_beta'].if.includes('!fromJSON(needs.changes.outputs.plan).downstream_linux_only'), id);
-    if (id === 'flutter') {
-      assert.equal(caller.with.matrix, '${{ needs.changes.outputs.flutter_matrix }}');
-      for (const platform of ['android', 'cocoa']) assert.ok(caller.with[platform].includes('!fromJSON(needs.changes.outputs.plan).downstream_linux_only'));
-      continue;
-    }
-    const downstream = workflow(id);
-    assert.deepEqual(Object.keys(downstream.jobs), ['build'], id);
-    assert.equal(caller.with['linux-only'], '${{ fromJSON(needs.changes.outputs.plan).downstream_linux_only }}', id);
-    assert.equal(downstream.on.workflow_call.inputs['linux-only'].default, false, id);
-    const matrix = downstream.jobs.build.strategy.matrix;
-    const axis = matrix.os ?? matrix.target;
-    const linux = matrix.os ? 'ubuntu' : 'linux';
-    assert.ok(axis.includes("inputs.linux-only && '" + JSON.stringify([linux]) + "'"), id);
-    assert.equal(matrix.include, undefined, id);
-  }
-  assert.deepEqual(Object.keys(workflow('webview-flutter').jobs), ['minimum-flutter']);
-  assert.ok(!jobs.dart_beta.if.includes('downstream_linux_only'));
+test('the reduced Flutter matrix keeps the stable Linux job and both Dart channels', () => {
+  const { flutter, flutter_beta, dart, dart_beta } = workflow('ci').jobs;
+  const guard = '!fromJSON(needs.changes.outputs.plan).flutter_linux_only';
+  assert.equal(flutter.with.matrix, '${{ needs.changes.outputs.flutter_matrix }}');
+  assert.equal(flutter.with.channel, 'stable');
+  assert.ok(flutter_beta.if.includes(guard));
+  for (const platform of ['android', 'cocoa']) assert.ok(flutter.with[platform].includes(guard));
+  assert.equal(dart.if, "contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')");
+  assert.equal(dart_beta.if, dart.if);
+  assert.deepEqual(dart.with, { channel: 'stable' });
+  assert.deepEqual(dart_beta.with, { channel: 'beta' });
 });
 
 test('minimum-version builds cover each selected platform', () => {
