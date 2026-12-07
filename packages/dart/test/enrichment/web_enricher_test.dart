@@ -46,6 +46,70 @@ void main() {
       expect(event?.request?.url, isNotNull);
     });
 
+    group('when falling back to the page URL', () {
+      late String pageUrl;
+
+      setUp(() {
+        final originalUrl = web.window.location.href;
+        final history = web.window.history;
+        final originalState = history.state;
+        addTearDown(() => history.replaceState(originalState, '', originalUrl));
+        pageUrl = '${web.window.location.origin}/app';
+      });
+
+      // HttpSanitizer drops the port, so compare by path.
+
+      for (final hash in ['#/session/test-id', '#/org-login?invite=test-id']) {
+        test(
+          'drops query and fragment $hash when sendDefaultPii is false',
+          () async {
+            web.window.history.replaceState(
+              null,
+              '',
+              '$pageUrl?source=test$hash',
+            );
+            final enricher = fixture.getSut();
+
+            final event = await enricher.apply(SentryEvent(), Hint());
+
+            expect(event?.request?.url, endsWith('/app'));
+            expect(event?.request?.queryString, isNull);
+            expect(event?.request?.fragment, isNull);
+          },
+        );
+      }
+
+      test('keeps query and fragment when sendDefaultPii is true', () async {
+        web.window.history.replaceState(
+          null,
+          '',
+          '$pageUrl?source=test#/session/test-id',
+        );
+        final enricher = fixture.getSut(sendDefaultPii: true);
+
+        final event = await enricher.apply(SentryEvent(), Hint());
+
+        expect(event?.request?.url, endsWith('/app'));
+        expect(event?.request?.queryString, 'source=test');
+        expect(event?.request?.fragment, '/session/test-id');
+      });
+    });
+
+    test(
+      'keeps an explicit request URL when sendDefaultPii is false',
+      () async {
+        final enricher = fixture.getSut();
+
+        final event = await enricher.apply(
+          SentryEvent(request: SentryRequest(url: 'https://a.test/p?q=1')),
+          Hint(),
+        );
+
+        expect(event?.request?.url, 'https://a.test/p');
+        expect(event?.request?.queryString, 'q=1');
+      },
+    );
+
     test('adds header to request if request already exists', () async {
       var event = SentryEvent(
         request: SentryRequest(url: 'foo.bar', headers: {'foo': 'bar'}),
@@ -199,8 +263,9 @@ void main() {
 }
 
 class Fixture {
-  WebEnricherEventProcessor getSut() {
+  WebEnricherEventProcessor getSut({bool sendDefaultPii = false}) {
     final options = defaultTestOptions()
+      ..sendDefaultPii = sendDefaultPii
       ..platform = MockPlatform.fuchsia(); // Does not have native integration
     return WebEnricherEventProcessor(
       web.window,

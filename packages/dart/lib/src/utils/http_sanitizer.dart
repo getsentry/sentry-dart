@@ -72,7 +72,11 @@ extension _UriPath on Uri {
           ? "[Filtered]:[Filtered]@"
           : "[Filtered]@";
     }
-    buffer += host;
+    // Uri.host drops the brackets around IPv6 literals.
+    buffer += host.contains(':') ? '[$host]' : host;
+    if (hasPort) {
+      buffer += ':$port';
+    }
     if (path.isNotEmpty) {
       buffer += path;
     }
