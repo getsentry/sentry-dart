@@ -10,6 +10,8 @@ name = "review"
 incremental = true
 # Per-hunk cap on agent turns, so a single run can't loop for an hour.
 maxTurns = 30
+# Post low findings (e.g. test layout) as PR comments, like the org skills.
+reportOn = "low"
 
 [[skills.triggers]]
 type = "pull_request"
