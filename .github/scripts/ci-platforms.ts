@@ -37,10 +37,10 @@ export function selectJobs(event: string, filters: Record<string, string[]>): Se
   return { shared: false, pana, platforms };
 }
 
-export function platformOutputs({ shared, pana, platforms }: Selection): Record<string, string> {
+export function platformOutputs({ shared, pana, platforms }: Selection, downstreamLinuxOnly = false): Record<string, string> {
   const targets = PLATFORMS.filter(platform => platforms.has(platform)).flatMap(
     platform => Object.entries(TARGETS_BY_PLATFORM[platform]),
-  );
+  ).filter(([target]) => !downstreamLinuxOnly || target === 'linux');
   return {
     shared: String(shared), pana: String(pana),
     ...Object.fromEntries(PLATFORMS.map(platform => [platform, String(platforms.has(platform))])),

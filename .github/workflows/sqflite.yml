@@ -2,27 +2,23 @@ name: Sqflite
 on:
   workflow_call:
     inputs:
+      linux-only:
+        type: boolean
+        default: false
       channel:
         type: string
         required: true
 
 jobs:
   build:
-    name: '${{ matrix.platform }} (${{ matrix.sdk }})'
+    name: "${{ matrix.target == 'linux' && 'Linux' || matrix.target == 'macos' && 'macOS' || 'Windows' }} (${{ matrix.sdk }})"
     runs-on: ${{ matrix.target == 'linux' && 'ubuntu' || matrix.target }}-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        target: [macos, linux, windows]
+        target: ${{ fromJSON(inputs.linux-only && '["linux"]' || '["macos", "linux", "windows"]') }}
         sdk: ["${{ inputs.channel }}"]
-        include:
-          - target: macos
-            platform: macOS
-          - target: linux
-            platform: Linux
-          - target: windows
-            platform: Windows
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

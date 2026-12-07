@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Minimatch } from 'minimatch';
@@ -26,6 +27,24 @@ function affectedPackageNames(code: string[], packages: MelosPackage[]): Set<str
   return affected;
 }
 
+// API reports, manifests, entry points and mixed-package PRs retain the full
+// matrix. The required API-report check also catches an omitted report update.
+export function isCoreImplementation(code: string[], base?: string, head?: string, cwd = process.cwd()): boolean {
+  const sources = code.filter(path => /^packages\/dart\/lib\/src\/.+\.dart$/.test(path));
+  const tests = code.filter(path => /^packages\/dart\/(test|test_resources)\//.test(path));
+  if (!base || !head || !sources.length || sources.length + tests.length !== code.length) return false;
+  if (sources.some(path => /[/_](ffi|io|js|native|platform|stub|wasm|web)[/_.]/.test(path))) return false;
+
+  // Check both sides so removing the last platform import still gets full
+  // coverage. A part can inherit its library's platform imports.
+  const mergeBase = execFileSync('git', ['merge-base', base, head], { cwd, encoding: 'utf8' }).trim();
+  const platformCode = String.raw`dart:(io|ffi|html|js|ui|wasm)|dart\.library\.|package:(ffi|web|jni)/|^[[:space:]]*part[[:space:]]+of[[:space:]]`;
+  const result = spawnSync('git', ['--literal-pathspecs', 'grep', '-qE', platformCode, mergeBase, head, '--', ...sources], { cwd });
+  if (result.status === 0) return false;
+  if (result.status === 1) return true;
+  throw new Error('Could not inspect core Dart platform bindings', { cause: result.error });
+}
+
 export function classifyPaths(paths: string[]): Record<string, string[]> {
   const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
   const filters: Record<string, string[]> = {};
@@ -52,8 +71,9 @@ if (import.meta.main) {
     const packages = JSON.parse(readFileSync(join(RUNNER_TEMP, 'packages.json'), 'utf8'));
     const affected = affectedPackageNames(code, packages);
     const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
-    const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest });
-    outputs = { ...platformOutputs(selection), plan: JSON.stringify(plan) };
+    const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
+    const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation });
+    outputs = { ...platformOutputs(selection, plan.downstream_linux_only), plan: JSON.stringify(plan) };
     appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));
   } else {
     outputs = platformOutputs(pathSelection);

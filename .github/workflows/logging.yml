@@ -2,27 +2,23 @@ name: Logging
 on:
   workflow_call:
     inputs:
+      linux-only:
+        type: boolean
+        default: false
       channel:
         type: string
         required: true
 
 jobs:
   build:
-    name: '${{ matrix.platform }} (${{ matrix.sdk }})'
+    name: "${{ matrix.os == 'ubuntu' && 'Linux' || matrix.os == 'macos' && 'macOS' || 'Windows' }} (${{ matrix.sdk }})"
     runs-on: ${{ matrix.os }}-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [macos, ubuntu, windows]
+        os: ${{ fromJSON(inputs.linux-only && '["ubuntu"]' || '["macos", "ubuntu", "windows"]') }}
         sdk: ["${{ inputs.channel }}"]
-        include:
-          - os: macos
-            platform: macOS
-          - os: ubuntu
-            platform: Linux
-          - os: windows
-            platform: Windows
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

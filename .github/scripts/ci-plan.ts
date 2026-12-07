@@ -37,7 +37,7 @@ export function buildPlan(
   code: string[],
   affected: Set<string>,
   pathSelection: Selection,
-  { push = false, removedManifest = false } = {},
+  { push = false, removedManifest = false, coreImplementation = false } = {},
 ) {
   const packages = new Map<string, Pubspec>();
   for (const dir of readdirSync('packages').sort()) {
@@ -58,9 +58,10 @@ export function buildPlan(
     return root !== 'packages' || !owner || !affected.has(owner.name);
   });
 
+  const downstreamLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
   const selected = new Set<string>();
   for (const [dir, spec] of packages) {
-    if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
+    if ((all && !downstreamLinuxOnly) || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
   if (code.includes('metrics/flutter.properties') || (code.length > 0 && affected.has('sentry_flutter_example'))) {
     selected.add('flutter');
@@ -106,6 +107,7 @@ export function buildPlan(
     }
   }
   const plan = {
+    downstream_linux_only: downstreamLinuxOnly,
     blocking,
     pana,
     integration: selected.has('flutter') && (android || cocoa),
