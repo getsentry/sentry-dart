@@ -73,6 +73,9 @@ extension _UriPath on Uri {
           : "[Filtered]@";
     }
     buffer += host;
+    if (hasPort) {
+      buffer += ':$port';
+    }
     if (path.isNotEmpty) {
       buffer += path;
     }
