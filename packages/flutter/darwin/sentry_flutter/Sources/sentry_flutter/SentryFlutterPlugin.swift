@@ -138,6 +138,25 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
         case "displayRefreshRate":
             displayRefreshRate(result)
 
+        case "getProfilerIdGetterAddress":
+            // Dart calls this getter synchronously at span start. Passing its address
+            // avoids looking up a symbol by name in statically linked release builds.
+            let copyId: @convention(c) () -> UnsafeMutablePointer<CChar>? = {
+                guard let id = SentrySDK.internal.profiling.currentProfilerId else { return nil }
+                return strdup(id)
+            }
+            result(unsafeBitCast(copyId, to: Int.self))
+
+        case "startProfiler":
+            SentrySDK.startProfiler()
+            result(nil)
+
+        case "stopProfiler":
+            if SentrySDK.internal.profiling.currentProfilerId != nil {
+                SentrySDK.stopProfiler()
+            }
+            result(nil)
+
         case "pauseAppHangTracking":
             pauseAppHangTracking(result)
 

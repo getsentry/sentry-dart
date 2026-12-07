@@ -397,6 +397,10 @@ class SentryOptions {
   /// to be sent to Sentry.
   TracesSamplerCallback? tracesSampler;
 
+  /// Reads the active continuous profiler ID from a hybrid SDK at span start.
+  @internal
+  String? Function()? profilerIdProvider;
+
   /// Send statistics to sentry when the client drops events.
   bool sendClientReports = true;
 

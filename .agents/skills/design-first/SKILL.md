@@ -67,7 +67,7 @@ Native interop is special: **JNI/FFI cannot be faked or mocked** (see `packages/
 
 Resolve these before sketching — each has a canonical home; consult it rather than guessing:
 
-- **Public API surface.** Does this add or change exports in a barrel file? Keep new types in `src/` unless they're meant for SDK users. See `packages/dart/AGENTS.md`.
+- **Public API surface.** Does this add or change public declarations? Anything in a `src/` file a barrel re-exports is public, so check what `packages/*/api/*.api.json` would gain, not only the barrel. Keep new types out of re-exported files unless they're meant for SDK users. See `packages/dart/AGENTS.md`.
 - **Integration shape.** If the feature is an `Integration`, it implements `call()`/`close()`, gates on its prerequisites early, and stays order-independent. See code-guidelines.
 - **Package boundary.** Core behavior belongs in `packages/dart/`; integration-specific behavior in its own package. A new dependency in core cascades everywhere.
 

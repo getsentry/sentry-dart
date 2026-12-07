@@ -27,7 +27,6 @@ This page serves as a checklist of what to do when releasing a new package for t
 
 - [ ] Excluding `your-package-name.yml`, add the package to the `paths-ignore` section of all package workflow files.
   - For examples see `sqflite.yml`, `dio.yml` etc...
-- [ ] Add an entry to [diagram.yml](https://github.com/getsentry/sentry-dart/blob/main/.github/workflows/diagrams.yml) for your package.
 
 The `analyze` workflow will fail in your PR and in the main branch because the package is not released yet and the `pubspec.yaml` is not 'valid' according to the analyzer.
 This is expected - it will succeed after the release.
@@ -40,18 +39,15 @@ This is expected - it will succeed after the release.
 
 Do these steps in the **correct order**
 
-- [ ] Add your package only as a `pub-dev` target in `.craft.yml`. (**not registry**)
-  - The release process might fail if you add it to the registry at this point.
+- [ ] Add your package as a `pub-dev` target in `.craft.yml`.
+- [ ] Add your package to the `registry` target in `.craft.yml` with `name`, `sdkName`, `packageUrl`, and `mainDocsUrl` set.
+  - Craft creates the package in the [Sentry Release Registry](https://github.com/getsentry/sentry-release-registry) on the first publish and needs these fields to do it. See the [craft docs](https://github.com/getsentry/craft/blob/master/docs/src/content/docs/targets/registry.md#adding-a-new-package).
 - [ ] Trigger the release
   - [ ] Check that the release bot successfully updated the versions in `version.dart` and `pubspec.yaml` in the release branch.
 
 ## After the first release
 
 - [ ] Check if package is succesfully released on `pub.dev`
-- [ ] Add the package to the Sentry Release Registry
-  - Instructions on how to do this can be found [here](https://github.com/getsentry/sentry-release-registry#adding-new-sdks)
-  - [Example PR](https://github.com/getsentry/sentry-release-registry/pull/136)
-- [ ] Add an entry to `.craft.yml` for the package in the `registry` section.
-  - Now all future releases will be added to the registry automatically.
+- [ ] Check that the package shows up in the [Sentry Release Registry](https://github.com/getsentry/sentry-release-registry/tree/master/packages/pub)
 - [ ] Update the repo's `README.md`
 - [ ] Prepare and merge [Sentry documentation](https://github.com/getsentry/sentry-docs/)

@@ -464,6 +464,9 @@ class Scope {
           propagationContext,
         );
       }
+      if (replayId != const SentryId.empty()) {
+        event.contexts.trace?.replayId = replayId;
+      }
     }
 
     return await runEventProcessors(event, hint, _eventProcessors, _options);

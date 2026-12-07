@@ -1,34 +1,21 @@
 name: Min Version Test
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/min_version_test.yml'
-      - 'packages/dart/**'
-      - 'packages/flutter/**'
-      - 'min_version_test/**'
-      - '!**/*.md'
-      - '!**/class-diagram.svg'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      android:
+        type: boolean
+        required: true
+      cocoa:
+        type: boolean
+        required: true
+      web:
+        type: boolean
+        required: true
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   build-android:
     name: Build Android
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -52,8 +39,7 @@ jobs:
 
   build-ios:
     name: Build iOS
-    needs: changes
-    if: needs.changes.outputs.cocoa == 'true'
+    if: inputs.cocoa
     runs-on: macos-15
     timeout-minutes: 30
 
@@ -64,7 +50,7 @@ jobs:
         with:
           flutter-version: '3.44.0'
 
-      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # pin@v1.343.0
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # pin@v1.345.0
         with:
           ruby-version: '3.1.2' # https://github.com/flutter/flutter/issues/109385#issuecomment-1212614125
 
@@ -90,8 +76,7 @@ jobs:
 
   build-web:
     name: Build Web
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: inputs.web
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

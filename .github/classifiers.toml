@@ -76,7 +76,7 @@ kind = "samples"
 
 [[kind]]
 paths = [
-  "packages/*/class-diagram.svg", "packages/link/screenshot.png", "packages/*/dartdoc_options.yaml",
+  "packages/link/screenshot.png", "packages/*/dartdoc_options.yaml",
 ]
 kind = "docs"
 

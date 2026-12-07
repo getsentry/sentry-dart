@@ -986,7 +986,7 @@ class Hub {
       span.setAttributes(attributes);
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
   }
@@ -1046,9 +1046,26 @@ class Hub {
       _idleSpan = span;
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
+  }
+
+  void _onRecordingSpanStarted(
+    RecordingSentrySpanV2 span,
+    DateTime? startTimestamp,
+  ) {
+    // The native getter only knows which profile is recording now.
+    final profilerId = startTimestamp == null
+        ? _options.profilerIdProvider?.call()
+        : null;
+    if (profilerId != null) {
+      span.setAttribute(
+        SemanticAttributesConstants.sentryProfilerId,
+        SentryAttribute.string(profilerId),
+      );
+    }
+    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
   }
 
   Future<void> captureSpan(SentrySpanV2 span) async {

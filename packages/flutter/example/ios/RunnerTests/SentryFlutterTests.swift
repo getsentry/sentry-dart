@@ -7,8 +7,10 @@
 
 import XCTest
 import sentry_flutter
-import Sentry
+@_spi(Private) import Sentry
 #if os(iOS)
+import Flutter
+import sentry_flutter_objc
 import UIKit
 #endif
 
@@ -21,6 +23,22 @@ final class SentryFlutterTests: XCTestCase {
   override func setUp() {
     super.setUp()
     fixture = Fixture()
+  }
+
+  func testContinuousProfilingConfiguration() throws {
+    let sut = fixture.getSut()
+    sut.update(options: fixture.options, with: [:])
+    XCTAssertNil(fixture.options.configureProfiling)
+
+    sut.update(options: fixture.options, with: [
+      "profiling": ["sessionSampleRate": 0.25, "profileAppStarts": true]
+    ])
+    let configure = try XCTUnwrap(fixture.options.configureProfiling)
+    let profile = SentryProfileOptions()
+    configure(profile)
+    XCTAssertEqual(profile.sessionSampleRate, 0.25)
+    XCTAssertEqual(profile.lifecycle, .manual)
+    XCTAssertTrue(profile.profileAppStarts)
   }
 
   func testUpdate() {
@@ -183,8 +201,34 @@ final class SentryFlutterTests: XCTestCase {
 
     XCTAssertEqual(120, refreshRate)
   }
+
+  func testReplayCompletesMissingFrames() {
+    let channel = ReplayScreenshotChannel()
+    let provider: SentryViewScreenshotProvider = SentryFlutterReplayScreenshotProvider(
+      channel: channel, replayIdProvider: { nil }
+    )
+    let view = UIView()
+
+    for reply: Any? in [nil, FlutterError(code: "capture", message: nil, details: nil), FlutterMethodNotImplemented] {
+      channel.reply = reply
+      var frames = [UIImage]()
+      provider.image(view: view) { frames.append($0) }
+      XCTAssertEqual(frames.count, 1)
+      XCTAssertNil(frames.first?.pngData())
+    }
+  }
   #endif
 }
+
+#if os(iOS)
+private final class ReplayScreenshotChannel: FlutterMethodChannel {
+  var reply: Any?
+
+  override func invokeMethod(_ method: String, arguments: Any?, result callback: FlutterResult?) {
+    callback?(reply)
+  }
+}
+#endif
 
 extension SentryFlutterTests {
   final class Fixture {

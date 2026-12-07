@@ -163,6 +163,44 @@ automatically:
 
 Only packages with staged changes are analyzed — no need to wait for the full monorepo.
 
+## Public API Reports
+
+Each package published to pub.dev has a generated report of its public API in
+`packages/<package>/api/<name>.api.json`. Reviewers use the diff of these files to see public API
+changes, and CI fails when a report is out of date.
+
+When you change a package's public API, regenerate the reports with the Flutter SDK from `.fvmrc`
+and commit them with your change:
+
+```bash
+fvm exec ./scripts/update-api.sh
+```
+
+The script always regenerates every package in the `pub-dev` target of `.craft.yml`; it takes a
+couple of minutes. Reports of packages you didn't affect come out unchanged. A change in `sentry`
+can also change an integration's report: the reports record the types in each signature, so
+renaming `SentryOptions` changes every integration API that takes or returns one. Commit those too
+— they show that the change reaches integration users.
+
+You don't need to regenerate for:
+
+* Changes that don't touch public API, including moving a declaration to another file in `src/`.
+  Reports don't record source files.
+* Version bumps of the package or its dependencies. Reports don't record versions.
+
+Don't edit the reports by hand. If a merge or rebase conflicts in a report, resolve the conflicts
+in the code, then rerun the script instead of merging the report by hand.
+
+The script runs [`dart_apitool`](https://pub.dev/packages/dart_apitool) from `tool/api`, locked by
+`tool/api/pubspec.lock`, and needs Dart 3.13 or newer. Use the `.fvmrc` Flutter SDK rather than a
+system `dart`.
+
+* **New published package:** add it to the `pub-dev` target in `.craft.yml`, then run the script
+  and commit the new report.
+* **Upgrading dart_apitool:** change its version in `tool/api/pubspec.yaml`, run
+  `dart pub upgrade` in `tool/api`, then run the script. Commit the lockfile and the reports
+  together, and call out in the PR that report changes come from the tool, not the API.
+
 ## Branch Naming
 
 Use the format `git-username/type/short-description` for branch names.
@@ -216,6 +254,20 @@ Add a new function called `foo` which prints "Hello, world!"
 
 The text under "Changelog Entry" will be used verbatim in the changelog instead of the PR title. If
 no such section is present, the PR title is used as usual.
+
+### PR Title Scope
+
+Pick the scope that tells a reader which part of the SDK changed, in this order:
+
+1. **Product area** — the feature the change affects, such as `replay`, `tracing`, `logs`,
+   `metrics`, `feedback`, or `profiling`.
+2. **Integration package** — if no product area fits, the package name without the `sentry_`
+   prefix, such as `dio`, `sqflite`, `drift`, or `firebase_remote_config`.
+3. **Core SDK** — only if neither fits, `dart` or `flutter`.
+
+For example, `fix(replay): Mask text in dialogs` is better than `fix(flutter): Mask text in
+dialogs`, and `fix(dio): Capture request body on retry` is right when no product area fits. Put a
+platform in the subject, not the scope: `fix(replay): Prevent crash on iOS`.
 
 ## Code Style
 

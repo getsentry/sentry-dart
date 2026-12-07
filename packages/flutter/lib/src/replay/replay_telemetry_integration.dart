@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:sentry/sentry.dart';
 import '../sentry_flutter_options.dart';
 import '../native/sentry_native_binding.dart';
+import '../utils/internal_logger.dart';
 
 /// Integration that adds replay-related information to telemetry
 /// using lifecycle callbacks.
@@ -31,21 +32,21 @@ class ReplayTelemetryIntegration implements Integration<SentryFlutterOptions> {
     // [_replayAttributes] for what decides whether anything is attached.
     _options = options;
 
-    _onProcessLog = (OnProcessLog event) {
+    final SdkLifecycleCallback<OnProcessLog> onProcessLog = (event) {
       final attributes = _replayAttributes(hub.scope.replayId);
       if (attributes != null) {
         event.log.attributes.addAll(attributes);
       }
     };
 
-    _onProcessMetric = (OnProcessMetric event) {
+    final SdkLifecycleCallback<OnProcessMetric> onProcessMetric = (event) {
       final attributes = _replayAttributes(hub.scope.replayId);
       if (attributes != null) {
         event.metric.attributes.addAll(attributes);
       }
     };
 
-    _onProcessSpan = (OnProcessSpan event) {
+    final SdkLifecycleCallback<OnProcessSpan> onProcessSpan = (event) {
       final attributes = _replayAttributes(hub.scope.replayId);
       if (attributes != null) {
         event.span.setAttributes(attributes);
@@ -57,22 +58,41 @@ class ReplayTelemetryIntegration implements Integration<SentryFlutterOptions> {
       }
     };
 
-    _onGenerateNewTrace = (OnGenerateNewTrace event) async {
-      await _native?.registerTraceId(event.traceId);
-    };
+    final SdkLifecycleCallback<OnGenerateNewTrace> onGenerateNewTrace =
+        (event) async {
+          await _native?.registerTraceId(event.traceId);
+        };
 
-    // Register the initial trace id. Subsequent changes are handled by the callback.
-    await _native?.registerTraceId(hub.scope.propagationContext.traceId);
-
-    options.lifecycleRegistry.registerCallback<OnProcessLog>(_onProcessLog!);
+    // Register synchronously, before any await, so a close() that runs while
+    // init is still in flight always sees and removes these callbacks.
+    _onProcessLog = onProcessLog;
+    _onProcessMetric = onProcessMetric;
+    _onProcessSpan = onProcessSpan;
+    _onGenerateNewTrace = onGenerateNewTrace;
+    options.lifecycleRegistry.registerCallback<OnProcessLog>(onProcessLog);
     options.lifecycleRegistry.registerCallback<OnProcessMetric>(
-      _onProcessMetric!,
+      onProcessMetric,
     );
-    options.lifecycleRegistry.registerCallback<OnProcessSpan>(_onProcessSpan!);
+    options.lifecycleRegistry.registerCallback<OnProcessSpan>(onProcessSpan);
     options.lifecycleRegistry.registerCallback<OnGenerateNewTrace>(
-      _onGenerateNewTrace!,
+      onGenerateNewTrace,
     );
     options.sdk.addIntegration(integrationName);
+
+    // Register the initial trace id. Subsequent changes are handled by
+    // [onGenerateNewTrace].
+    try {
+      await _native?.registerTraceId(hub.scope.propagationContext.traceId);
+    } catch (error, stackTrace) {
+      internalLogger.warning(
+        'Could not register the initial trace id with native replay',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (options.automatedTestMode) {
+        rethrow;
+      }
+    }
   }
 
   /// Attributes for the currently recording replay, keyed off live SDK state

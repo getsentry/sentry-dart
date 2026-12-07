@@ -1,4 +1,4 @@
-// ignore_for_file: invalid_use_of_internal_member, depend_on_referenced_packages
+// ignore_for_file: invalid_use_of_internal_member, depend_on_referenced_packages, experimental_member_use
 
 import 'dart:io';
 
@@ -16,6 +16,30 @@ void main() {
 
   group('SentryFlutter native lifecycle', () {
     tearDown(Sentry.close);
+
+    testWidgets('links a Dart span to the active Cocoa profiler', (
+      tester,
+    ) async {
+      await restoreFlutterOnErrorAfter(() async {
+        await SentryFlutter.init((options) {
+          options.dsn = fakeDsn;
+          options.tracesSampleRate = 1;
+          options.profiling.sessionSampleRate = 1;
+        });
+      });
+
+      await SentryFlutter.startProfiler();
+      try {
+        final span = Sentry.startInactiveSpan('profiled work');
+        span.end();
+        expect(
+          span.attributes['sentry.profiler_id']?.value,
+          matches(RegExp(r'^[0-9a-f]{32}$')),
+        );
+      } finally {
+        await SentryFlutter.stopProfiler();
+      }
+    }, skip: !Platform.isIOS && !Platform.isMacOS);
 
     testWidgets('keeps native reporting enabled across detach and reattach', (
       tester,

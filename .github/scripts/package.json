@@ -1,0 +1,9 @@
+{
+  "name": "sentry-dart-ci",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "minimatch": "10.2.6",
+    "yaml": "2.9.1"
+  }
+}

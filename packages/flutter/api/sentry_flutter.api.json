@@ -1,0 +1,6105 @@
+{
+  "version": 3,
+  "packageApi": {
+    "packageName": "sentry_flutter",
+    "interfaceDeclarations": [
+      {
+        "name": "AppStartRecordedInterval",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "AppStartRecordedInterval",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "description",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "operation",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "startTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "data",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, bool>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Map<String, bool>",
+            "name": "data",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "description",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "DateTime",
+            "name": "endTimestamp",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "operation",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "DateTime",
+            "name": "startTimestamp",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "AppStartTrace",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": true,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<void>",
+            "name": "close",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "finishExtended",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "AppStartTrace",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "recordFirstFrame",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "rasterInterval",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "AppStartRecordedInterval?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "frameworkIntervals",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<AppStartRecordedInterval>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "recordInitEnd",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "bool",
+            "name": "tryExtend",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "startTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "ISentrySpan?",
+            "name": "extendedSpan",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentrySpanV2?",
+            "name": "extendedSpanV2",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "BindingWrapper",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "WidgetsBinding",
+            "name": "ensureInitialized",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "BindingWrapper",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "WidgetsBinding?",
+            "name": "instance",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "FlutterRenderer",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "typeName": "FlutterRenderer",
+            "name": "canvasKit",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "FlutterRenderer",
+            "name": "html",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "FlutterRenderer",
+            "name": "impeller",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "FlutterRenderer",
+            "name": "skia",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "FlutterRenderer",
+            "name": "skwasm",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "FlutterRenderer",
+            "name": "unknown",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<FlutterRenderer>",
+            "name": "values",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "FlutterSentryAttachment",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "SentryAttachment",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "FlutterSentryAttachment",
+            "name": "fromAsset",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "filename",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "bundle",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "AssetBundle?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "type",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "contentType",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "addToTransactions",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "FrameCallbackHandler",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": true,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addPostFrameCallback",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "callback",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "void Function(Duration)"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "addTimingsCallback",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "callback",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "void Function(List<FrameTiming>)"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FrameCallbackHandler",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "removeTimingsCallback",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "callback",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "void Function(List<FrameTiming>)"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      },
+      {
+        "name": "LoadReleaseIntegration",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Integration<SentryFlutterOptions>",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "LoadReleaseIntegration",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "NativeAppStart",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "NativeAppStart?",
+            "name": "fromJson",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "json",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, dynamic>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "NativeAppStart",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "appStartTime",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "int"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "pluginRegistrationTime",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "int"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "isColdStart",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "nativeSpanTimes",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<dynamic, dynamic>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "int",
+            "name": "appStartTime",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "isColdStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Map<dynamic, dynamic>",
+            "name": "nativeSpanTimes",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "int",
+            "name": "pluginRegistrationTime",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "OnErrorIntegration",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "Integration<SentryFlutterOptions>"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "OnErrorIntegration",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "dispatchWrapper",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "PlatformDispatcherWrapper?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "PlatformDispatcherWrapper?",
+            "name": "dispatchWrapper",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "PlatformDispatcherWrapper",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "bool",
+            "name": "isMultiViewEnabled",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "options",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryFlutterOptions"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "bool",
+            "name": "isOnErrorSupported",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "options",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryFlutterOptions"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "PlatformDispatcherWrapper",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_dispatcher",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "PlatformDispatcher?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool Function(Object, StackTrace)?",
+            "name": "onError",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "RendererWrapper",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "RendererWrapper",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "FlutterRenderer?",
+            "name": "renderer",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "ReplayConfig",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "ScheduledScreenshotRecorderConfig",
+          "ScreenshotRecorderConfig",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "double?",
+            "name": "getPixelRatio",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "srcWidth",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "srcHeight",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "ReplayConfig",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "windowWidth",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "windowHeight",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "width",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "height",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "frameRate",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "int"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "int",
+            "name": "frameRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double",
+            "name": "height",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double?",
+            "name": "pixelRatio",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double",
+            "name": "width",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double",
+            "name": "windowHeight",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double",
+            "name": "windowWidth",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "RouteObserverBreadcrumb",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Breadcrumb",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "RouteObserverBreadcrumb",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "navigationType",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "from",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RouteSettings?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "to",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RouteSettings?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "level",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryLevel?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "timestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "data",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, dynamic>?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryAssetBundle",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object",
+          "AssetBundle"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryAssetBundle",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "bundle",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "AssetBundle?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableStructuredDataTracing",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryDisplay",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryDisplay",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "spanId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SpanId"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "SpanId",
+            "name": "spanId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryDisplayWidget",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatefulWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryDisplayWidget",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "_SentryDisplayWidgetState",
+            "name": "of",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "context",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "BuildContext"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryFeedbackForm",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatefulWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "clearPreservedData",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryFeedbackForm",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "associatedEventId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryId?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "screenshot",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryAttachment?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "show",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "context",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "BuildContext"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "associatedEventId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryId?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "screenshot",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryAttachment?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "routeSettings",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RouteSettings?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryId?",
+            "name": "associatedEventId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryFeedbackOptions",
+            "name": "options",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryAttachment?",
+            "name": "screenshot",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryFeedbackOptions",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryFeedbackOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "String",
+            "name": "cancelButtonLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "captureScreenshotButtonLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "emailLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "emailPlaceholder",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "formTitle",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "isEmailRequired",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "isNameRequired",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "isRequiredLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "messageLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "messagePlaceholder",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "nameLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "namePlaceholder",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "void Function(SentryFeedback, Object, StackTrace)?",
+            "name": "onSubmitError",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "void Function(SentryFeedback, SentryId)?",
+            "name": "onSubmitSuccess",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "removeScreenshotButtonLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "resizeToAvoidBottomInset",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "showBranding",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "showCaptureScreenshot",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "showEmail",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "showName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "showSuccessMessage",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "submitButtonLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "submitErrorMessageText",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Color",
+            "name": "successColor",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "successMessageText",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "takeScreenshotButtonLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "title",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "useSentryUser",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String",
+            "name": "validationErrorLabel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "SentryFlutter",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<SentryAttachment?>",
+            "name": "captureScreenshot",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryDisplay?",
+            "name": "currentDisplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "extendAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "finishExtendedAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "ISentrySpan?",
+            "name": "getExtendedAppStartSpan",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentrySpanV2?",
+            "name": "getExtendedAppStartSpanV2",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "init",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "optionsConfiguration",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "FutureOr<void> Function(SentryFlutterOptions)"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "appRunner",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "FutureOr<void> Function()?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "options",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryFlutterOptions?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "nativeCrash",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "pauseAppHangTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": true,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "resumeAppHangTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "startProfiler",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "stopProfiler",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryNativeBinding?",
+            "name": "native",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryReplay",
+            "name": "replay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryFlutterOptions",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "SentryOptions",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addUserInteractionWidget",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "isEnabled",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool Function(T)?"
+              }
+            ],
+            "typeParameterNames": [
+              "T"
+            ],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "enableBreadcrumbTrackingForCurrentPlatform",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryFlutterOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "dsn",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "platform",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Platform?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "checker",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RuntimeChecker?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "useFlutterBreadcrumbTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "useNativeBreadcrumbTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "List<String>",
+            "name": "allowUrls",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "anrEnabled",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "anrTimeoutInterval",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "appHangTimeoutInterval",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "appInBackgroundTracingThreshold",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "attachScreenshot",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "attachViewHierarchy",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "autoInitializeNativeSdk",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "autoSessionTrackingInterval",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "automatedTestMode",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "FutureOr<bool> Function(SentryEvent, Hint, bool)?",
+            "name": "beforeCaptureScreenshot",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "FutureOr<bool> Function(SentryEvent, Hint, bool)?",
+            "name": "beforeCaptureViewHierarchy",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "BindingWrapper",
+            "name": "bindingUtils",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "connectionTimeout",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "List<String>",
+            "name": "denyUrls",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableAppHangTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableAppLifecycleBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableAutoNativeBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableAutoPerformanceTracing",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableAutoSessionTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableBrightnessChangeBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableFramesTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableMemoryPressureBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableNativeCrashHandling",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableNativeTraceSync",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableNdkScopeSync",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableTextScaleChangeBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableTimeToFullDisplayTracing",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableTombstone",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableUserInteractionBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableUserInteractionTracing",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableWatchdogTerminationTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "enableWindowMetricBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryFeedbackOptions",
+            "name": "feedback",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "isMultiViewApp",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "int",
+            "name": "maxCacheItems",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "MethodChannel",
+            "name": "methodChannel",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String?",
+            "name": "nativeDatabasePath",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "GlobalKey<NavigatorState>?",
+            "name": "navigatorKey",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryPrivacyOptions",
+            "name": "privacy",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryProfilingOptions",
+            "name": "profiling",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String?",
+            "name": "proguardUuid",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Duration",
+            "name": "readTimeout",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "RendererWrapper",
+            "name": "rendererWrapper",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryReplayOptions",
+            "name": "replay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "reportPackages",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "reportSilentFlutterErrors",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "reportViewHierarchyIdentifiers",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryScreenshotQuality",
+            "name": "screenshotQuality",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "AppStartTrace?",
+            "name": "standaloneAppStartTrace",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "TimeToDisplayTracker",
+            "name": "timeToDisplayTracker",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "TimeToDisplayTrackerV2",
+            "name": "timeToDisplayTrackerV2",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "UserInteractionWidgetTypes",
+            "name": "userInteractionWidgetTypes",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryFlutterWeb",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<dynamic>",
+            "name": "handleMethodCall",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "call",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "MethodCall"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryFlutterWeb",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "registerWith",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "registrar",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Registrar"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter_web.dart"
+        ]
+      },
+      {
+        "name": "SentryMask",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatelessWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryMask",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryMaskingDecision",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryMaskingDecision",
+            "name": "continueProcessing",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryMaskingDecision",
+            "name": "mask",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryMaskingDecision",
+            "name": "unmask",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<SentryMaskingDecision>",
+            "name": "values",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryMaskingRule",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [
+          "T"
+        ],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "bool",
+            "name": "appliesTo",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "widget",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryMaskingRule<T>",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "description",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryMaskingDecision",
+            "name": "shouldMask",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "element",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Element"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "widget",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "T"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "String",
+            "name": "description",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "name",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "SentryNativeBinding",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": true,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "addBreadcrumb",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "breadcrumb",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Breadcrumb"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "networkRequestDetail",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, dynamic>?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "networkResponseDetail",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, dynamic>?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "captureEnvelope",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "envelopeData",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Uint8List"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<SentryId>",
+            "name": "captureReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "captureSession",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "captureStructuredEnvelope",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "envelope",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryEnvelope"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "clearBreadcrumbs",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "close",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<int?>",
+            "name": "displayRefreshRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<NativeAppStart?>",
+            "name": "fetchNativeAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "flushReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<Map<dynamic, dynamic>?>",
+            "name": "getSession",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "init",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<Map<String, dynamic>?>",
+            "name": "loadContexts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<List<DebugImage>?>",
+            "name": "loadDebugImages",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "stackTrace",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryStackTrace"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "nativeCrash",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryNativeBinding",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "pauseAppHangTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "pauseReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "pauseReplayTouchTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "registerSegmentName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "segmentName",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "registerTraceId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "traceId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryId"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "removeContexts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "removeExtra",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "removeTag",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "resumeAppHangTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "resumeReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "resumeReplayTouchTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setContexts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "value",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "dynamic"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setExtra",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "value",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "dynamic"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setReplayConfig",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "config",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "ReplayConfig"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setTag",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "value",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setTrace",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "traceId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryId"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "spanId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SpanId"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "setUser",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "user",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryUser?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "startReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "startReplayBuffering",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "startSession",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ignoreDuration",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "stopReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "updateSession",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "errors",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "int?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "status",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "FutureOr<void>",
+            "name": "updateSessionForDroppedEventNonTerminating",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "unhandled",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool?",
+            "name": "isReplayBuffering",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String?",
+            "name": "proguardUuid",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryId?",
+            "name": "replayId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "supportsCaptureEnvelope",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "supportsLoadContexts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "supportsReplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "supportsTraceSync",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "SentryNavigatorObserver",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "RouteObserver<PageRoute<dynamic>>",
+          "NavigatorObserver",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryNavigatorObserver",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableAutoTransactions",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "enableNewTraceOnNavigation",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "autoFinishAfter",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Duration"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "setRouteNameAsTransaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "routeNameExtractor",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "RouteSettings? Function(RouteSettings?)?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "additionalInfoProvider",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Map<String, dynamic>? Function(RouteSettings?, RouteSettings?)?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ignoreRoutes",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<String>?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "String?",
+            "name": "currentRouteName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "isCreated",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "WebSessionHandler?",
+            "name": "webSessionHandler",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryPrivacyOptions",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "mask",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "description",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [
+              "T"
+            ],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "maskCallback",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "shouldMask",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryMaskingDecision Function(Element, T)"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "description",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [
+              "T"
+            ],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryPrivacyOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Map<String, dynamic>",
+            "name": "toJson",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "unmask",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "description",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [
+              "T"
+            ],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "maskAllImages",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "maskAllText",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "maskAssetImages",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "Iterable<SentryMaskingRule<Widget>>",
+            "name": "userMaskingRules",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryProfilingOptions",
+        "isDeprecated": false,
+        "isExperimental": true,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryProfilingOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "profileAppStarts",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "double",
+            "name": "sessionSampleRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryReplay",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<void>",
+            "name": "flush",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryReplay",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "pause",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "pauseTouchTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "resume",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "resumeTouchTracking",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "start",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "startBuffering",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "stop",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryReplayOptions",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryReplayOptions",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "enableWebReplay",
+            "isDeprecated": false,
+            "isExperimental": true,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "bool",
+            "name": "isEnabled",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "networkCaptureBodies",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "List<String>",
+            "name": "networkDetailAllowUrls",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<String>",
+            "name": "networkDetailDenyUrls",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<String>",
+            "name": "networkRequestHeaders",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<String>",
+            "name": "networkResponseHeaders",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double?",
+            "name": "onErrorSampleRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "SentryReplayQuality",
+            "name": "quality",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "double?",
+            "name": "sessionSampleRate",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryReplayQuality",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryReplayQuality",
+            "name": "high",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryReplayQuality",
+            "name": "low",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryReplayQuality",
+            "name": "medium",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<SentryReplayQuality>",
+            "name": "values",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryScreenshotQuality",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "double?",
+            "name": "targetResolution",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryScreenshotQuality",
+            "name": "full",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryScreenshotQuality",
+            "name": "high",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryScreenshotQuality",
+            "name": "low",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryScreenshotQuality",
+            "name": "medium",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<SentryScreenshotQuality>",
+            "name": "values",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryScreenshotWidget",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatefulWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryScreenshotWidget",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "isMounted",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryScreenshotWidgetStatus",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "bool",
+            "name": "matches",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "other",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryScreenshotWidgetStatus"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryScreenshotWidgetStatus",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "size",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Size?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "pixelRatio",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "double?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "orientation",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Orientation?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Orientation?",
+            "name": "orientation",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "double?",
+            "name": "pixelRatio",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "Size?",
+            "name": "size",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryUnmask",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatelessWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryUnmask",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryUserInteractionWidget",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatefulWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryUserInteractionWidget",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryWebViewScript",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryWebViewScript?",
+            "name": "build",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "allowedHosts",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "List<String>"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Set<String>",
+            "name": "allowedOriginRules",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "String",
+            "name": "source",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryWidget",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "StatefulWidget",
+          "Widget",
+          "DiagnosticableTree",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "SentryWidget",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "key",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Key?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "child",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Widget",
+            "name": "child",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryWidgetsFlutterBinding",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "WidgetsFlutterBinding",
+          "BindingBase",
+          "Object",
+          "GestureBinding",
+          "HitTestable",
+          "HitTestDispatcher",
+          "HitTestTarget",
+          "SchedulerBinding",
+          "ServicesBinding",
+          "PaintingBinding",
+          "SemanticsBinding",
+          "RendererBinding",
+          "WidgetsBinding",
+          "SentryWidgetsBindingMixin"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "WidgetsBinding",
+            "name": "ensureInitialized",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": true,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentryWidgetsFlutterBinding",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "pauseTrackingFrames",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "resumeTrackingFrames",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "Duration?",
+            "name": "expectedFrameDuration",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "void Function(DateTime, DateTime)?",
+            "name": "onDelayedFrame",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryOptions?",
+            "name": "options",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "TimeToDisplayTracker",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "cancelAppStartPreparation",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "cancelUnfinishedSpans",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "transaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryTracer"
+              },
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "clear",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "TimeToDisplayTracker",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttidTracker",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "TimeToInitialDisplayTracker?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttfdTracker",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "TimeToFullDisplayTracker?"
+              },
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "options",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryFlutterOptions"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "prepareInitialDisplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "startTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "recordInitialDisplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "releaseInitialDisplay",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "spanId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SpanId?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "bool",
+            "name": "setAppStartRouteName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "routeName",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "track",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "transaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "ISentrySpan"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttidEndTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "isAppStartRoutePending",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryFlutterOptions",
+            "name": "options",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "DateTime?",
+            "name": "pendingTTFDEndTimestamp",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SpanId?",
+            "name": "transactionId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "TimeToDisplayTrackerV2",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "cancelAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "cancelAppStartPreparation",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "cancelCurrentRoute",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "TimeToDisplayTrackerV2",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "hub",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Hub?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "frameCallbackHandler",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "FrameCallbackHandler?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "prepareAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "startTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "void",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "spanId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SpanId"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "bool",
+            "name": "setAppStartRouteName",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "routeName",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentrySpanV2",
+            "name": "trackAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "startTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttidEndTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "SentrySpanV2",
+            "name": "trackRoute",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "routeName",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [
+          {
+            "typeName": "bool",
+            "name": "hasPreparedAppStart",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "bool",
+            "name": "isAppStartRoutePending",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SpanId?",
+            "name": "ttfdSpanId",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": []
+      },
+      {
+        "name": "TimeToFullDisplayTracker",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "clear",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "TimeToFullDisplayTracker",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_autoFinishAfter",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Duration"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<bool>",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "spanId",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SpanId?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "track",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "transaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryTracer"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttidEndTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "ttfdEndTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      },
+      {
+        "name": "TimeToInitialDisplayTracker",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "clear",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "TimeToInitialDisplayTracker",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "frameCallbackHandler",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "FrameCallbackHandler?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<ISentrySpan?>",
+            "name": "track",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": true,
+                "name": "transaction",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryTracer"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "endTimestamp",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "DateTime?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      },
+      {
+        "name": "UserInteractionWidgetTypes",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "void",
+            "name": "addWidget",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "name",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "isEnabled",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "bool Function(T)?"
+              }
+            ],
+            "typeParameterNames": [
+              "T"
+            ],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "String?",
+            "name": "nameOf",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "widget",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "Widget"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "UserInteractionWidgetTypes",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      },
+      {
+        "name": "WebSessionHandler",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Object"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "WebSessionHandler",
+            "name": "new",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "_native",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryNativeBinding"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "constructor",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "startSession",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "from",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
+                "name": "to",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          },
+          {
+            "returnTypeName": "Future<void>",
+            "name": "updateSessionFromEvent",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [
+              {
+                "isRequired": true,
+                "isNamed": false,
+                "name": "event",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "SentryEvent"
+              }
+            ],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      },
+      {
+        "name": "_SentryDisplayWidgetState",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "State<SentryDisplayWidget>",
+          "Object",
+          "Diagnosticable"
+        ],
+        "executableDeclarations": [
+          {
+            "returnTypeName": "Future<void>",
+            "name": "reportFullyDisplayed",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "parameters": [],
+            "typeParameterNames": [],
+            "type": "method",
+            "isStatic": false,
+            "entryPoints": []
+          }
+        ],
+        "fieldDeclarations": [],
+        "entryPoints": []
+      }
+    ],
+    "executableDeclarations": [],
+    "fieldDeclarations": [],
+    "typeAliasDeclarations": [
+      {
+        "name": "AdditionalInfoExtractor",
+        "aliasedTypeName": "Map<String, dynamic>? Function(RouteSettings?, RouteSettings?)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "BeforeCaptureCallback",
+        "aliasedTypeName": "FutureOr<bool> Function(SentryEvent, Hint, bool)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "ErrorCallback",
+        "aliasedTypeName": "bool Function(Object, StackTrace)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "FlutterOptionsConfiguration",
+        "aliasedTypeName": "FutureOr<void> Function(SentryFlutterOptions)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "RouteNameExtractor",
+        "aliasedTypeName": "RouteSettings? Function(RouteSettings?)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
+        "name": "SentryScreenshotWidgetOnBuildCallback",
+        "aliasedTypeName": "bool Function(SentryScreenshotWidgetStatus, SentryScreenshotWidgetStatus?)",
+        "isDeprecated": false,
+        "isExperimental": false,
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      }
+    ],
+    "semantics": [
+      "containsPlatformConstraints"
+    ],
+    "iosPlatformConstraints": null,
+    "androidPlatformConstraints": {
+      "minSdkVersion": 24,
+      "compileSdkVersion": 36,
+      "targetSdkVersion": 36
+    },
+    "sdkType": "flutter",
+    "minSdkVersion": "3.12.0",
+    "packageDependencies": [
+      {
+        "packageName": "sentry"
+      },
+      {
+        "packageName": "package_info_plus"
+      },
+      {
+        "packageName": "meta"
+      },
+      {
+        "packageName": "ffi"
+      },
+      {
+        "packageName": "web"
+      },
+      {
+        "packageName": "jni"
+      },
+      {
+        "packageName": "http"
+      }
+    ]
+  },
+  "missingEntryPoints": [
+    {
+      "type": "interface",
+      "usages": [
+        "AppStartTrace::recordFirstFrame::frameworkIntervals",
+        "AppStartTrace::recordFirstFrame::rasterInterval"
+      ],
+      "name": "AppStartRecordedInterval"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::standaloneAppStartTrace",
+        "SentryFlutterOptions::standaloneAppStartTrace"
+      ],
+      "name": "AppStartTrace"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::bindingUtils",
+        "SentryFlutterOptions::bindingUtils"
+      ],
+      "name": "BindingWrapper"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "FlutterRenderer::canvasKit",
+        "FlutterRenderer::html",
+        "FlutterRenderer::impeller",
+        "FlutterRenderer::skia",
+        "FlutterRenderer::skwasm",
+        "FlutterRenderer::unknown",
+        "FlutterRenderer::values",
+        "RendererWrapper::renderer"
+      ],
+      "name": "FlutterRenderer"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "TimeToDisplayTrackerV2::new::frameCallbackHandler",
+        "TimeToInitialDisplayTracker::new::frameCallbackHandler"
+      ],
+      "name": "FrameCallbackHandler"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "NativeAppStart::fromJson",
+        "SentryNativeBinding::fetchNativeAppStart"
+      ],
+      "name": "NativeAppStart"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "OnErrorIntegration::dispatchWrapper",
+        "OnErrorIntegration::dispatchWrapper",
+        "OnErrorIntegration::new::dispatchWrapper"
+      ],
+      "name": "PlatformDispatcherWrapper"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::rendererWrapper",
+        "SentryFlutterOptions::rendererWrapper"
+      ],
+      "name": "RendererWrapper"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryNativeBinding::setReplayConfig::config"
+      ],
+      "name": "ReplayConfig"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFeedbackForm::options",
+        "SentryFlutterOptions::feedback"
+      ],
+      "name": "SentryFeedbackOptions"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryPrivacyOptions::userMaskingRules"
+      ],
+      "name": "SentryMaskingRule"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutter::native",
+        "SentryFlutter::native",
+        "WebSessionHandler::new::_native"
+      ],
+      "name": "SentryNativeBinding"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::timeToDisplayTracker",
+        "SentryFlutterOptions::timeToDisplayTracker"
+      ],
+      "name": "TimeToDisplayTracker"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::timeToDisplayTrackerV2",
+        "SentryFlutterOptions::timeToDisplayTrackerV2"
+      ],
+      "name": "TimeToDisplayTrackerV2"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "TimeToDisplayTracker::new::ttfdTracker"
+      ],
+      "name": "TimeToFullDisplayTracker"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "TimeToDisplayTracker::new::ttidTracker"
+      ],
+      "name": "TimeToInitialDisplayTracker"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryFlutterOptions::userInteractionWidgetTypes"
+      ],
+      "name": "UserInteractionWidgetTypes"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryNavigatorObserver::webSessionHandler"
+      ],
+      "name": "WebSessionHandler"
+    },
+    {
+      "type": "interface",
+      "usages": [
+        "SentryDisplayWidget::of"
+      ],
+      "name": "_SentryDisplayWidgetState"
+    }
+  ]
+}

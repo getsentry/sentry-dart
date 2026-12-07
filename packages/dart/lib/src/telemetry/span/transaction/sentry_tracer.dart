@@ -16,6 +16,7 @@ class SentryTracer extends ISentrySpan {
   late String name;
 
   late final SentrySpan _rootSpan;
+  final String? profilerId;
   final List<SentrySpan> _children = [];
   final Map<String, dynamic> _extra = {};
 
@@ -59,7 +60,11 @@ class SentryTracer extends ISentrySpan {
     Duration? autoFinishAfter,
     bool trimEnd = false,
     OnTransactionFinish? onFinish,
-  }) {
+  }) : profilerId =
+           startTimestamp == null &&
+               transactionContext.samplingDecision?.sampled == true
+           ? _hub.options.profilerIdProvider?.call()
+           : null {
     _rootSpan = SentrySpan(
       this,
       transactionContext,

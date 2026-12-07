@@ -1,20 +1,9 @@
 name: Dart E2E
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/e2e_dart.yml'
-      - 'packages/dart/**'
-      - 'e2e_test/**'
-      - '!**/*.md'
-      - '!**/class-diagram.svg'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    secrets:
+      SENTRY_AUTH_TOKEN_E2E:
+        required: false
 
 env:
   SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
@@ -27,7 +16,7 @@ jobs:
     # instead of failing. First-party CI still runs and must have the token.
     # Allowlist push / same-repo pull_request so other events (e.g.
     # pull_request_target) cannot be treated as first-party.
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: 'ubuntu-latest'
     timeout-minutes: 30
     defaults:

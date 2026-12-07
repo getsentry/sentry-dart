@@ -109,6 +109,32 @@ runApp(
 This adds performance tracing for all `AssetBundle` usages, where the `AssetBundle` is accessed with `DefaultAssetBundle.of(context)`.
 This includes all of Flutters internal access of `AssetBundle`s, like `Image.asset` for example.
 
+##### Continuous profiling on iOS and macOS (experimental)
+
+Set a session sample rate during initialization, then call the profiler around the work you want to record:
+
+```dart
+await SentryFlutter.init((options) {
+  options.dsn = 'YOUR_DSN';
+  options.profiling.sessionSampleRate = 0.1; // Sample 10% of foreground sessions.
+});
+
+await SentryFlutter.startProfiler();
+try {
+  await performWork();
+} finally {
+  await SentryFlutter.stopProfiler();
+}
+```
+
+When Flutter initializes Cocoa, profiling is disabled by default. If you initialize Cocoa yourself, set its session sample rate in `configureProfiling`. Without that configuration, Cocoa records every manual start.
+
+With tracing enabled, Dart transactions and streamed spans that start while Cocoa is recording link to that profile automatically. When a span or transaction supplies an explicit start timestamp, the SDK omits the link because Cocoa only exposes the currently active profile.
+
+To capture startup work, also set `options.profiling.profileAppStarts = true`. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. If Flutter initializes Cocoa with profiling disabled on the next launch, it requests a stop for any recording already in progress. Cocoa finishes the current profile chunk before stopping.
+
+Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. This experimental API currently supports manual recording on iOS and macOS.
+
 ##### Tracking HTTP events
 
 Please see the instructions [here](https://pub.dev/packages/sentry).
