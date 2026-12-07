@@ -21,6 +21,7 @@ import 'package:sentry_flutter/src/web/replay/web_replay_event_processor.dart';
 import 'package:sentry_flutter/src/web/replay/web_replay_canvas_bridge.dart';
 import 'package:sentry_flutter/src/web/sentry_web.dart';
 import 'package:sentry_flutter/src/sessions/web_session_handler.dart';
+import 'package:web/web.dart' as web;
 
 import '../mocks.dart';
 import '../mocks.mocks.dart';
@@ -121,9 +122,7 @@ void main() {
               },
             },
             'httpBodies': <String>[],
-            'urlQueryParams': {
-              'deny': ['forwarded', '-ip', 'remote-', 'via', '-user'],
-            },
+            'urlQueryParams': false,
             'graphQL': {'document': false, 'variables': false},
             'genAI': {'inputs': false, 'outputs': false},
             'mcp': {'inputs': true, 'outputs': true},
@@ -166,8 +165,18 @@ void main() {
 
       for (final sendDefaultPii in <bool?>[null, false, true]) {
         test(
-          'gates native JS error IP collection with sendDefaultPii=$sendDefaultPii',
+          'gates IP and page URL collection on JS errors with sendDefaultPii=$sendDefaultPii',
           () async {
+            final originalUrl = web.window.location.href;
+            final history = web.window.history;
+            final originalState = history.state;
+            addTearDown(
+              () => history.replaceState(originalState, '', originalUrl),
+            );
+            final pageUrl = '${web.window.location.origin}/app';
+            final fullUrl = '$pageUrl?source=test#/org-login?invite=test-id';
+            history.replaceState(null, '', fullUrl);
+
             if (sendDefaultPii != null) {
               options.sendDefaultPii = sendDefaultPii;
             }
@@ -197,6 +206,10 @@ void main() {
               const Duration(seconds: 5),
             );
             final sdk = captured['sdk'] as Map<dynamic, dynamic>;
+            expect(
+              (captured['request'] as Map)['url'],
+              sendDefaultPii == true ? fullUrl : pageUrl,
+            );
             expect(
               (sdk['settings'] as Map)['infer_ip'],
               sendDefaultPii == true ? 'auto' : 'never',
