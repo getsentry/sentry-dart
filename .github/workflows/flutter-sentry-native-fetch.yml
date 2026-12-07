@@ -4,18 +4,7 @@ name: Flutter Native Fetch
 # https://github.com/getsentry/sentry-dart/issues/3969
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-  pull_request:
-    paths:
-      - '.github/workflows/flutter-sentry-native-fetch.yml'
-      - 'packages/flutter/sentry-native/**'
-      - 'packages/flutter/scripts/update-native.sh'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions:
   contents: read

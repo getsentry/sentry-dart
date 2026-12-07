@@ -1,33 +1,21 @@
 name: Min Version Test
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/min_version_test.yml'
-      - 'packages/dart/**'
-      - 'packages/flutter/**'
-      - 'min_version_test/**'
-      - '!**/*.md'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      android:
+        type: boolean
+        required: true
+      cocoa:
+        type: boolean
+        required: true
+      web:
+        type: boolean
+        required: true
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   build-android:
     name: Build Android
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -51,8 +39,7 @@ jobs:
 
   build-ios:
     name: Build iOS
-    needs: changes
-    if: needs.changes.outputs.cocoa == 'true'
+    if: inputs.cocoa
     runs-on: macos-15
     timeout-minutes: 30
 
@@ -89,8 +76,7 @@ jobs:
 
   build-web:
     name: Build Web
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: inputs.web
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
