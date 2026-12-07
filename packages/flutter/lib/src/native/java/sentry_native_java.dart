@@ -289,7 +289,7 @@ class SentryNativeJava extends SentryNativeChannel
 
   @override
   Future<void> startProfiler() async {
-    if (!_profilingClosed) {
+    if (!_profilingClosed && _canProfile) {
       tryCatchSync('startProfiler', native.Sentry.startProfiler);
     }
   }

@@ -40,6 +40,18 @@ void main() {
         sut = createBinding(options);
       });
 
+      test(
+        'manual profiler start is skipped without a session sample rate',
+        () async {
+          final previous = SentryFlutter.native;
+          addTearDown(() => SentryFlutter.native = previous);
+          SentryFlutter.native = sut;
+          // On Android, reaching sentry-java over JNI would throw here.
+          await SentryFlutter.startProfiler();
+          verifyNever(channel.invokeMethod(any, any));
+        },
+      );
+
       test('manual profiler controls reach the native SDK', () async {
         final previous = SentryFlutter.native;
         addTearDown(() => SentryFlutter.native = previous);
