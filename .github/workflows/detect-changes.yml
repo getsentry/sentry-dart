@@ -82,7 +82,7 @@ jobs:
         with:
           flutter-version: ${{ steps.toolchain.outputs.flutter }}
 
-      - name: List affected Melos packages
+      - name: Read the Melos package graph
         if: inputs.package-plan
         env:
           EVENT: ${{ github.event_name }}
@@ -93,12 +93,10 @@ jobs:
           dart pub get
           removed="$RUNNER_TEMP/removed-manifests"
           : > "$removed"
-          diff_args=()
           if [[ "$EVENT" == pull_request ]]; then
             git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
-            diff_args+=(--diff="$BASE...$HEAD")
           fi
-          dart run melos list --json --include-dependents "${diff_args[@]}" > "$RUNNER_TEMP/affected.json"
+          dart run melos list --json --long --relative > "$RUNNER_TEMP/packages.json"
 
       - name: Select CI jobs
         id: select

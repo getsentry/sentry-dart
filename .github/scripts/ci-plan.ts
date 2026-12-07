@@ -34,8 +34,8 @@ function localAppDependencies(directory: string): string[] {
 
 export function buildPlan(
   files: string[],
-  ignored: string[],
-  affectedNames: string[],
+  code: string[],
+  affected: Set<string>,
   pathSelection: Selection,
   { push = false, removedManifest = false } = {},
 ) {
@@ -47,9 +47,6 @@ export function buildPlan(
     if (spec.publish_to !== 'none') packages.set(dir, spec);
   }
 
-  const affected = new Set(affectedNames);
-  const ignoredFiles = new Set(ignored);
-  const code = files.filter(path => !ignoredFiles.has(path));
   const all = push || removedManifest || code.some(path => {
     if (path.startsWith('min_version_test/') || path.startsWith('e2e_test/') || path === 'metrics/flutter.properties') {
       return false;
@@ -94,7 +91,8 @@ export function buildPlan(
   if (android && (all || androidPlugin)) blocking.push('kotlin');
   const nativeFetch = code.some(path =>
     path.startsWith('packages/flutter/sentry-native/') || path === 'packages/flutter/scripts/update-native.sh');
-  if (all || nativeFetch) blocking.push('native_fetch');
+  const coreDartOnly = !push && !removedManifest && code.every(path => path.startsWith('packages/dart/'));
+  if ((all && !coreDartOnly) || nativeFetch) blocking.push('native_fetch');
 
   const changedPaths = new Set(files);
   const pana = [];

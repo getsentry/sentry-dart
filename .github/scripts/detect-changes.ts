@@ -6,6 +6,26 @@ import { parse } from 'yaml';
 import { buildPlan } from './ci-plan.ts';
 import { platformOutputs, selectJobs } from './ci-platforms.ts';
 
+interface MelosPackage {
+  name: string;
+  location: string;
+  dependents: string[];
+}
+
+function affectedPackageNames(code: string[], packages: MelosPackage[]): Set<string> {
+  const dependents = new Map(packages.map(pkg => [pkg.name, pkg.dependents]));
+  const affected = new Set<string>();
+  for (const pkg of packages) {
+    // A nested package change also affects the containing workspace package.
+    if (code.some(path => path.startsWith(pkg.location + '/'))) affected.add(pkg.name);
+  }
+  // Set iteration also visits newly added transitive dependents.
+  for (const name of affected) {
+    for (const dependent of dependents.get(name)!) affected.add(dependent);
+  }
+  return affected;
+}
+
 export function classifyPaths(paths: string[]): Record<string, string[]> {
   const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
   const filters: Record<string, string[]> = {};
@@ -26,12 +46,13 @@ if (import.meta.main) {
   let outputs: Record<string, string>;
 
   if (PACKAGE_PLAN === 'true') {
-    const affected = JSON.parse(readFileSync(join(RUNNER_TEMP, 'affected.json'), 'utf8')).map((pkg: { name: string }) => {
-      if (typeof pkg.name !== 'string') throw new Error('Expected a package name from Melos');
-      return pkg.name;
-    });
+    const files = filters.ci_changed ?? [];
+    const ignored = new Set(filters.ci_ignored);
+    const code = files.filter(path => !ignored.has(path));
+    const packages = JSON.parse(readFileSync(join(RUNNER_TEMP, 'packages.json'), 'utf8'));
+    const affected = affectedPackageNames(code, packages);
     const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
-    const { plan, selection } = buildPlan(filters.ci_changed ?? [], filters.ci_ignored ?? [], affected, pathSelection, { push, removedManifest });
+    const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest });
     outputs = { ...platformOutputs(selection), plan: JSON.stringify(plan) };
     appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));
   } else {
