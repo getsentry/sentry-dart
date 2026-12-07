@@ -46,7 +46,7 @@ void main() {
       expect(event?.request?.url, isNotNull);
     });
 
-    group('page URL fallback', () {
+    group('when falling back to the page URL', () {
       late String pageUrl;
 
       setUp(() {
@@ -93,22 +93,22 @@ void main() {
         expect(event?.request?.queryString, 'source=test');
         expect(event?.request?.fragment, '/session/test-id');
       });
-
-      test(
-        'keeps an explicit request URL when sendDefaultPii is false',
-        () async {
-          final enricher = fixture.getSut();
-
-          final event = await enricher.apply(
-            SentryEvent(request: SentryRequest(url: 'https://a.test/p?q=1')),
-            Hint(),
-          );
-
-          expect(event?.request?.url, 'https://a.test/p');
-          expect(event?.request?.queryString, 'q=1');
-        },
-      );
     });
+
+    test(
+      'keeps an explicit request URL when sendDefaultPii is false',
+      () async {
+        final enricher = fixture.getSut();
+
+        final event = await enricher.apply(
+          SentryEvent(request: SentryRequest(url: 'https://a.test/p?q=1')),
+          Hint(),
+        );
+
+        expect(event?.request?.url, 'https://a.test/p');
+        expect(event?.request?.queryString, 'q=1');
+      },
+    );
 
     test('adds header to request if request already exists', () async {
       var event = SentryEvent(
