@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 import 'package:stack_trace/stack_trace.dart';
 
+import 'browser_stack_trace_parser.dart';
 import 'origin.dart';
 import 'vm_frame_parser.dart';
 import '../protocol.dart';
@@ -28,6 +29,7 @@ class SentryStackTraceFactory {
   static final _friendlyFrameRegex = RegExp(
     r'^[^\s<]\S*( \d+(:\d+)?)?[ \t\r\u2028\u2029]+\S+$',
   );
+  static final _possibleBrowserMarker = RegExp(r'[@\t\r\u2028\u2029]');
   static final _lineTerminatorRegex = RegExp(r'[\r\u2028\u2029]');
   static final _baseAddrRegex = RegExp(r'isolate_dso_base[:=] *([A-Fa-f0-9]+)');
   static final SentryStackFrame _asynchronousGapFrameJson = SentryStackFrame(
@@ -122,11 +124,18 @@ class SentryStackTraceFactory {
       return Chain.parse(stackTrace.substring(start)).traces;
     }
 
-    // Chain.parse also probes browser formats on native. Only VM and friendly
-    // traces are needed here.
-    final normalized = stackTrace.replaceAll('\r\n', '\n');
-    final firstFrame = _numberedFrameRegex.firstMatch(normalized);
-    final text = normalized.substring(firstFrame?.start ?? 0);
+    final firstFrame = _numberedFrameRegex.firstMatch(stackTrace);
+    final raw = stackTrace.substring(firstFrame?.start ?? 0);
+    final text = raw.replaceAll('\r\n', '\n');
+    late final lines = text.trim().split('\n');
+    // Numbered lines ending in ')' cannot be V8 or Safari locations. A tab
+    // or '@' can still introduce JSCore or Firefox eval inside a VM frame,
+    // and a non-LF line break can hide another browser frame on the same line.
+    if (firstFrame != null &&
+        lines.every((line) => line.startsWith('#') && line.endsWith(')')) &&
+        !_possibleBrowserMarker.hasMatch(text)) {
+      return [_parseVmTrace(lines)];
+    }
     if (_vmGapRegex.hasMatch(text)) {
       final segments = text.split(_vmGapRegex).map((segment) => segment.trim());
       return [
@@ -140,7 +149,9 @@ class SentryStackTraceFactory {
           _parseFriendlyTrace(segment.trim().split('\n')),
       ];
     }
-    final lines = text.trim().split('\n');
+    final browserTrace = tryParseBrowserStackTrace(raw);
+    if (browserTrace != null) return [browserTrace];
+
     if (firstFrame == null && lines.any(_friendlyFrameRegex.hasMatch)) {
       return [_parseFriendlyTrace(lines)];
     }

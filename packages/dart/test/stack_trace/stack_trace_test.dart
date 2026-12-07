@@ -322,17 +322,56 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ]);
     });
 
-    test('uses the browser stack format only on web', () {
-      const line = 'load@https://example.com/app.js:10:2';
-      final fixture = Fixture();
-      expect(fixture.getSut().parse(line).frames.single.function, line);
+    for (final entry in {
+      'V8':
+          'Error: load failed\n    at load (https://example.com/app.js:10:2)\n'
+          '    at https://example.com/main.js:20:4',
+      'V8 after a numbered Dart frame':
+          '#0 main (package:app/main.dart:1:2)\n'
+          '    at load (https://example.com/app.js:10:2)',
+      'Safari location after a numbered Dart frame':
+          '#0 main (package:app/main.dart:1:2)\nhttps://example.com/app.js:10:2',
+      'JavaScriptCore marker inside a numbered frame':
+          '#0 main\tat load (https://example.com/app.js:10:2)',
+      'Firefox eval marker inside a numbered frame':
+          '#0 load@https://example.com/app.js line 6 > eval:3:4 (app.dart:1:2)',
+      'Safari location between Unicode line breaks':
+          '#0 main\u2028https://example.com/app.js:10:2\u2029(app.dart:1:2)\n'
+          '#1 run (package:app/main.dart:3:4)',
+      'V8 without a header': '    at load (https://example.com/app.js:10:2)',
+      'V8 with CRLF':
+          'Error\r\n    at load (https://example.com/app.js:10:2)\r\n'
+          '    at https://example.com/main.js:20:4',
+      'JavaScriptCore': '\tat load (https://example.com/app.js:10:2)',
+      'Firefox': 'load@https://example.com/app.js:10:2',
+      'Firefox with arguments':
+          'load("a b")/inner@https://example.com/app.js:10',
+      'Firefox eval':
+          'anonymous/<@https://example.com/app.js line 6 > eval:3:4',
+      'Firefox Function':
+          'anonymous/<@https://example.com/app.js line 6 '
+          '> eval line 1 > Function:3:4',
+      'Safari': 'https://example.com/app.js:10:2\n[native code]',
+      'Safari without a column': 'https://example.com/app.js:10:',
+    }.entries) {
+      test('preserves native frames for ${entry.key}', () {
+        final sut = Fixture().getSut();
+        final expected = sut.parse(Chain.parse(entry.value)).toJson();
+        expect(
+          sut.parse(StackTrace.fromString(entry.value)).toJson(),
+          expected,
+        );
+      });
+    }
 
-      fixture.options.platform = MockPlatform(isWeb: true);
-      final webFrame = fixture.getSut().parse(line).frames.single;
-      expect(
-        (webFrame.function, webFrame.lineNo, webFrame.colNo),
-        ('load', 10, 2),
-      );
+    test('parses browser frames on web', () {
+      final fixture = Fixture()..options.platform = MockPlatform(isWeb: true);
+      final frame = fixture
+          .getSut()
+          .parse('load@https://example.com/app.js:10:2')
+          .frames
+          .single;
+      expect((frame.function, frame.lineNo, frame.colNo), ('load', 10, 2));
     });
 
     for (final friendly in [false, true]) {
