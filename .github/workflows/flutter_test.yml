@@ -1,36 +1,24 @@
 name: Flutter Integration Tests
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/flutter_test.yml'
-      - 'packages/dart/**'
-      - 'packages/flutter/**'
-      - 'packages/sentry_webview_flutter/**'
-      - '!**/*.md'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      android:
+        type: boolean
+        required: true
+      cocoa:
+        type: boolean
+        required: true
+    secrets:
+      SENTRY_AUTH_TOKEN_E2E:
+        required: false
 
 env:
   SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   android:
     name: 'Android (${{ matrix.sdk }})'
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -49,7 +37,7 @@ jobs:
       # Allowlist push / same-repo pull_request so other events (e.g.
       # pull_request_target) cannot be treated as first-party.
       - name: Require E2E auth token on first-party CI
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
         working-directory: ${{ github.workspace }}
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN_E2E" ]; then
@@ -107,8 +95,7 @@ jobs:
 
   cocoa:
     name: '${{ matrix.platform }} (${{ matrix.sdk }})'
-    needs: changes
-    if: needs.changes.outputs.cocoa == 'true'
+    if: inputs.cocoa
     runs-on: macos-15-xlarge
     timeout-minutes: 30
     strategy:
@@ -131,7 +118,7 @@ jobs:
       # Allowlist push / same-repo pull_request so other events (e.g.
       # pull_request_target) cannot be treated as first-party.
       - name: Require E2E auth token on first-party CI
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
         working-directory: ${{ github.workspace }}
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN_E2E" ]; then

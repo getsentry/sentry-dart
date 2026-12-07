@@ -1,0 +1,313 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, 'release/**']
+
+concurrency:
+  group: ci-preview-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/detect-changes.yml
+    with:
+      package-plan: true
+
+  validation:
+    uses: ./.github/workflows/ci-scripts.yml
+
+  analyze:
+    if: ${{ !cancelled() }}
+    needs: changes
+    uses: ./.github/workflows/analyze.yml
+    with:
+      detection-result: ${{ needs.changes.result }}
+      shared: ${{ needs.changes.outputs.shared == 'true' }}
+      android: ${{ needs.changes.outputs.android == 'true' }}
+
+  dart:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')
+    uses: ./.github/workflows/dart.yml
+    with:
+      channel: stable
+
+  dio:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio')
+    uses: ./.github/workflows/dio.yml
+    with:
+      channel: stable
+
+  drift:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift')
+    uses: ./.github/workflows/drift.yml
+    with:
+      channel: stable
+
+  file:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'file')
+    uses: ./.github/workflows/file.yml
+    with:
+      channel: stable
+
+  firebase_remote_config:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config')
+    uses: ./.github/workflows/firebase_remote_config.yml
+    with:
+      channel: stable
+
+  flutter:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter')
+    uses: ./.github/workflows/flutter.yml
+    with:
+      channel: stable
+      matrix: ${{ needs.changes.outputs.flutter_matrix }}
+      android: ${{ needs.changes.outputs.android == 'true' }}
+      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+
+  grpc:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc')
+    uses: ./.github/workflows/grpc.yml
+    with:
+      channel: stable
+
+  hive:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive')
+    uses: ./.github/workflows/hive.yml
+    with:
+      channel: stable
+
+  isar:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar')
+    uses: ./.github/workflows/isar.yml
+    with:
+      channel: stable
+
+  link:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'link')
+    uses: ./.github/workflows/link.yml
+    with:
+      channel: stable
+
+  logging:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging')
+    uses: ./.github/workflows/logging.yml
+    with:
+      channel: stable
+
+  sqflite:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite')
+    uses: ./.github/workflows/sqflite.yml
+    with:
+      channel: stable
+
+  supabase:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase')
+    uses: ./.github/workflows/supabase.yml
+    with:
+      channel: stable
+
+  webview:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'webview')
+    uses: ./.github/workflows/webview-flutter.yml
+
+  dart_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')
+    uses: ./.github/workflows/dart.yml
+    with:
+      channel: beta
+
+  dio_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio')
+    uses: ./.github/workflows/dio.yml
+    with:
+      channel: beta
+
+  drift_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift')
+    uses: ./.github/workflows/drift.yml
+    with:
+      channel: beta
+
+  file_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'file')
+    uses: ./.github/workflows/file.yml
+    with:
+      channel: beta
+
+  firebase_remote_config_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config')
+    uses: ./.github/workflows/firebase_remote_config.yml
+    with:
+      channel: beta
+
+  flutter_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter')
+    uses: ./.github/workflows/flutter.yml
+    with:
+      channel: beta
+      matrix: ${{ needs.changes.outputs.flutter_matrix }}
+      android: ${{ needs.changes.outputs.android == 'true' }}
+      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+
+  grpc_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc')
+    uses: ./.github/workflows/grpc.yml
+    with:
+      channel: beta
+
+  hive_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive')
+    uses: ./.github/workflows/hive.yml
+    with:
+      channel: beta
+
+  isar_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar')
+    uses: ./.github/workflows/isar.yml
+    with:
+      channel: beta
+
+  link_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'link')
+    uses: ./.github/workflows/link.yml
+    with:
+      channel: beta
+
+  logging_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging')
+    uses: ./.github/workflows/logging.yml
+    with:
+      channel: beta
+
+  sqflite_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite')
+    uses: ./.github/workflows/sqflite.yml
+    with:
+      channel: beta
+
+  supabase_beta:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase')
+    uses: ./.github/workflows/supabase.yml
+    with:
+      channel: beta
+
+  minimum:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'minimum')
+    uses: ./.github/workflows/min_version_test.yml
+    with:
+      android: ${{ needs.changes.outputs.android == 'true' }}
+      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      web: ${{ needs.changes.outputs.web == 'true' }}
+
+  kotlin:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'kotlin')
+    uses: ./.github/workflows/kotlin-version-compatibility.yml
+
+  native_fetch:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'native_fetch')
+    uses: ./.github/workflows/flutter-sentry-native-fetch.yml
+
+  integration:
+    needs: changes
+    if: fromJSON(needs.changes.outputs.plan).integration
+    uses: ./.github/workflows/flutter_test.yml
+    with:
+      android: ${{ needs.changes.outputs.android == 'true' }}
+      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+    secrets:
+      SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
+
+  dart_e2e:
+    needs: changes
+    if: fromJSON(needs.changes.outputs.plan).dart_e2e
+    uses: ./.github/workflows/e2e_dart.yml
+    secrets:
+      SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
+
+  pana:
+    needs: changes
+    if: fromJSON(needs.changes.outputs.plan).pana[0] != null
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.plan).pana }}
+    uses: ./.github/workflows/package-analysis.yml
+    with:
+      package: ${{ matrix.package }}
+      sdk: ${{ matrix.sdk }}
+
+  preview:
+    name: CI preview
+    if: ${{ !cancelled() }}
+    needs:
+      - changes
+      - validation
+      - analyze
+      - dart
+      - dio
+      - drift
+      - file
+      - firebase_remote_config
+      - flutter
+      - grpc
+      - hive
+      - isar
+      - link
+      - logging
+      - sqflite
+      - supabase
+      - webview
+      - minimum
+      - kotlin
+      - native_fetch
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify the selected checks
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          jq -er '
+            if .changes.result != "success" then error("change detection failed") else . end
+            | (.changes.outputs.plan | fromjson | .blocking) as $planned
+            | (($planned - keys) + [to_entries[] | .key as $id
+                | select(.value.result != (if $planned | index($id) then "success" else "skipped" end))
+                | "\($id) (\(.value.result))"]) as $bad
+            | if ($bad | length) == 0 then "All selected checks passed" else error($bad | join(", ")) end
+          ' <<< "$JOBS"
