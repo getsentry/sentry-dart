@@ -273,6 +273,15 @@ class SentryFlutterPlugin :
       }
     }
 
+    /**
+     * Every ProGuard UUID of the app, the native SDK's own first: an app can
+     * have more than one R8 map ID. Empty until the native SDK has resolved
+     * them, which may happen after its init.
+     */
+    @Suppress("unused") // Used by native/jni bindings
+    @JvmStatic
+    fun proguardUuids(): List<String> = R8ProguardUuid.proguardUuids(ScopesAdapter.getInstance().options)
+
     @Suppress("unused") // Used by native/jni bindings
     @JvmStatic
     fun setupBeforeSend(options: SentryAndroidOptions) {

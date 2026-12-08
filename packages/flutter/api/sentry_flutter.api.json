@@ -3659,8 +3659,8 @@
             "isWriteable": false
           },
           {
-            "typeName": "String?",
-            "name": "proguardUuid",
+            "typeName": "List<String>",
+            "name": "proguardUuids",
             "isDeprecated": false,
             "isExperimental": false,
             "isStatic": false,

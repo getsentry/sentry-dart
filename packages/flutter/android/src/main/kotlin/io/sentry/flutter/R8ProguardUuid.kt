@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo
 import android.os.Build
 import io.sentry.EventProcessor
 import io.sentry.Hint
+import io.sentry.ILogger
 import io.sentry.SentryEvent
 import io.sentry.SentryLevel
 import io.sentry.SentryOptions
@@ -41,6 +42,9 @@ internal object R8ProguardUuid {
   private const val SAGP_PROGUARD_UUIDS = "io.sentry.ProguardUuids"
   private const val PROGUARD_IMAGE_TYPE = "proguard"
 
+  /** Every map ID when there is more than one, for the current `SentryAndroid.init`. */
+  private val holder = UuidHolder()
+
   /**
    * Configures the ProGuard UUID of [options], in order of precedence:
    * 1. An explicitly set [SentryOptions.proguardUuid]: left as is.
@@ -50,10 +54,10 @@ internal object R8ProguardUuid {
    * 4. Otherwise nothing (ProGuard, DexGuard or no minification).
    *
    * Call from the options configuration of `SentryAndroid.init`. A result
-   * cached for this app release, or a stored (uncompressed) `classes.dex`, is
-   * applied before this returns. A compressed `classes.dex` is read on a
-   * background thread, so events captured before it finishes, on the first
-   * launch after an install or update, go out without the ProGuard image.
+   * cached for this app release is applied before this returns. Otherwise
+   * `classes.dex` is read on a background thread, so events captured before
+   * it finishes, on the first launch after an install or update, go out
+   * without the ProGuard image.
    */
   fun configure(
     context: Context,
@@ -68,7 +72,7 @@ internal object R8ProguardUuid {
       return
     }
 
-    val holder = UuidHolder()
+    holder.uuids = emptyList()
     options.addEventProcessor(MultipleProguardImagesProcessor(holder))
 
     val releaseKey =
@@ -84,25 +88,13 @@ internal object R8ProguardUuid {
       return
     }
 
+    // Off the calling thread, which is the app's startup path: even the
+    // stored read seeks through the APK, and a compressed classes.dex is read
+    // in full, which can take 150 ms or more for a large app.
     val apkPath = context.applicationInfo.sourceDir
-    val fromTail =
-      try {
-        readMapIdsFromStoredDex(apkPath)
-      } catch (e: Exception) {
-        logger.log(SentryLevel.DEBUG, "Failed to read the stored classes.dex.", e)
-        null
-      }
-    if (fromTail != null) {
-      val uuids = fromTail.map(::uuidFromMapId)
-      cache.write(releaseKey, uuids)
-      apply(options, holder, uuids)
-      return
-    }
-
-    // Compressed: a full read can take 150 ms or more for a large app.
     Thread({
       try {
-        val uuids = readMapIdsFromApk(apkPath).map(::uuidFromMapId)
+        val uuids = readMapIds(apkPath, logger).map(::uuidFromMapId)
         // Also caches a miss, so a build without an R8 marker isn't scanned
         // again on every launch.
         cache.write(releaseKey, uuids)
@@ -116,15 +108,53 @@ internal object R8ProguardUuid {
     }
   }
 
-  private fun apply(
+  /**
+   * Every ProGuard UUID of the app: [SentryOptions.proguardUuid] first, then
+   * any other R8 map ID. For events the native SDK doesn't capture, like
+   * Dart `PlatformException`s, which only get the images added on the Dart
+   * side.
+   */
+  fun proguardUuids(options: SentryOptions): List<String> = proguardUuids(options, holder)
+
+  internal fun proguardUuids(
+    options: SentryOptions,
+    holder: UuidHolder,
+  ): List<String> {
+    val native = options.proguardUuid?.takeIf { it.isNotEmpty() }
+    return (listOfNotNull(native) + holder.uuids).distinct()
+  }
+
+  private fun readMapIds(
+    apkPath: String,
+    logger: ILogger,
+  ): List<String> {
+    val fromTail =
+      try {
+        readMapIdsFromStoredDex(apkPath)
+      } catch (e: Exception) {
+        logger.log(SentryLevel.DEBUG, "Failed to read the stored classes.dex.", e)
+        null
+      }
+    return fromTail ?: readMapIdsFromApk(apkPath)
+  }
+
+  internal fun apply(
     options: SentryOptions,
     holder: UuidHolder,
     uuids: List<String>,
   ) {
-    when {
-      uuids.isEmpty() -> options.logger.log(SentryLevel.DEBUG, "No R8 map ID found in classes.dex.")
-      uuids.size == 1 -> if (options.proguardUuid.isNullOrEmpty()) options.proguardUuid = uuids[0]
-      else -> holder.uuids = uuids
+    if (uuids.isEmpty()) {
+      options.logger.log(SentryLevel.DEBUG, "No R8 map ID found in classes.dex.")
+      return
+    }
+    // The holder first: once options.proguardUuid is set, readers of
+    // proguardUuids may stop asking. The native SDK adds the first one to its
+    // events; the processor adds the others.
+    if (uuids.size > 1) {
+      holder.uuids = uuids
+    }
+    if (options.proguardUuid.isNullOrEmpty()) {
+      options.proguardUuid = uuids[0]
     }
   }
 
@@ -439,6 +469,9 @@ internal object ZipLocator {
   private const val MAX_COMMENT = 0xffff
   private const val METHOD_STORED = 0
 
+  // Far above any real APK's central directory (about 100 bytes per entry).
+  private const val MAX_CENTRAL_SIZE = 16L * 1024 * 1024
+
   /**
    * Returns the data offset of [name] if it's stored, or null if it's
    * compressed, missing or in a ZIP64 archive.
@@ -453,13 +486,22 @@ internal object ZipLocator {
     file.seek(length - tailSize)
     file.readFully(tail)
     val tailBuffer = ByteBuffer.wrap(tail).order(ByteOrder.LITTLE_ENDIAN)
+    val tailOffset = length - tailSize
+    // A signature can also appear inside the ZIP comment, so only accept a
+    // record whose comment ends the file and whose central directory ends
+    // right where the record starts.
     val eocd =
-      (tailSize - EOCD_SIZE downTo 0).firstOrNull { tailBuffer.getInt(it) == EOCD_SIGNATURE }
-        ?: return null
+      (tailSize - EOCD_SIZE downTo 0).firstOrNull { pos ->
+        if (tailBuffer.getInt(pos) != EOCD_SIGNATURE) return@firstOrNull false
+        val commentLength = tailBuffer.getShort(pos + 20).toInt() and 0xffff
+        val size = tailBuffer.getInt(pos + 12).toLong() and 0xffffffffL
+        val offset = tailBuffer.getInt(pos + 16).toLong() and 0xffffffffL
+        pos + EOCD_SIZE + commentLength == tailSize && offset + size == tailOffset + pos
+      } ?: return null
     val entries = tailBuffer.getShort(eocd + 10).toInt() and 0xffff
     val centralSize = tailBuffer.getInt(eocd + 12).toLong() and 0xffffffffL
     val centralOffset = tailBuffer.getInt(eocd + 16).toLong() and 0xffffffffL
-    if (centralOffset == 0xffffffffL || centralSize > Int.MAX_VALUE) return null
+    if (centralOffset == 0xffffffffL || centralSize > MAX_CENTRAL_SIZE) return null
 
     val central = ByteArray(centralSize.toInt())
     file.seek(centralOffset)

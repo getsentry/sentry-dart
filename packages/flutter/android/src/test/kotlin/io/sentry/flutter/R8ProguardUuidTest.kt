@@ -2,6 +2,7 @@ package io.sentry.flutter
 
 import io.sentry.Hint
 import io.sentry.SentryEvent
+import io.sentry.SentryOptions
 import io.sentry.protocol.DebugImage
 import io.sentry.protocol.DebugMeta
 import org.junit.Assert.assertEquals
@@ -165,6 +166,75 @@ class R8ProguardUuidTest {
   }
 
   @Test
+  fun `sets the first of several map IDs as the ProGuard UUID`() {
+    val options = SentryOptions()
+    val holder = R8ProguardUuid.UuidHolder()
+
+    R8ProguardUuid.apply(options, holder, listOf(appUuid, shortUuid))
+
+    // Dart-captured PlatformExceptions only read options.proguardUuid.
+    assertEquals(appUuid, options.proguardUuid)
+    assertEquals(listOf(appUuid, shortUuid), holder.uuids)
+  }
+
+  @Test
+  fun `keeps an existing ProGuard UUID`() {
+    val options = SentryOptions().apply { proguardUuid = "explicit" }
+    val holder = R8ProguardUuid.UuidHolder()
+
+    R8ProguardUuid.apply(options, holder, listOf(appUuid, shortUuid))
+
+    assertEquals("explicit", options.proguardUuid)
+  }
+
+  @Test
+  fun `passes every map ID to Dart`() {
+    val options = SentryOptions()
+    val holder = R8ProguardUuid.UuidHolder()
+
+    R8ProguardUuid.apply(options, holder, listOf(appUuid, shortUuid))
+
+    assertEquals(listOf(appUuid, shortUuid), R8ProguardUuid.proguardUuids(options, holder))
+  }
+
+  @Test
+  fun `passes an explicit ProGuard UUID to Dart before the map IDs`() {
+    val options = SentryOptions().apply { proguardUuid = "explicit" }
+    val holder = R8ProguardUuid.UuidHolder()
+
+    R8ProguardUuid.apply(options, holder, listOf(appUuid, shortUuid))
+
+    assertEquals(listOf("explicit", appUuid, shortUuid), R8ProguardUuid.proguardUuids(options, holder))
+  }
+
+  @Test
+  fun `passes no ProGuard UUID to Dart without one`() {
+    assertEquals(emptyList<String>(), R8ProguardUuid.proguardUuids(SentryOptions(), R8ProguardUuid.UuidHolder()))
+  }
+
+  @Test
+  fun `ignores a fake end of central directory in the ZIP comment`() {
+    // A fake EOCD claiming a ~2 GB central directory must not be allocated.
+    val fakeEocd =
+      ByteBuffer
+        .allocate(22)
+        .order(ByteOrder.LITTLE_ENDIAN)
+        .putInt(0x06054b50)
+        .putShort(0)
+        .putShort(0)
+        .putShort(1)
+        .putShort(1)
+        .putInt(0x7f7f7f7f)
+        .putInt(0x10)
+        .putShort(0)
+        .array()
+    val comment = String(fakeEocd, Charsets.ISO_8859_1)
+    val apk = apk(dex(appStrings(marker("dex", appMapId))), stored = true, comment = comment)
+
+    assertEquals(listOf(appMapId), R8ProguardUuid.readMapIdsFromStoredDex(apk.path))
+  }
+
+  @Test
   fun `adds no image without map IDs`() {
     val event = SentryEvent()
 
@@ -206,9 +276,11 @@ class R8ProguardUuidTest {
   private fun apk(
     dex: ByteArray,
     stored: Boolean,
+    comment: String? = null,
   ): File {
     val file = tmp.newFile()
     ZipOutputStream(file.outputStream()).use { zip ->
+      comment?.let { zip.setComment(it) }
       zip.putNextEntry(ZipEntry("AndroidManifest.xml"))
       zip.write(ByteArray(100))
       zip.closeEntry()

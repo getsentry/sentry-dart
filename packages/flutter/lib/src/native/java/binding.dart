@@ -5674,6 +5674,35 @@ extension SentryFlutterPlugin$Companion$$Methods
     ).check();
   }
 
+  static final _id_proguardUuids = SentryFlutterPlugin$Companion._class
+      .instanceMethodId(r'proguardUuids', r'()Ljava/util/List;');
+
+  static final _proguardUuids =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun proguardUuids(): kotlin.collections.List<kotlin.String>`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString> proguardUuids() {
+    final _$$selfRef = reference;
+    return _proguardUuids(
+      _$$selfRef.pointer,
+      _id_proguardUuids.pointer,
+    ).object<jni$_.JList<jni$_.JString>>();
+  }
+
   static final _id_setupBeforeSend = SentryFlutterPlugin$Companion._class
       .instanceMethodId(
         r'setupBeforeSend',
@@ -6329,6 +6358,37 @@ extension type SentryFlutterPlugin._(jni$_.JObject _$this)
       _id_setupProguardUuid.pointer,
       _$sentryAndroidOptions.pointer,
     ).check();
+  }
+
+  static final _id_proguardUuids = _class.staticMethodId(
+    r'proguardUuids',
+    r'()Ljava/util/List;',
+  );
+
+  static final _proguardUuids =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public final java.util.List<java.lang.String> proguardUuids()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JList<jni$_.JString?> proguardUuids() {
+    final _$$classRef = _class.reference;
+    return _proguardUuids(
+      _$$classRef.pointer,
+      _id_proguardUuids.pointer,
+    ).object<jni$_.JList<jni$_.JString?>>();
   }
 
   static final _id_setupBeforeSend = _class.staticMethodId(
