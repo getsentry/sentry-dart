@@ -132,6 +132,10 @@ jobs:
           reporter: github-pr-review
           android: true
           fail_on_error: true
+          # ktlint 2.x needs Java 17+, but the action's container ships
+          # Java 11 (latest action release is v1.9.0). Unpin once the
+          # action moves to a newer JDK.
+          ktlint_version: 1.8.0
 
   proguard-rules-verify:
     name: Verify ProGuard Rules
