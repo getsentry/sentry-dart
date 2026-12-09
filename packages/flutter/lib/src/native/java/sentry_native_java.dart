@@ -112,30 +112,36 @@ class SentryNativeJava extends SentryNativeChannel {
   SentryId? _replayId;
 
   @override
-  String? get proguardUuid => _proguardUuid ??= _readProguardUuid();
+  List<String> get proguardUuids {
+    final cached = _proguardUuids;
+    if (cached != null) {
+      return cached;
+    }
+    final uuids = _readProguardUuids();
+    if (uuids.isNotEmpty) {
+      _proguardUuids = uuids;
+    }
+    return uuids;
+  }
 
-  /// Read on use rather than in [init]: the native SDK resolves it at its own
-  /// init (from [SentryFlutterOptions.proguardUuid] or the
-  /// `sentry-debug-meta.properties` asset), which may happen outside of
-  /// [init] when `autoInitializeNativeSdk` is disabled. Cached once found; a
-  /// null read is retried, as the native SDK may not have resolved it yet.
-  String? _proguardUuid;
+  /// Read on use rather than in [init]: the native SDK resolves them at its
+  /// own init (from [SentryFlutterOptions.proguardUuid], the
+  /// `sentry-debug-meta.properties` asset or the R8 map IDs of the APK), which
+  /// may happen outside of [init] when `autoInitializeNativeSdk` is disabled,
+  /// and the R8 map IDs may be read on a background thread. Cached once
+  /// found; an empty read is retried, as they may not be resolved yet.
+  List<String>? _proguardUuids;
 
-  String? _readProguardUuid() {
-    native.ScopesAdapter? scopes;
-    native.SentryOptions? nativeOptions;
-    return tryCatchSync(
-      'proguardUuid',
-      () {
-        scopes = native.ScopesAdapter.instance;
-        nativeOptions = scopes?.options;
-        return nativeOptions?.proguardUuid?.toDartString(releaseOriginal: true);
-      },
-      finallyFn: () {
-        nativeOptions?.release();
-        scopes?.release();
-      },
-    );
+  List<String> _readProguardUuids() {
+    JList<JString?>? uuids;
+    final result = tryCatchSync<List<String>>('proguardUuids', () {
+      uuids = native.SentryFlutterPlugin.proguardUuids();
+      return [
+        for (final uuid in uuids!.asDart())
+          if (uuid != null) uuid.toDartString(releaseOriginal: true),
+      ];
+    }, finallyFn: () => uuids?.release());
+    return result ?? const [];
   }
 
   @visibleForTesting

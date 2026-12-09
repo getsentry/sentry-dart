@@ -70,9 +70,10 @@ abstract class SentryNativeBinding {
 
   FutureOr<List<DebugImage>?> loadDebugImages(SentryStackTrace stackTrace);
 
-  /// The ProGuard mapping UUID the native SDK attaches to its own events.
+  /// The ProGuard mapping UUIDs of the app, the one the native SDK attaches
+  /// to its own events first. An app can have more than one R8 map ID.
   /// Only available on Android.
-  String? get proguardUuid;
+  List<String> get proguardUuids;
 
   FutureOr<void> pauseAppHangTracking();
 

@@ -391,10 +391,9 @@ void main() {
       androidOptions.proguardUuid?.toDartString(),
       'c3bd4245-1865-372f-9919-87061e189470',
     );
-    expect(
-      SentryFlutter.native?.proguardUuid,
+    expect(SentryFlutter.native?.proguardUuids, [
       'c3bd4245-1865-372f-9919-87061e189470',
-    );
+    ]);
   }, skip: !Platform.isAndroid);
 
   testWidgets('loads native contexts through loadContexts', (tester) async {
