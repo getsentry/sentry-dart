@@ -24,7 +24,7 @@ class SentryStackTraceFactory {
     multiLine: true,
   );
   static final _vmGapRegex = RegExp(
-    r'^<asynchronous suspension>$',
+    r'^<asynchronous suspension>\n?$',
     multiLine: true,
   );
   static const _friendlyGap =
@@ -138,11 +138,13 @@ class SentryStackTraceFactory {
         !_possibleBrowserMarker.hasMatch(text)) {
       return [_parseVmTrace(lines)];
     }
-    if (_vmGapRegex.hasMatch(text)) {
-      final segments = text.split(_vmGapRegex).map((segment) => segment.trim());
+    if (_vmGapRegex.hasMatch(raw)) {
+      // Chain.parse discards empty segments before trimming them. A trailing
+      // CRLF therefore leaves an empty trace that represents the final gap.
       return [
-        for (final segment in segments)
-          if (segment.isNotEmpty) _parseVmTrace(segment.split('\n')),
+        for (final segment in raw.split(_vmGapRegex))
+          if (segment.isNotEmpty)
+            _parseVmTrace(segment.trim().replaceAll('\r\n', '\n').split('\n')),
       ];
     }
     if (text.contains(_friendlyGap)) {

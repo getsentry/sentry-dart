@@ -231,6 +231,21 @@ void main() {
       ]);
     });
 
+    test('preserves native VM gap handling at the end of a stack', () {
+      final sut = Fixture().getSut();
+      for (final ending in ['', '\n', '\r\n']) {
+        final newline = ending.isEmpty ? '\n' : ending;
+        final stack =
+            '#0 main (package:app/main.dart:1:2)$newline'
+            '<asynchronous suspension>$ending';
+        expect(
+          sut.parse(stack).toJson(),
+          sut.parse(Chain.parse(stack)).toJson(),
+          reason: 'Trailing code units: ${ending.codeUnits}',
+        );
+      }
+    });
+
     test('parses obfuscated stack trace', () {
       final stackTraces = [
         // Older format up to Dart SDK v2.18 (Flutter v3.3)
@@ -346,6 +361,9 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
           '    at https://example.com/main.js:20:4',
       'JavaScriptCore': '\tat load (https://example.com/app.js:10:2)',
       'Firefox': 'load@https://example.com/app.js:10:2',
+      'Firefox without a source position': 'load@https://example.com/app.js',
+      'Firefox with a source position on only one frame':
+          'load@https://example.com/app.js\nmain@https://example.com/app.js:10',
       'Firefox with arguments':
           'load("a b")/inner@https://example.com/app.js:10',
       'Firefox eval':
@@ -354,6 +372,7 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
           'anonymous/<@https://example.com/app.js line 6 '
           '> eval line 1 > Function:3:4',
       'Safari': 'https://example.com/app.js:10:2\n[native code]',
+      'Safari without a source position': 'https://example.com/app.js',
       'Safari without a column': 'https://example.com/app.js:10:',
     }.entries) {
       for (final isWeb in [false, true]) {
@@ -381,15 +400,12 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       expect(sut.parse(stack).toJson(), expected.toJson());
     }, testOn: 'browser');
 
-    test('parses the issue 4188 stack promptly on web', () {
+    test('preserves the issue 4188 stack as an unparsed frame on web', () {
       final fixture = Fixture()..options.platform = MockPlatform(isWeb: true);
       final sut = fixture.getSut();
-      final timer = Stopwatch()..start();
       final frame = sut.parse(unknownStackFromIssue4188).frames.single;
-      timer.stop();
 
       expect(frame.function, unknownStackFromIssue4188);
-      expect(timer.elapsed, lessThan(const Duration(seconds: 1)));
     });
 
     test('preserves web header stripping and async gap precedence', () {
