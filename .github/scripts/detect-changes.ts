@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
@@ -8,6 +8,28 @@ import { isSizeInput, routeChanges } from './ci-routes.ts';
 import { affectedPackageNames, exampleSizeTargets, type MelosPackage } from './ci-packages.ts';
 import { buildPlan } from './ci-plan.ts';
 import { flutterMatrix, flutterTargets, fullSelection, platformOutputs, selectJobs } from './ci-platforms.ts';
+
+// A conditional import or export can select a library with no platform markers of its own.
+function isConditionalTarget(sources: string[], revisions: string[], cwd: string): boolean {
+  const changed = new Set(sources);
+  const libraries = spawnSync('git', ['grep', '-lzF', 'dart.library.', ...new Set(revisions), '--', '*.dart'], { cwd, encoding: 'utf8' });
+  if (libraries.status === 1) return false;
+  if (libraries.status !== 0) throw new Error('Could not list conditional Dart libraries', { cause: libraries.error });
+
+  for (const blob of libraries.stdout.split('\0').filter(Boolean)) {
+    const importer = blob.slice(blob.indexOf(':') + 1);
+    const content = execFileSync('git', ['show', blob], { cwd, encoding: 'utf8' });
+    for (const [directive] of content.matchAll(/\b(?:import|export)\s+[^;]+;/g)) {
+      if (!/\bif\s*\(\s*dart\.library\./.test(directive)) continue;
+      for (const [, uri] of directive.matchAll(/['"]([^'"]+\.dart)['"]/g)) {
+        const path = uri.startsWith('package:sentry/') ? 'packages/dart/lib/' + uri.slice('package:sentry/'.length)
+          : posix.join(posix.dirname(importer), uri);
+        if (changed.has(path)) return true;
+      }
+    }
+  }
+  return false;
+}
 
 // API reports, manifests, entry points and mixed-package PRs retain the full
 // matrix. The required API-report check also catches an omitted report update.
@@ -23,7 +45,7 @@ export function isCoreImplementation(code: string[], base?: string, head?: strin
   const platformCode = String.raw`dart:(io|ffi|html|js|ui|wasm)|dart\.library\.|package:(ffi|web|jni)/|^[[:space:]]*part[[:space:]]+of[[:space:]]`;
   const result = spawnSync('git', ['--literal-pathspecs', 'grep', '-qE', platformCode, mergeBase, head, '--', ...sources], { cwd });
   if (result.status === 0) return false;
-  if (result.status === 1) return true;
+  if (result.status === 1) return !isConditionalTarget(sources, [mergeBase, head], cwd);
   throw new Error('Could not inspect core Dart platform bindings', { cause: result.error });
 }
 

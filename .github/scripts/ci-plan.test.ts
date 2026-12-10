@@ -381,14 +381,28 @@ test('only core implementation and accompanying tests qualify for the reduced ma
   }
 });
 
+test('core conditional import and export targets retain Flutter JS and Wasm tests', t => {
+  const graph = [{ name: 'sentry', location: 'packages/dart', dependents: [] }];
+  for (const source of ['transport/noop_encode.dart', 'isolate/noop_isolate_error_integration.dart', 'http_client/client_provider.dart']) {
+    const outputs = runDetector(t, ['packages/dart/lib/src/' + source], graph);
+    const targets = JSON.parse(outputs.flutter_matrix).target;
+    assert.ok(targets.includes('js') && targets.includes('wasm'), source + ': ' + targets);
+  }
+});
+
+function initTestRepo(cwd: string) {
+  const git = (...args: string[]) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false',
+    '-c', 'user.name=CI', '-c', 'user.email=ci@example.invalid', ...args], { cwd, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  return git;
+}
+
 test('adding or removing a platform import keeps downstream platform coverage', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'ci-core-diff-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const file = 'packages/dart/lib/src/implementation.dart';
   mkdirSync(join(cwd, dirname(file)), { recursive: true });
-  const git = (...args: string[]) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false',
-    '-c', 'user.name=CI', '-c', 'user.email=ci@example.invalid', ...args], { cwd, encoding: 'utf8' }).trim();
-  git('init', '--quiet');
+  const git = initTestRepo(cwd);
   const revisions = [];
   for (const content of ["import 'dart:ffi';", 'void run() {}', "import 'package:web/web.dart';"]) {
     writeFileSync(join(cwd, file), content);
@@ -400,6 +414,27 @@ test('adding or removing a platform import keeps downstream platform coverage', 
   assert.equal(isCoreImplementation([file], binding, pure, cwd), false);
   assert.equal(isCoreImplementation([file], pure, pure, cwd), true);
   assert.equal(isCoreImplementation([file], pure, web, cwd), false);
+});
+
+test('conditional targets remain platform-specific when the directive is added or removed', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'ci-conditional-diff-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const dir = 'packages/dart/lib/src';
+  const target = dir + '/implementation.dart';
+  mkdirSync(join(cwd, dir), { recursive: true });
+  writeFileSync(join(cwd, target), 'void run() {}');
+  const git = initTestRepo(cwd);
+  const revisions = [];
+  for (const content of ['', "export 'default.dart'\n  if (dart.library.io) 'package:sentry/src/implementation.dart';", '']) {
+    writeFileSync(join(cwd, dir, 'entry.dart'), content);
+    git('add', '.');
+    git('commit', '--quiet', '-m', 'fixture');
+    revisions.push(git('rev-parse', 'HEAD'));
+  }
+  const [before, conditional, after] = revisions;
+  assert.equal(isCoreImplementation([target], before, conditional, cwd), false);
+  assert.equal(isCoreImplementation([target], conditional, after, cwd), false);
+  assert.equal(isCoreImplementation([target], before, after, cwd), true);
 });
 
 function runDetector(t: import('node:test').TestContext, files: string[], packages: object[], event = 'pull_request', removedManifest = false) {
