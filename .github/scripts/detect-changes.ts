@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
+import { isSizeInput, routeChanges } from './ci-routes.ts';
 import { buildPlan } from './ci-plan.ts';
-import { fullSelection, platformOutputs, selectJobs } from './ci-platforms.ts';
+import { flutterMatrix, flutterTargets, fullSelection, platformOutputs, selectJobs } from './ci-platforms.ts';
 
 interface MelosPackage {
   name: string;
@@ -79,30 +80,13 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
   return filters;
 }
 
-// These reusable workflows exercise one package each. Other workflow changes
-// keep full coverage unless explicitly listed in the path filters.
-const dartTests = ['dart', 'dio', 'drift', 'file', 'grpc', 'hive', 'link', 'logging'];
-const flutterTests = ['firebase_remote_config', 'flutter', 'isar', 'sqflite', 'supabase'];
-const packageWorkflowJobs = new Map<string, string[]>([
-  ...[...dartTests, ...flutterTests].map((job): [string, string[]] => [`.github/workflows/${job}.yml`, [job]]),
-  ['.github/workflows/webview-flutter.yml', ['webview']],
-  ['.github/actions/dart-test/action.yml', dartTests],
-  ['.github/actions/flutter-test/action.yml', flutterTests],
-]);
-
 if (import.meta.main) {
   const { EVENT, RUNNER_TEMP, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, PACKAGE_PLAN } = process.env;
   if (!EVENT || !RUNNER_TEMP || !GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Missing CI environment');
   const push = EVENT !== 'pull_request';
   const paths = push ? [] : readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean);
-  const workflowJobs = new Set<string>();
-  const sdkPaths = paths.filter(path => {
-    const jobs = packageWorkflowJobs.get(path);
-    if (!jobs) return true;
-    for (const job of jobs) workflowJobs.add(job);
-    return false;
-  });
-  const filters = push ? {} : classifyPaths(sdkPaths);
+  const { jobs, testPackages, sdkPaths } = routeChanges(paths);
+  const filters = push ? {} : classifyPaths(PACKAGE_PLAN === 'true' ? sdkPaths.filter(path => !isSizeInput(path)) : sdkPaths);
   const pathSelection = selectJobs(EVENT, filters);
   let outputs: Record<string, string>;
 
@@ -114,18 +98,43 @@ if (import.meta.main) {
     const affected = affectedPackageNames(code, packages);
     const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
     const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
-    const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation });
-    const analysis = analysisMatrix(plan.flutter_linux_only ? code.filter(path => path.endsWith('.dart')) : undefined);
+    const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation, allPana: jobs.has('pana') });
+    const fullAnalysis = analysisMatrix();
+    const analysis = jobs.has('analysis') ? fullAnalysis
+      : plan.flutter_linux_only ? analysisMatrix(code.filter(path => path.endsWith('.dart')))
+      : selection.shared ? fullAnalysis : { include: [] };
+    const selectedRows = new Set([...analysis.include.map(row => row.package), ...testPackages]);
+    const analysisRows = fullAnalysis.include.filter(row => selectedRows.has(row.package));
+
     const platforms = platformOutputs(selection, plan.flutter_linux_only);
-    for (const job of workflowJobs) {
+    const sdkRunsFlutter = plan.blocking.includes('flutter');
+    for (const pkg of testPackages) {
+      const dir = pkg.slice('packages/'.length);
+      const job = dir === 'sentry_webview_flutter' ? 'webview' : dir;
       if (!plan.blocking.includes(job)) plan.blocking.push(job);
     }
-    if (workflowJobs.has('flutter')) {
-      plan.flutter_linux_only = false;
-      platforms.flutter_matrix = platformOutputs(fullSelection()).flutter_matrix;
+    for (const job of jobs) {
+      if (job === 'dart_e2e') plan.dart_e2e = true;
+      else if (job === 'integration') plan.integration = true;
+      else if (!['analysis', 'api_reports', 'pana'].includes(job) && !plan.blocking.includes(job)) plan.blocking.push(job);
     }
-    outputs = { ...platforms, analysis_matrix: JSON.stringify(analysis), plan: JSON.stringify(plan) };
-    appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify({ ...plan, analysis: selection.shared ? analysis.include.map(row => row.name) : [] }, null, 2), '```', ''].join('\n'));
+    if (jobs.has('flutter')) {
+      plan.flutter_linux_only = false;
+      platforms.flutter_matrix = flutterMatrix(flutterTargets(fullSelection()));
+    } else if (testPackages.has('packages/flutter')) {
+      // Flutter's unit tests run on desktop and in Chrome (JS and Wasm).
+      const existing = sdkRunsFlutter ? flutterTargets(selection, plan.flutter_linux_only) : [];
+      const targets = new Set([...existing, 'linux', 'macos', 'windows', 'js', 'wasm']);
+      platforms.flutter_matrix = flutterMatrix(targets);
+      plan.flutter_linux_only = false;
+    }
+    const jobInputs = {
+      api_reports: selection.shared || selection.platforms.has('android') || jobs.has('api_reports'),
+      minimum: jobs.has('minimum') ? ['android', 'cocoa', 'web'] : [...selection.platforms],
+      integration: jobs.has('integration') ? ['android', 'cocoa'] : [...selection.platforms],
+    };
+    outputs = { ...platforms, job_inputs: JSON.stringify(jobInputs), analysis_matrix: JSON.stringify({ include: analysisRows }), plan: JSON.stringify(plan) };
+    appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify({ ...plan, analysis: analysisRows.map(row => row.name) }, null, 2), '```', ''].join('\n'));
   } else {
     outputs = platformOutputs(pathSelection);
   }

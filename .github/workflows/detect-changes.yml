@@ -31,6 +31,9 @@ on:
       web:
         description: 'Web jobs should run'
         value: ${{ jobs.changes.outputs.web }}
+      job_inputs:
+        description: Platform inputs for compatibility and integration jobs and whether to check API reports
+        value: ${{ jobs.changes.outputs.job_inputs }}
       analysis_matrix:
         description: Package matrix for the analysis workflow
         value: ${{ jobs.changes.outputs.analysis_matrix }}
@@ -56,6 +59,7 @@ jobs:
       desktop: ${{ steps.select.outputs.desktop }}
       web: ${{ steps.select.outputs.web }}
       analysis_matrix: ${{ steps.select.outputs.analysis_matrix }}
+      job_inputs: ${{ steps.select.outputs.job_inputs }}
       flutter_matrix: ${{ steps.select.outputs.flutter_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

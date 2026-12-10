@@ -29,8 +29,7 @@ jobs:
     with:
       detection-result: ${{ needs.changes.result }}
       analysis-matrix: ${{ needs.changes.outputs.analysis_matrix }}
-      shared: ${{ needs.changes.outputs.shared == 'true' }}
-      android: ${{ needs.changes.outputs.android == 'true' }}
+      api-reports: ${{ needs.changes.result == 'success' && fromJSON(needs.changes.outputs.job_inputs).api_reports }}
 
   dart:
     needs: changes
@@ -230,9 +229,9 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'minimum')
     uses: ./.github/workflows/min_version_test.yml
     with:
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
-      web: ${{ needs.changes.outputs.web == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'cocoa') }}
+      web: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'web') }}
 
   kotlin:
     needs: changes
@@ -249,8 +248,8 @@ jobs:
     if: fromJSON(needs.changes.outputs.plan).integration
     uses: ./.github/workflows/flutter_test.yml
     with:
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'cocoa') }}
     secrets:
       SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
 

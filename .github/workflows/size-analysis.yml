@@ -12,6 +12,8 @@ on:
   pull_request:
     paths:
       - 'packages/**'
+      - '!packages/*/test/**'
+      - '!packages/*/test_resources/**'
       - 'metrics/flutter.properties'
       - '.github/workflows/size-analysis.yml'
       - '.github/actions/size-analysis-setup/**'

@@ -16,12 +16,27 @@ high_risk_code: &high_risk_code
 ci_changed:
   - "**"
 
-# These files do not affect SDK tests or builds. The PR workflows run independently.
+# These paths do not affect SDK tests or builds. Standalone workflows have
+# their own triggers, and ci-scripts.yml already runs as the validation job.
 ci_ignored:
   - ".github/workflows/pr-classifiers.yml"
   - ".github/workflows/pr-title.yml"
   - ".github/workflows/changelog-preview.yml"
+  - ".github/workflows/changes-in-high-risk-code.yml"
+  - ".github/workflows/ci-scripts.yml"
+  - ".github/workflows/flutter-symbols.yml"
+  - ".github/workflows/metrics.yml"
+  - ".github/workflows/native-bump-recheck.yml"
+  - ".github/workflows/release-comment-issues.yml"
+  - ".github/workflows/release.yml"
+  - ".github/workflows/testflight.yml"
+  - ".github/workflows/update-deps-js.yml"
+  - ".github/workflows/update-deps.yml"
+  - ".github/workflows/web-example-ghpages.yml"
   - "**/*.md"
+  - "metrics/prepare-dart.sh"
+  - "metrics/build-dart.sh"
+  - "metrics/compare_sizes.sh"
   - "metrics/Gemfile"
   - "metrics/Gemfile.lock"
   - "packages/flutter/example/ios/Gemfile"

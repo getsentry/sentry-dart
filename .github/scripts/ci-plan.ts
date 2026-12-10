@@ -37,7 +37,7 @@ export function buildPlan(
   code: string[],
   affected: Set<string>,
   pathSelection: Selection,
-  { push = false, removedManifest = false, coreImplementation = false } = {},
+  { push = false, removedManifest = false, coreImplementation = false, allPana = false } = {},
 ) {
   const packages = new Map<string, Pubspec>();
   for (const dir of readdirSync('packages').sort()) {
@@ -102,7 +102,7 @@ export function buildPlan(
     const path = 'packages/' + dir;
     const docs = changedPaths.has('CHANGELOG.md') || changedPaths.has(path + '/README.md') || changedPaths.has(path + '/CHANGELOG.md');
     // Pana scores the package in this directory, independent of which packages need tests.
-    if (docs || fullFallback || (shared && code.some(file => file.startsWith(path + '/')))) {
+    if (docs || allPana || fullFallback || (shared && code.some(file => file.startsWith(path + '/')))) {
       // Supabase's existing pana job uses Flutter even though its package is Dart-only.
       const sdk = dir === 'supabase' || Object.hasOwn(spec.environment ?? {}, 'flutter') ? 'flutter' : 'dart';
       pana.push({ package: path, sdk });
