@@ -197,6 +197,7 @@ app.*.symbols
 .dart_tool/
 build/
 pubspec.lock
+pubspec_overrides.yaml
 .pub/
 .idea/libraries
 .idea/workspace.xml
