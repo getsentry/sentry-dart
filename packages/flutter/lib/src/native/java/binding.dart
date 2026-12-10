@@ -5639,6 +5639,70 @@ extension SentryFlutterPlugin$Companion$$Methods
     ).check();
   }
 
+  static final _id_setupProguardUuid = SentryFlutterPlugin$Companion._class
+      .instanceMethodId(
+        r'setupProguardUuid',
+        r'(Lio/sentry/android/core/SentryAndroidOptions;)V',
+      );
+
+  static final _setupProguardUuid =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun setupProguardUuid(options: io.sentry.android.core.SentryAndroidOptions): kotlin.Unit`
+  void setupProguardUuid(SentryAndroidOptions sentryAndroidOptions) {
+    final _$$selfRef = reference;
+    final _$sentryAndroidOptions = sentryAndroidOptions.reference;
+    _setupProguardUuid(
+      _$$selfRef.pointer,
+      _id_setupProguardUuid.pointer,
+      _$sentryAndroidOptions.pointer,
+    ).check();
+  }
+
+  static final _id_proguardUuids = SentryFlutterPlugin$Companion._class
+      .instanceMethodId(r'proguardUuids', r'()Ljava/util/List;');
+
+  static final _proguardUuids =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun proguardUuids(): kotlin.collections.List<kotlin.String>`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString> proguardUuids() {
+    final _$$selfRef = reference;
+    return _proguardUuids(
+      _$$selfRef.pointer,
+      _id_proguardUuids.pointer,
+    ).object<jni$_.JList<jni$_.JString>>();
+  }
+
   static final _id_setupBeforeSend = SentryFlutterPlugin$Companion._class
       .instanceMethodId(
         r'setupBeforeSend',
@@ -6260,6 +6324,71 @@ extension type SentryFlutterPlugin._(jni$_.JObject _$this)
       _id_privateSentryFlushReplay.pointer,
       _$replayFlushListener.pointer,
     ).check();
+  }
+
+  static final _id_setupProguardUuid = _class.staticMethodId(
+    r'setupProguardUuid',
+    r'(Lio/sentry/android/core/SentryAndroidOptions;)V',
+  );
+
+  static final _setupProguardUuid =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public final void setupProguardUuid(io.sentry.android.core.SentryAndroidOptions sentryAndroidOptions)`
+  static void setupProguardUuid(SentryAndroidOptions sentryAndroidOptions) {
+    final _$$classRef = _class.reference;
+    final _$sentryAndroidOptions = sentryAndroidOptions.reference;
+    _setupProguardUuid(
+      _$$classRef.pointer,
+      _id_setupProguardUuid.pointer,
+      _$sentryAndroidOptions.pointer,
+    ).check();
+  }
+
+  static final _id_proguardUuids = _class.staticMethodId(
+    r'proguardUuids',
+    r'()Ljava/util/List;',
+  );
+
+  static final _proguardUuids =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public final java.util.List<java.lang.String> proguardUuids()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JList<jni$_.JString?> proguardUuids() {
+    final _$$classRef = _class.reference;
+    return _proguardUuids(
+      _$$classRef.pointer,
+      _id_proguardUuids.pointer,
+    ).object<jni$_.JList<jni$_.JString?>>();
   }
 
   static final _id_setupBeforeSend = _class.staticMethodId(

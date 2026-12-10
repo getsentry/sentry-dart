@@ -72,7 +72,7 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
         'tracesSampleRate': 0,
         'attachStacktrace': _options.attachStacktrace,
         'maxBreadcrumbs': _options.maxBreadcrumbs,
-        // Preserve the JS v10 PII baseline until Flutter exposes dataCollection.
+        // Map Flutter's sendDefaultPii to the JS data collection options.
         // https://github.com/getsentry/sentry-javascript/blob/11.0.0/MIGRATION.md#senddefaultpii-is-replaced-by-datacollection
         'dataCollection': {
           'userInfo': _options.sendDefaultPii,
@@ -83,7 +83,8 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
               'response': {'deny': _piiKeyPatterns},
             },
             'httpBodies': <String>[],
-            'urlQueryParams': {'deny': _piiKeyPatterns},
+            // Hash routes can carry sensitive data in the fragment as well.
+            'urlQueryParams': false,
             'graphQL': {'document': false, 'variables': false},
             'genAI': {'inputs': false, 'outputs': false},
             'databaseQueryData': false,
@@ -574,7 +575,7 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
   bool? get isReplayBuffering => _binding.isReplayBuffering();
 
   @override
-  String? get proguardUuid => null;
+  List<String> get proguardUuids => const [];
 
   @override
   bool get supportsTraceSync => false;

@@ -1,5 +1,17 @@
 # Changelog
 
+## 10.8.0-beta.2
+
+### Fixes
+
+- (http) Keep explicit port in sanitized URLs by @buenaflor in [#4280](https://github.com/getsentry/sentry-dart/pull/4280)
+- (web) Strip query and hash from JS error URLs by @buenaflor in [#4279](https://github.com/getsentry/sentry-dart/pull/4279)
+
+### Internal Changes
+
+- (warden) Tune review turns, bumps, and reporting by @buenaflor with @sentry-junior in [#4275](https://github.com/getsentry/sentry-dart/pull/4275)
+- Preview required checks by @buenaflor in [#4260](https://github.com/getsentry/sentry-dart/pull/4260)
+
 ## 10.8.0-beta.1
 
 ### Fixes

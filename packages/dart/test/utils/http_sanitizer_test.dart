@@ -33,6 +33,41 @@ void main() {
     expect(sanitizedUri?.fragment, "top");
   });
 
+  test('keeps explicit port', () {
+    final sanitizedUri = HttpSanitizer.sanitizeUrl(
+      "http://localhost:8080/app?q=1#top",
+    );
+    expect(sanitizedUri?.url, "http://localhost:8080/app");
+    expect(sanitizedUri?.query, "q=1");
+    expect(sanitizedUri?.fragment, "top");
+  });
+
+  test('keeps explicit port after filtered user info', () {
+    final sanitizedUri = HttpSanitizer.sanitizeUrl(
+      "https://user:password@sentry.io:8443/api",
+    );
+    expect(
+      sanitizedUri?.url,
+      "https://[Filtered]:[Filtered]@sentry.io:8443/api",
+    );
+  });
+
+  test('keeps brackets around IPv6 host', () {
+    expect(
+      HttpSanitizer.sanitizeUrl("http://[::1]:8080/app")?.url,
+      "http://[::1]:8080/app",
+    );
+    expect(
+      HttpSanitizer.sanitizeUrl("http://[::1]/app")?.url,
+      "http://[::1]/app",
+    );
+  });
+
+  test('omits default port', () {
+    final sanitizedUri = HttpSanitizer.sanitizeUrl("https://sentry.io:443/api");
+    expect(sanitizedUri?.url, "https://sentry.io/api");
+  });
+
   test('splits relative url', () {
     final sanitizedUri = HttpSanitizer.sanitizeUrl(
       "/users/1?q=1&s=2&token=secret#top",

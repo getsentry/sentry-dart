@@ -416,7 +416,7 @@ class SentryNativeChannel
   bool? get isReplayBuffering => null;
 
   @override
-  String? get proguardUuid => null;
+  List<String> get proguardUuids => const [];
 
   @override
   FutureOr<void> setReplayConfig(ReplayConfig config) {

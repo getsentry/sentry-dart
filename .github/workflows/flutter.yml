@@ -1,52 +1,32 @@
 name: Flutter
 on:
-  push:
-    branches:
-      - main
-      - release/**
-  pull_request:
-    paths:
-      - '.github/workflows/flutter.yml'
-      - '.github/workflows/package-analysis.yml'
-      - '.github/actions/flutter-test/**'
-      - '.github/scripts/test-flutter-desktop.sh'
-      - '.github/workflows/detect-changes.yml'
-      - '.github/scripts/detect-changes.ts'
-      - 'packages/dart/**'
-      - 'packages/flutter/**'
-      - 'metrics/flutter.properties'
-      - '!**/*.md'
-      # pana scores the README and CHANGELOG, so changing them still runs package analysis.
-      # The package CHANGELOG.md is a symlink to the root one, which holds the content.
-      - 'packages/flutter/README.md'
-      - 'packages/flutter/CHANGELOG.md'
-      - 'CHANGELOG.md'
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        required: true
+      matrix:
+        type: string
+        required: true
+      android:
+        type: boolean
+        required: true
+      cocoa:
+        type: boolean
+        required: true
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   build:
     name: '${{ matrix.platform }} (${{ matrix.sdk }})'
-    needs: changes
-    if: fromJSON(needs.changes.outputs.flutter_matrix).target[0] != null
     # The target list is computed, so the runner comes from the target instead of a matrix include.
     runs-on: ${{ (matrix.target == 'ios' || matrix.target == 'macos') && 'macos-15' || matrix.target == 'windows' && 'windows-latest' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(needs.changes.outputs.flutter_matrix).target }}
-        sdk: [stable, beta]
-        include: ${{ fromJSON(needs.changes.outputs.flutter_matrix).include }}
+        target: ${{ fromJSON(inputs.matrix).target }}
+        sdk: ["${{ inputs.channel }}"]
+        include: ${{ fromJSON(inputs.matrix).include }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -120,19 +100,9 @@ jobs:
         working-directory: packages/flutter/example/android
         run: ./gradlew :sentry_flutter:testDebugUnitTest
 
-  package-analysis:
-    name: Package Analysis
-    needs: changes
-    if: needs.changes.outputs.pana == 'true'
-    uses: ./.github/workflows/package-analysis.yml
-    with:
-      package: packages/flutter
-      sdk: flutter
-
   swift-lint:
     name: Swift Lint
-    needs: changes
-    if: needs.changes.outputs.cocoa == 'true'
+    if: inputs.channel == 'stable' && inputs.cocoa
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -146,8 +116,7 @@ jobs:
 
   ktlint:
     name: Kotlin Lint
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: inputs.channel == 'stable' && inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -163,11 +132,14 @@ jobs:
           reporter: github-pr-review
           android: true
           fail_on_error: true
+          # ktlint 2.x needs Java 17+, but the action's container ships
+          # Java 11 (latest action release is v1.9.0). Unpin once the
+          # action moves to a newer JDK.
+          ktlint_version: 1.8.0
 
   proguard-rules-verify:
     name: Verify ProGuard Rules
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: inputs.channel == 'stable' && inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
