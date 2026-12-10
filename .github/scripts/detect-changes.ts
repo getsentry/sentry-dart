@@ -1,7 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
@@ -30,24 +29,8 @@ export function isCoreImplementation(code: string[], base?: string, head?: strin
 
 type AnalysisPackage = { name: string; package: string; sdk: string };
 
-export function analysisMatrix(corePaths?: string[], cwd = process.cwd()) {
-  const full: { include: AnalysisPackage[] } = parse(readFileSync(new URL('./analysis-matrix.yml', import.meta.url), 'utf8'));
-  if (!corePaths) return full;
-  try {
-    const script = fileURLToPath(new URL('./core_consumers.dart', import.meta.url));
-    const files: string[] = JSON.parse(execFileSync('dart', [script, ...corePaths], { cwd, encoding: 'utf8' }));
-    const selected = new Set(['packages/dart']);
-    for (const file of files) {
-      const owner = full.include.find(row => file.startsWith(row.package + '/'));
-      // A shared helper outside the matrix may be used by several packages.
-      if (!owner) return full;
-      selected.add(owner.package);
-    }
-    return { include: full.include.filter(row => selected.has(row.package)) };
-  } catch (error) {
-    console.warn('Using full analysis matrix because core consumers could not be determined:', error);
-    return full;
-  }
+export function analysisMatrix(): { include: AnalysisPackage[] } {
+  return parse(readFileSync(new URL('./analysis-matrix.yml', import.meta.url), 'utf8'));
 }
 
 export function classifyPaths(paths: string[]): Record<string, string[]> {
@@ -75,15 +58,15 @@ if (import.meta.main) {
   const code = files.filter(path => !ignored.has(path));
   const packages: MelosPackage[] = JSON.parse(readFileSync(join(RUNNER_TEMP, 'packages.json'), 'utf8'));
   const affected = affectedPackageNames(code, packages);
-  const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
+  const removedPaths = new Set(push ? [] : readFileSync(join(RUNNER_TEMP, 'removed-manifests'), 'utf8').split('\0'));
+  const removedManifest = code.some(path => removedPaths.has(path));
   const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
   const { plan, selection, all } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation, allPana: jobs.has('pana') });
   const fullAnalysis = analysisMatrix();
   let analysis: { include: AnalysisPackage[] };
-  if (jobs.has('analysis')) analysis = fullAnalysis;
-  else if (plan.flutter_linux_only) analysis = analysisMatrix(code.filter(path => path.endsWith('.dart')));
+  // A downstream package can use a core type through inference without importing its library.
+  if (jobs.has('analysis') || all) analysis = fullAnalysis;
   else if (!selection.shared) analysis = { include: [] };
-  else if (all) analysis = fullAnalysis;
   else {
     const native = new Set(['ci_android', 'ci_cocoa', 'ci_desktop', 'ci_web'].flatMap(key => filters[key]));
     const analyzed = affectedPackageNames(code.filter(file => !native.has(file) || file.endsWith('.dart')), packages, { includeParents: false });

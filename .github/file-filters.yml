@@ -19,12 +19,19 @@ ci_changed:
 # These paths do not affect SDK tests or builds. Standalone workflows have
 # their own triggers, and ci-scripts.yml already runs as the validation job.
 ci_ignored:
+  - ".github/CODEOWNERS"
+  - ".github/classifiers.toml"
+  - ".github/dependabot.yml"
+  - ".github/release.yml"
+  - ".claude/settings.json"
+  - "agents.toml"
+  - "agents.lock"
+  - "warden.toml"
   - ".github/workflows/pr-classifiers.yml"
   - ".github/workflows/pr-title.yml"
   - ".github/workflows/changelog-preview.yml"
   - ".github/workflows/changes-in-high-risk-code.yml"
   - ".github/workflows/ci-scripts.yml"
-  - ".github/workflows/flutter-symbols.yml"
   - ".github/workflows/metrics.yml"
   - ".github/workflows/native-bump-recheck.yml"
   - ".github/workflows/release-comment-issues.yml"

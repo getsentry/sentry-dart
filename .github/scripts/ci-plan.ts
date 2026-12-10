@@ -90,7 +90,7 @@ export function buildPlan(
   if ((android || cocoa || platforms.has('web')) && appSelected('min_version_test')) blocking.push('minimum');
   const androidPlugin = code.some(path =>
     path.startsWith('packages/flutter/android/') || path.startsWith('packages/flutter/example/android/'));
-  if (android && (all || androidPlugin)) blocking.push('kotlin');
+  if (android && ((all && !flutterLinuxOnly) || androidPlugin)) blocking.push('kotlin');
   const nativeFetch = code.some(path =>
     path.startsWith('packages/flutter/sentry-native/') || path === 'packages/flutter/scripts/update-native.sh');
   const coreDartOnly = !push && !removedManifest && code.every(path => path.startsWith('packages/dart/'));

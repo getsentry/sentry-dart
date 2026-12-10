@@ -1,0 +1,26 @@
+name: Flutter symbol collector tests
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: scripts/flutter_symbol_collector
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # pin@v1.8.2
+
+      - run: dart pub get
+
+      - run: dart analyze
+      - run: dart test --exclude-tags live
+
+      - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: dart test --tags live

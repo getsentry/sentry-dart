@@ -270,6 +270,11 @@ jobs:
       package: ${{ matrix.package }}
       sdk: ${{ matrix.sdk }}
 
+  collector:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'collector')
+    uses: ./.github/workflows/flutter-symbols-test.yml
+
   size:
     needs: changes
     if: github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.job_inputs).size[0] != null
@@ -304,6 +309,7 @@ jobs:
       - minimum
       - kotlin
       - native_fetch
+      - collector
     runs-on: ubuntu-latest
     permissions: {}
     steps:

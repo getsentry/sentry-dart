@@ -1,3 +1,6 @@
+@Tags(['live'])
+library;
+
 import 'package:file/file.dart';
 import 'package:file/local.dart';
 import 'package:file/memory.dart';
