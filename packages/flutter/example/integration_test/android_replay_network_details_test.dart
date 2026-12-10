@@ -12,6 +12,8 @@ import 'package:jni/jni.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sentry_flutter/src/native/java/binding.dart' as native;
 
+import 'android_test_binding.dart' as test_native;
+
 /// Verifies on Android that captured network request/response detail (bodies
 /// and headers) reaches the Session Replay recording, keeps the original body
 /// size. `replay_network_details_leak_test.dart` covers that the detail stays
@@ -122,7 +124,7 @@ class Fixture {
   }
 
   /// The native breadcrumb for the request, once it reached the native scope.
-  Future<native.Breadcrumb> nativeHttpBreadcrumb() async {
+  Future<test_native.Breadcrumb> nativeHttpBreadcrumb() async {
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     while (DateTime.now().isBefore(deadline)) {
       final found = await _findNativeBreadcrumb();
@@ -132,16 +134,16 @@ class Fixture {
     fail('No native http breadcrumb after 10s');
   }
 
-  Future<native.Breadcrumb?> _findNativeBreadcrumb() async {
-    final completer = Completer<native.Breadcrumb?>();
-    final callback = native.ScopeCallback.implement(
-      native.$ScopeCallback(
+  Future<test_native.Breadcrumb?> _findNativeBreadcrumb() async {
+    final completer = Completer<test_native.Breadcrumb?>();
+    final callback = test_native.ScopeCallback.implement(
+      test_native.$ScopeCallback(
         run: (iScope) {
-          native.Breadcrumb? found;
-          final queue = iScope.as(native.Scope.type).breadcrumbs;
+          test_native.Breadcrumb? found;
+          final queue = iScope.as(test_native.Scope.type).breadcrumbs;
           final iterator = queue.as(JCollection.type).iterator()!;
           while (iterator.hasNext()) {
-            final crumb = iterator.next()?.as(native.Breadcrumb.type);
+            final crumb = iterator.next()?.as(test_native.Breadcrumb.type);
             if (crumb?.category?.toDartString(releaseOriginal: true) ==
                 'http') {
               found = crumb;
@@ -153,7 +155,7 @@ class Fixture {
       ),
     );
     try {
-      native.Sentry.configureScope(callback);
+      native.Sentry.configureScope(callback as native.ScopeCallback);
       return await completer.future;
     } finally {
       callback.release();
@@ -168,9 +170,11 @@ class Fixture {
         native.SentryFlutterPlugin.privateSentryGetReplayIntegration();
     expect(replay, isNotNull);
     addTearDown(replay!.release);
-    final event = replay.breadcrumbConverter.convert(breadcrumb);
+    final converter =
+        replay.breadcrumbConverter as test_native.ReplayBreadcrumbConverter;
+    final event = converter.convert(breadcrumb);
     expect(event, isNotNull);
-    final span = event!.as(native.RRWebSpanEvent.type);
+    final span = event!.as(test_native.RRWebSpanEvent.type);
     return _toDart(span.data) as Map<String, Object?>;
   }
 
