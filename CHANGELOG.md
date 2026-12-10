@@ -28,9 +28,13 @@
   await controller.loadRequest(Uri.https(host, '/'));
   ```
 
-#### Other
+#### Dart Plugin
 
-- (android) Report ProGuard UUID from R8 map ID by @lucas-zimerman and @buenaflor in [#4229](https://github.com/getsentry/sentry-dart/pull/4229)
+- Deobfuscate Java and Kotlin frames on Android without the Sentry Android Gradle Plugin by @lucas-zimerman and @buenaflor in [#4229](https://github.com/getsentry/sentry-dart/pull/4229)
+  - Requires [Sentry Dart Plugin](https://github.com/getsentry/sentry-dart-plugin) 3.7.0 or newer. Run `dart run sentry_dart_plugin` after your release build as usual. No extra build step or configuration is needed.
+  - The SDK reports a ProGuard UUID derived from the map ID that R8 writes into your app, and the plugin uploads each `mapping.txt` under the same UUID.
+  - If you set `SentryFlutterOptions.proguardUuid`, the SDK keeps reporting it. Set the plugin's `proguard_uuid` to the same value, plus `proguard_mapping_path` if your build has several mappings.
+  - If you use the Sentry Android Gradle Plugin, the SDK keeps reporting its UUID.
 
 ### Fixes
 
@@ -53,15 +57,18 @@
 
 ### Dependencies
 
-#### Deps
-
-- chore(deps): update Native SDK to v0.17.8 by @github-actions in [#4291](https://github.com/getsentry/sentry-dart/pull/4291)
-- chore(deps): update Android SDK to v8.68.0 by @github-actions in [#4290](https://github.com/getsentry/sentry-dart/pull/4290)
-- chore(deps): update JavaScript SDK to v11.23.0 by @buenaflor with @github-actions in [#4274](https://github.com/getsentry/sentry-dart/pull/4274)
-- chore(deps): update Cocoa SDK to v9.37.0 by @github-actions in [#4289](https://github.com/getsentry/sentry-dart/pull/4289)
-- chore(deps): update Cocoa SDK to v9.36.1 by @github-actions in [#4261](https://github.com/getsentry/sentry-dart/pull/4261)
-- chore(deps): update Android SDK to v8.67.0 by @buenaflor with @github-actions in [#4254](https://github.com/getsentry/sentry-dart/pull/4254)
-- chore(deps): update JavaScript SDK to v11.20.0 by @buenaflor with @github-actions in [#4238](https://github.com/getsentry/sentry-dart/pull/4238)
+- Bump Android SDK from v8.66.0 to v8.68.0 ([#4254](https://github.com/getsentry/sentry-dart/pull/4254), [#4290](https://github.com/getsentry/sentry-dart/pull/4290))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8680)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.66.0...8.68.0)
+- Bump Cocoa SDK from v9.36.0 to v9.37.0 ([#4261](https://github.com/getsentry/sentry-dart/pull/4261), [#4289](https://github.com/getsentry/sentry-dart/pull/4289))
+  - [changelog](https://github.com/getsentry/sentry-cocoa/releases/tag/9.37.0)
+  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.36.0...9.37.0)
+- Bump JavaScript SDK from v11.17.0 to v11.23.0 ([#4238](https://github.com/getsentry/sentry-dart/pull/4238), [#4274](https://github.com/getsentry/sentry-dart/pull/4274))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11230)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.17.0...11.23.0)
+- Bump Native SDK from v0.17.7 to v0.17.8 ([#4291](https://github.com/getsentry/sentry-dart/pull/4291))
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
 
 ### Internal Changes
 
@@ -74,12 +81,6 @@
 - Preview required checks by @buenaflor in [#4260](https://github.com/getsentry/sentry-dart/pull/4260)
 - Add PR title scope guidance by @buenaflor with @sentry-junior in [#4269](https://github.com/getsentry/sentry-dart/pull/4269)
 - Remove dead diagram and format workflows by @buenaflor with @sentry-junior in [#4242](https://github.com/getsentry/sentry-dart/pull/4242)
-
-### Other
-
-- release: 10.8.0-beta.2 by @sentry-junior in [aa906f74](https://github.com/getsentry/sentry-dart/commit/aa906f74ba68cbd4096b6ba23612f48182bd03cb)
-- release: 10.8.0-beta.1 by @sentry-junior in [c0ca91d3](https://github.com/getsentry/sentry-dart/commit/c0ca91d3b4750f9797fd4e1f5f1d271622a977a1)
-- release: 10.8.0-beta.0 by @buenaflor in [206a96b4](https://github.com/getsentry/sentry-dart/commit/206a96b40db9c5263a5e0b8f70f1dbd923435e5e)
 
 ## 10.8.0-beta.2
 
