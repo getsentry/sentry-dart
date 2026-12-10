@@ -16,8 +16,11 @@ high_risk_code: &high_risk_code
 ci_changed:
   - "**"
 
-# Files no PR job tests: docs and the fastlane setup that only testflight.yml uses.
+# These files do not affect SDK tests or builds. The PR workflows run independently.
 ci_ignored:
+  - ".github/workflows/pr-classifiers.yml"
+  - ".github/workflows/pr-title.yml"
+  - ".github/workflows/changelog-preview.yml"
   - "**/*.md"
   - "metrics/Gemfile"
   - "metrics/Gemfile.lock"

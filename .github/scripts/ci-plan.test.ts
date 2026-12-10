@@ -29,6 +29,21 @@ test('root README selects the baseline jobs', () => {
   assert.deepEqual(plan(['README.md']), { flutter_linux_only: false, blocking: baseline, pana: [], integration: false, dart_e2e: false });
 });
 
+test('standalone PR workflows leave SDK coverage unchanged', t => {
+  const dio = 'packages/dio/lib/src/client.dart';
+  const packages = [
+    { name: 'sentry_dio', location: 'packages/dio', dependents: ['sentry_flutter_example'] },
+    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
+  ];
+  const baseline = runDetector(t, [], packages);
+  const dioOnly = runDetector(t, [dio], packages);
+  for (const name of ['pr-classifiers', 'pr-title', 'changelog-preview']) {
+    const path = `.github/workflows/${name}.yml`;
+    assert.deepEqual(runDetector(t, [path], packages), baseline, name);
+    assert.deepEqual(runDetector(t, [path, dio], packages), dioOnly, name);
+  }
+});
+
 test('root apps can run without a Melos package', () => {
   assert.deepEqual(plan(['min_version_test/pubspec.yaml']).blocking, [...baseline, 'minimum']);
   const e2e = plan(['e2e_test/bin/main.dart']);
