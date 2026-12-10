@@ -66,6 +66,7 @@ Future<void> main() async {
         'io.sentry.SentryEvent',
         'io.sentry.SentryBaseEvent',
         'io.sentry.SentryLevel',
+        'io.sentry.Hint',
         'io.sentry.ReplayRecording',
         'io.sentry.ReplayBreadcrumbConverter',
         'io.sentry.Breadcrumb',
