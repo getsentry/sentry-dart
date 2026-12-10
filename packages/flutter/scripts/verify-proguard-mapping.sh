@@ -7,15 +7,22 @@ set -euo pipefail
 # which guards against R8 upgrades, jnigen bugs, or conflicting rules elsewhere in
 # proguard-rules.pro.
 #
-# Verifies that R8 actually honors the keep rules generated from the JNI class
-# list, rather than just checking that proguard-rules.pro is textually in sync
-# (see generate-sentry-java-proguard.sh --check). Builds the example app in
-# release mode (minifyEnabled) and checks the resulting R8 mapping.txt: every
-# io.sentry.* class listed in tool/jnigen.dart, and every nested class of it
-# (Outer$Inner), must map to itself, i.e. R8 did not rename or strip it. The
-# nested-class check exists because the outer-class check alone wouldn't
-# catch a regression that drops the `$*` keep rule -- nested classes rename
-# independently of their enclosing class.
+# Verifies that R8 actually honors android/proguard-rules.pro, rather than just
+# checking that it is textually in sync with tool/jnigen.dart (see
+# generate-sentry-java-proguard.sh --check). Builds the example app in release
+# mode (minifyEnabled), then checks the result in two ways:
+#
+# 1. Every io.sentry.* class listed in tool/jnigen.dart maps to itself in R8's
+#    mapping.txt, i.e. R8 did not rename or strip it.
+# 2. tool/verify_r8_jni_members.dart: every class and member that the
+#    hand-written Dart code reaches through the JNI bindings (methods, fields,
+#    constructors, and the methods of interfaces Dart implements) is in the
+#    APK's dex under its original name and descriptor, resolved through
+#    supertypes the way JNI's GetMethodID/GetFieldID do. Members the Dart code
+#    doesn't reach are free to go, so narrower keep rules still pass.
+#
+# Requires the Android SDK build-tools (for dexdump), found through
+# $ANDROID_HOME or $ANDROID_SDK_ROOT.
 #
 # Usage:
 #   scripts/verify-proguard-mapping.sh
@@ -26,6 +33,14 @@ flutter_root="$(pwd)"
 
 jnigen_dart="tool/jnigen.dart"
 mapping_file="example/build/app/outputs/mapping/release/mapping.txt"
+apk_file="example/build/app/outputs/flutter-apk/app-release.apk"
+
+android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+dexdump=$(ls -d "$android_sdk"/build-tools/*/dexdump 2>/dev/null | sort -V | tail -n 1 || true)
+if [[ -z "$android_sdk" || ! -x "$dexdump" ]]; then
+    echo "error: dexdump not found -- set ANDROID_HOME to an Android SDK with build-tools installed" >&2
+    exit 1
+fi
 
 classes=$(./scripts/list-jni-sentry-classes.sh)
 
@@ -39,7 +54,6 @@ if [[ ! -f "$mapping_file" ]]; then
 fi
 
 failures=()
-nested_failures=()
 while IFS= read -r class; do
     [[ -z "$class" ]] && continue
     # A class-level mapping.txt entry looks like "original.Name -> obfuscated:".
@@ -47,42 +61,26 @@ while IFS= read -r class; do
     if ! grep -qxF "$class -> $class:" "$mapping_file"; then
         failures+=("$class")
     fi
-
-    # Nested classes (Outer$Inner) get their own class-level entry and are
-    # not covered by the check above, so verify them independently. Skip
-    # classes with a "$$" component (e.g. Outer$$ExternalSyntheticLambda0):
-    # those are R8/D8-synthesized lambda/bridge helpers, not classes jnigen
-    # binds to, and R8 legitimately renames them regardless of keep rules.
-    escaped_class="${class//./\\.}"
-    while IFS= read -r nested_line; do
-        [[ -z "$nested_line" ]] && continue
-        original="${nested_line%% -> *}"
-        [[ "$original" == *'$$'* ]] && continue
-        obfuscated="${nested_line#* -> }"
-        obfuscated="${obfuscated%:}"
-        if [[ "$original" != "$obfuscated" ]]; then
-            nested_failures+=("$nested_line")
-        fi
-    done < <(grep -E "^${escaped_class}\\\$" "$mapping_file" || true)
 done <<<"$classes"
 
-if [[ ${#failures[@]} -gt 0 || ${#nested_failures[@]} -gt 0 ]]; then
-    if [[ ${#failures[@]} -gt 0 ]]; then
-        echo "error: the following io.sentry.* classes were renamed or stripped by R8:" >&2
-        for class in "${failures[@]}"; do
-            echo "  - $class" >&2
-            grep -F "$class" "$mapping_file" >&2 || echo "    (not present in $mapping_file at all)" >&2
-        done
-    fi
-    if [[ ${#nested_failures[@]} -gt 0 ]]; then
-        echo "error: the following nested io.sentry.*\$* classes were renamed by R8:" >&2
-        for nested_line in "${nested_failures[@]}"; do
-            echo "  - $nested_line" >&2
-        done
-    fi
+if [[ ${#failures[@]} -gt 0 ]]; then
+    echo "error: the following io.sentry.* classes were renamed or stripped by R8:" >&2
+    for class in "${failures[@]}"; do
+        echo "  - $class" >&2
+        grep -F "$class" "$mapping_file" >&2 || echo "    (not present in $mapping_file at all)" >&2
+    done
     echo "" >&2
-    echo "Check that android/proguard-rules.pro still keeps these classes (including the \$* nested-class rule); run scripts/generate-sentry-java-proguard.sh if it's out of date." >&2
+    echo "Check that android/proguard-rules.pro still keeps these classes; run scripts/generate-sentry-java-proguard.sh if it's out of date." >&2
     exit 1
 fi
 
-echo "All io.sentry.* classes from $jnigen_dart, including nested classes, map to themselves in $mapping_file"
+echo "All io.sentry.* classes from $jnigen_dart map to themselves in $mapping_file"
+
+dex_dir=$(mktemp -d)
+trap 'rm -rf "$dex_dir"' EXIT
+unzip -q "$apk_file" 'classes*.dex' -d "$dex_dir"
+for dex in "$dex_dir"/classes*.dex; do
+    "$dexdump" "$dex"
+done >"$dex_dir/dexdump.txt"
+
+dart run tool/verify_r8_jni_members.dart "$dex_dir/dexdump.txt"
