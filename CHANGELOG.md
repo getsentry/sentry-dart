@@ -53,15 +53,18 @@
 
 ### Dependencies
 
-#### Deps
-
-- chore(deps): update Native SDK to v0.17.8 by @github-actions in [#4291](https://github.com/getsentry/sentry-dart/pull/4291)
-- chore(deps): update Android SDK to v8.68.0 by @github-actions in [#4290](https://github.com/getsentry/sentry-dart/pull/4290)
-- chore(deps): update JavaScript SDK to v11.23.0 by @buenaflor with @github-actions in [#4274](https://github.com/getsentry/sentry-dart/pull/4274)
-- chore(deps): update Cocoa SDK to v9.37.0 by @github-actions in [#4289](https://github.com/getsentry/sentry-dart/pull/4289)
-- chore(deps): update Cocoa SDK to v9.36.1 by @github-actions in [#4261](https://github.com/getsentry/sentry-dart/pull/4261)
-- chore(deps): update Android SDK to v8.67.0 by @buenaflor with @github-actions in [#4254](https://github.com/getsentry/sentry-dart/pull/4254)
-- chore(deps): update JavaScript SDK to v11.20.0 by @buenaflor with @github-actions in [#4238](https://github.com/getsentry/sentry-dart/pull/4238)
+- Bump Android SDK from v8.66.0 to v8.68.0 ([#4254](https://github.com/getsentry/sentry-dart/pull/4254), [#4290](https://github.com/getsentry/sentry-dart/pull/4290))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8680)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.66.0...8.68.0)
+- Bump Cocoa SDK from v9.36.0 to v9.37.0 ([#4261](https://github.com/getsentry/sentry-dart/pull/4261), [#4289](https://github.com/getsentry/sentry-dart/pull/4289))
+  - [changelog](https://github.com/getsentry/sentry-cocoa/releases/tag/9.37.0)
+  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.36.0...9.37.0)
+- Bump JavaScript SDK from v11.17.0 to v11.23.0 ([#4238](https://github.com/getsentry/sentry-dart/pull/4238), [#4274](https://github.com/getsentry/sentry-dart/pull/4274))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11230)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.17.0...11.23.0)
+- Bump Native SDK from v0.17.7 to v0.17.8 ([#4291](https://github.com/getsentry/sentry-dart/pull/4291))
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
 
 ### Internal Changes
 
