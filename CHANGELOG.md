@@ -30,7 +30,7 @@
 
 #### Dart Plugin
 
-- Deobfuscate Java and Kotlin frames of Android apps minified by R8, without the Sentry Android Gradle Plugin. `sentry_flutter` now reports a ProGuard UUID derived from the map ID that R8 writes into your app, and [Sentry Dart Plugin](https://github.com/getsentry/sentry-dart-plugin) 3.7.0 and newer uploads each `mapping.txt` under that same UUID when you run `dart run sentry_dart_plugin` after your release build. No extra build step or configuration is needed. If you set `SentryFlutterOptions.proguardUuid` or use the Sentry Android Gradle Plugin, your existing UUID is kept. Apps built with ProGuard or DexGuard instead of R8 aren't covered. by @lucas-zimerman and @buenaflor in [#4229](https://github.com/getsentry/sentry-dart/pull/4229)
+- Deobfuscate Java and Kotlin frames of Android apps minified by R8, without the Sentry Android Gradle Plugin. `sentry_flutter` now reports a ProGuard UUID derived from the map ID that R8 writes into your app, and [Sentry Dart Plugin](https://github.com/getsentry/sentry-dart-plugin) 3.7.0 and newer uploads each `mapping.txt` under that same UUID when you run `dart run sentry_dart_plugin` after your release build. No extra build step or configuration is needed. If you set `SentryFlutterOptions.proguardUuid`, the SDK keeps reporting it, so also set the plugin's `proguard_uuid` to the same value (and `proguard_mapping_path` if your build has several mappings). If you use the Sentry Android Gradle Plugin, its UUID is kept. by @lucas-zimerman and @buenaflor in [#4229](https://github.com/getsentry/sentry-dart/pull/4229)
 
 ### Fixes
 
