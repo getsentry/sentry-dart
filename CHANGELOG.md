@@ -75,12 +75,6 @@
 - Add PR title scope guidance by @buenaflor with @sentry-junior in [#4269](https://github.com/getsentry/sentry-dart/pull/4269)
 - Remove dead diagram and format workflows by @buenaflor with @sentry-junior in [#4242](https://github.com/getsentry/sentry-dart/pull/4242)
 
-### Other
-
-- release: 10.8.0-beta.2 by @sentry-junior in [aa906f74](https://github.com/getsentry/sentry-dart/commit/aa906f74ba68cbd4096b6ba23612f48182bd03cb)
-- release: 10.8.0-beta.1 by @sentry-junior in [c0ca91d3](https://github.com/getsentry/sentry-dart/commit/c0ca91d3b4750f9797fd4e1f5f1d271622a977a1)
-- release: 10.8.0-beta.0 by @buenaflor in [206a96b4](https://github.com/getsentry/sentry-dart/commit/206a96b40db9c5263a5e0b8f70f1dbd923435e5e)
-
 ## 10.8.0-beta.2
 
 ### Fixes
