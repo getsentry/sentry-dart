@@ -1,6 +1,6 @@
 name: sentry_webview_flutter
 description: Sentry integration for webview_flutter on Android, iOS, and macOS.
-version: 10.8.0-beta.2
+version: 10.8.0
 homepage: https://docs.sentry.io/platforms/dart/guides/flutter/configuration/webview/
 repository: https://github.com/getsentry/sentry-dart/tree/main/packages/sentry_webview_flutter
 issue_tracker: https://github.com/getsentry/sentry-dart/issues
@@ -12,7 +12,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sentry_flutter: 10.8.0-beta.2
+  sentry_flutter: 10.8.0
   webview_flutter: ^4.10.0
   webview_flutter_android: ^4.13.0
   webview_flutter_wkwebview: ^3.26.0
