@@ -169,7 +169,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Verify R8 keeps every io.sentry.* class from tool/jnigen.dart
+      - name: Verify R8 keeps the JNI classes and members the Dart code reaches
         run: ./scripts/verify-proguard-mapping.sh
 # TODO: disabled until the following is fixed https://github.com/natiginfo/action-detekt-all/issues/73
 #  detekt:
