@@ -9,15 +9,20 @@ on:
       - 'metrics/flutter.properties'
       - '.github/workflows/size-analysis.yml'
       - '.github/actions/size-analysis-setup/**'
-  pull_request:
-    paths:
-      - 'packages/**'
-      - 'metrics/flutter.properties'
-      - '.github/workflows/size-analysis.yml'
-      - '.github/actions/size-analysis-setup/**'
+  workflow_call:
+    inputs:
+      android:
+        type: boolean
+        required: true
+      ios:
+        type: boolean
+        required: true
+    secrets:
+      SENTRY_AUTH_TOKEN:
+        required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: Size Analysis-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -26,17 +31,9 @@ env:
   SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
 jobs:
-  changes:
-    name: Changes
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/detect-changes.yml
-
   android:
     name: Android
-    needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: github.event_name == 'push' || inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -75,8 +72,7 @@ jobs:
 
   ios:
     name: iOS
-    needs: changes
-    if: needs.changes.outputs.cocoa == 'true'
+    if: github.event_name == 'push' || inputs.ios
     runs-on: macos-15
     timeout-minutes: 45
     defaults:

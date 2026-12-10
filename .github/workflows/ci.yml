@@ -16,8 +16,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/detect-changes.yml
-    with:
-      package-plan: true
 
   validation:
     uses: ./.github/workflows/ci-scripts.yml
@@ -28,8 +26,8 @@ jobs:
     uses: ./.github/workflows/analyze.yml
     with:
       detection-result: ${{ needs.changes.result }}
-      shared: ${{ needs.changes.outputs.shared == 'true' }}
-      android: ${{ needs.changes.outputs.android == 'true' }}
+      analysis-matrix: ${{ needs.changes.outputs.analysis_matrix }}
+      api-reports: ${{ needs.changes.result == 'success' && fromJSON(needs.changes.outputs.job_inputs).api_reports }}
 
   dart:
     needs: changes
@@ -73,8 +71,8 @@ jobs:
     with:
       channel: stable
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
 
   grpc:
     needs: changes
@@ -167,13 +165,13 @@ jobs:
 
   flutter_beta:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter')
+    if: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter') }}
     uses: ./.github/workflows/flutter.yml
     with:
       channel: beta
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
 
   grpc_beta:
     needs: changes
@@ -229,9 +227,9 @@ jobs:
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'minimum')
     uses: ./.github/workflows/min_version_test.yml
     with:
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
-      web: ${{ needs.changes.outputs.web == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'cocoa') }}
+      web: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).minimum, 'web') }}
 
   kotlin:
     needs: changes
@@ -248,8 +246,8 @@ jobs:
     if: fromJSON(needs.changes.outputs.plan).integration
     uses: ./.github/workflows/flutter_test.yml
     with:
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'cocoa') }}
     secrets:
       SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
 
@@ -271,6 +269,21 @@ jobs:
     with:
       package: ${{ matrix.package }}
       sdk: ${{ matrix.sdk }}
+
+  collector:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'collector')
+    uses: ./.github/workflows/flutter-symbols-test.yml
+
+  size:
+    needs: changes
+    if: github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.job_inputs).size[0] != null
+    uses: ./.github/workflows/size-analysis.yml
+    with:
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).size, 'android') }}
+      ios: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).size, 'ios') }}
+    secrets:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
   preview:
     name: CI preview
@@ -296,6 +309,7 @@ jobs:
       - minimum
       - kotlin
       - native_fetch
+      - collector
     runs-on: ubuntu-latest
     permissions: {}
     steps:

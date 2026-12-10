@@ -1,0 +1,3 @@
+# These tests use external Flutter artifacts and the symbol collector service.
+tags:
+  live: {}

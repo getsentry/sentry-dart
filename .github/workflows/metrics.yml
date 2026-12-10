@@ -4,10 +4,11 @@ on:
   push:
     paths:
       - .github/workflows/metrics.yml
-      - packages/dart/**
-      - packages/flutter/**
-      - metrics/**
-      - '!**/*.md'
+      - packages/dart/lib/**
+      - packages/dart/pubspec.yaml
+      - metrics/prepare-dart.sh
+      - metrics/build-dart.sh
+      - metrics/compare_sizes.sh
     branches-ignore:
       - deps/**
       - dependabot/**

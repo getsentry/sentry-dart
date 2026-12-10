@@ -14,6 +14,15 @@ runs:
   using: composite
 
   steps:
+    - name: Ensure unzip is available for the Flutter SDK archive
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        if ! command -v unzip >/dev/null; then
+          choco install unzip --version=6.0.0.20250209 --yes --no-progress
+        fi
+        unzip -v >/dev/null
+
     - uses: subosito/flutter-action@f2c4f6686ca8e8d6e6d0f28410eeef506ed66aff # pin@v2.18.0
       with:
         channel: ${{ matrix.sdk }}

@@ -37,7 +37,7 @@ export function buildPlan(
   code: string[],
   affected: Set<string>,
   pathSelection: Selection,
-  { push = false, removedManifest = false } = {},
+  { push = false, removedManifest = false, coreImplementation = false, allPana = false } = {},
 ) {
   const packages = new Map<string, Pubspec>();
   for (const dir of readdirSync('packages').sort()) {
@@ -47,19 +47,21 @@ export function buildPlan(
     if (spec.publish_to !== 'none') packages.set(dir, spec);
   }
 
-  const all = push || removedManifest || code.some(path => {
+  const fullFallback = push || removedManifest || code.some(path => {
     if (path.startsWith('min_version_test/') || path.startsWith('e2e_test/') || path === 'metrics/flutter.properties') {
       return false;
     }
-    if (path.startsWith('packages/dart/') || path.startsWith('packages/_sentry_testing/')) return true;
     const [root, dir] = path.split('/');
     const owner = packages.get(dir);
     // Unknown paths and package moves missing from the current graph need full coverage.
     return root !== 'packages' || !owner || !affected.has(owner.name);
   });
 
+  const all = fullFallback || code.some(path => path.startsWith('packages/dart/'));
+  const flutterLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
   const selected = new Set<string>();
   for (const [dir, spec] of packages) {
+    if (flutterLinuxOnly && dir !== 'dart' && dir !== 'flutter') continue;
     if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
   if (code.includes('metrics/flutter.properties') || (code.length > 0 && affected.has('sentry_flutter_example'))) {
@@ -88,7 +90,7 @@ export function buildPlan(
   if ((android || cocoa || platforms.has('web')) && appSelected('min_version_test')) blocking.push('minimum');
   const androidPlugin = code.some(path =>
     path.startsWith('packages/flutter/android/') || path.startsWith('packages/flutter/example/android/'));
-  if (android && (all || androidPlugin)) blocking.push('kotlin');
+  if (android && ((all && !flutterLinuxOnly) || androidPlugin)) blocking.push('kotlin');
   const nativeFetch = code.some(path =>
     path.startsWith('packages/flutter/sentry-native/') || path === 'packages/flutter/scripts/update-native.sh');
   const coreDartOnly = !push && !removedManifest && code.every(path => path.startsWith('packages/dart/'));
@@ -99,17 +101,19 @@ export function buildPlan(
   for (const [dir, spec] of packages) {
     const path = 'packages/' + dir;
     const docs = changedPaths.has('CHANGELOG.md') || changedPaths.has(path + '/README.md') || changedPaths.has(path + '/CHANGELOG.md');
-    if (docs || all || (shared && selected.has(dir))) {
+    // Pana scores the package in this directory, independent of which packages need tests.
+    if (docs || allPana || fullFallback || (shared && code.some(file => file.startsWith(path + '/')))) {
       // Supabase's existing pana job uses Flutter even though its package is Dart-only.
       const sdk = dir === 'supabase' || Object.hasOwn(spec.environment ?? {}, 'flutter') ? 'flutter' : 'dart';
       pana.push({ package: path, sdk });
     }
   }
   const plan = {
+    flutter_linux_only: flutterLinuxOnly,
     blocking,
     pana,
     integration: selected.has('flutter') && (android || cocoa),
     dart_e2e: appSelected('e2e_test'),
   };
-  return { selection, plan };
+  return { selection, plan, all };
 }

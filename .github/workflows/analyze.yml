@@ -6,67 +6,20 @@ on:
       detection-result:
         type: string
         required: true
-      shared:
-        type: boolean
+      analysis-matrix:
+        type: string
         required: true
-      android:
+      api-reports:
         type: boolean
         required: true
 
 jobs:
   packages:
     name: ${{ matrix.name }}
-    # Platform-only changes touch no Dart code.
-    if: inputs.detection-result == 'success' && inputs.shared
+    if: inputs.detection-result == 'success' && fromJSON(inputs.analysis-matrix).include[0] != null
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: dart
-            package: packages/dart
-            sdk: dart
-          - name: dio
-            package: packages/dio
-            sdk: dart
-          - name: drift
-            package: packages/drift
-            sdk: dart
-          - name: e2e-dart
-            package: e2e_test
-            sdk: dart
-          - name: file
-            package: packages/file
-            sdk: dart
-          - name: firebase-remote-config
-            package: packages/firebase_remote_config
-            sdk: flutter
-          - name: flutter
-            package: packages/flutter
-            sdk: flutter
-          - name: grpc
-            package: packages/grpc
-            sdk: dart
-          - name: hive
-            package: packages/hive
-            sdk: dart
-          - name: isar
-            package: packages/isar
-            sdk: flutter
-          - name: link
-            package: packages/link
-            sdk: dart
-          - name: logging
-            package: packages/logging
-            sdk: dart
-          - name: sentry-webview-flutter
-            package: packages/sentry_webview_flutter
-            sdk: flutter
-          - name: sqflite
-            package: packages/sqflite
-            sdk: flutter
-          - name: supabase
-            package: packages/supabase
-            sdk: flutter
+      matrix: ${{ fromJSON(inputs.analysis-matrix) }}
     uses: ./.github/workflows/analyze-package.yml
     with:
       package: ${{ matrix.package }}
@@ -75,7 +28,7 @@ jobs:
   api-reports:
     name: API reports
     # The flutter report also records the Android SDK levels from packages/flutter/android.
-    if: inputs.detection-result == 'success' && (inputs.shared || inputs.android)
+    if: inputs.detection-result == 'success' && inputs.api-reports
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -121,8 +74,8 @@ jobs:
           DETECTION_RESULT: ${{ inputs.detection-result }}
           PACKAGE_RESULT: ${{ needs.packages.result }}
           API_RESULT: ${{ needs.api-reports.result }}
-          EXPECT_PACKAGES: ${{ inputs.shared && 'success' || 'skipped' }}
-          EXPECT_API: ${{ (inputs.shared || inputs.android) && 'success' || 'skipped' }}
+          EXPECT_PACKAGES: ${{ inputs.detection-result == 'success' && fromJSON(inputs.analysis-matrix).include[0] != null && 'success' || 'skipped' }}
+          EXPECT_API: ${{ inputs.api-reports && 'success' || 'skipped' }}
         run: |
           test "$DETECTION_RESULT" = success
           test "$PACKAGE_RESULT" = "$EXPECT_PACKAGES"

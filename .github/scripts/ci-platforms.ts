@@ -37,16 +37,23 @@ export function selectJobs(event: string, filters: Record<string, string[]>): Se
   return { shared: false, pana, platforms };
 }
 
-export function platformOutputs({ shared, pana, platforms }: Selection): Record<string, string> {
-  const targets = PLATFORMS.filter(platform => platforms.has(platform)).flatMap(
-    platform => Object.entries(TARGETS_BY_PLATFORM[platform]),
-  );
+export function flutterTargets({ platforms }: Selection, linuxOnly = false) {
+  return new Set(PLATFORMS.filter(platform => platforms.has(platform)).flatMap(
+    platform => Object.keys(TARGETS_BY_PLATFORM[platform]),
+  ).filter(target => !linuxOnly || target === 'linux'));
+}
+
+export function platformOutputs(selection: Selection, flutterLinuxOnly = false): Record<string, string> {
+  const { shared, pana, platforms } = selection;
   return {
     shared: String(shared), pana: String(pana),
     ...Object.fromEntries(PLATFORMS.map(platform => [platform, String(platforms.has(platform))])),
-    flutter_matrix: JSON.stringify({
-      target: targets.map(([target]) => target),
-      include: targets.map(([target, platform]) => ({ target, platform })),
-    }),
+    flutter_matrix: flutterMatrix(flutterTargets(selection, flutterLinuxOnly)),
   };
+}
+
+export function flutterMatrix(selected: Set<string>) {
+  const include = Object.values(TARGETS_BY_PLATFORM).flatMap(group => Object.entries(group))
+    .filter(([target]) => selected.has(target)).map(([target, platform]) => ({ target, platform }));
+  return JSON.stringify({ target: include.map(row => row.target), include });
 }
