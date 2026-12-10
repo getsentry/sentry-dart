@@ -39,8 +39,6 @@
 -keep,includedescriptorclasses class io.sentry.SentryBaseEvent$* { *; }
 -keep,includedescriptorclasses class io.sentry.SentryLevel { *; }
 -keep,includedescriptorclasses class io.sentry.SentryLevel$* { *; }
--keep,includedescriptorclasses class io.sentry.Hint { *; }
--keep,includedescriptorclasses class io.sentry.Hint$* { *; }
 -keep,includedescriptorclasses class io.sentry.ReplayRecording { *; }
 -keep,includedescriptorclasses class io.sentry.ReplayRecording$* { *; }
 -keep,includedescriptorclasses class io.sentry.ReplayBreadcrumbConverter { *; }
