@@ -44,6 +44,49 @@ test('standalone PR workflows leave SDK coverage unchanged', t => {
   }
 });
 
+test('a package test workflow runs its own jobs alongside checks for changed code', t => {
+  const dio = '.github/workflows/dio.yml';
+  const packages = [{ name: 'sentry_grpc', location: 'packages/grpc', dependents: [] }];
+  const outputs = runDetector(t, [dio], packages);
+  assert.deepEqual(JSON.parse(outputs.plan), {
+    flutter_linux_only: false, blocking: [...baseline, 'dio'], pana: [], integration: false, dart_e2e: false,
+  });
+  assert.equal(outputs.shared, 'false');
+  const grpc = 'packages/grpc/lib/src/client.dart';
+  const expected = JSON.parse(runDetector(t, [grpc], packages).plan);
+  const mixed = JSON.parse(runDetector(t, [grpc, dio], packages).plan);
+  assert.deepEqual(mixed, { ...expected, blocking: [...expected.blocking, 'dio'] });
+});
+
+test('shared test actions run every package workflow that calls them', t => {
+  const { jobs } = workflow('ci');
+  for (const action of ['dart-test', 'flutter-test']) {
+    const uses = './.github/actions/' + action;
+    const callers = Object.keys(jobs).filter(id => {
+      const path = jobs[id].uses;
+      if (id.endsWith('_beta') || !path?.startsWith('./.github/workflows/')) return false;
+      const called = parse(readFileSync(path, 'utf8')).jobs;
+      return Object.keys(called).some(name => called[name].steps?.some((step: { uses?: string }) => step.uses === uses));
+    });
+    assert.ok(callers.length > 1);
+    const outputs = runDetector(t, [uses.slice(2) + '/action.yml'], []);
+    const result = JSON.parse(outputs.plan);
+    assert.deepEqual({ ...result, blocking: result.blocking.toSorted() }, {
+      flutter_linux_only: false, blocking: [...baseline, ...callers].sort(), pana: [], integration: false, dart_e2e: false,
+    }, action);
+    assert.equal(outputs.shared, 'false');
+    const targets = JSON.parse(outputs.flutter_matrix).target;
+    assert.deepEqual(targets, action === 'flutter-test' ? ['android', 'ios', 'macos', 'linux', 'windows', 'js', 'wasm'] : []);
+  }
+});
+
+test('a package workflow alongside an unknown or shared CI input retains full coverage', t => {
+  const full = runDetector(t, [], [], 'push');
+  for (const path of ['.github/workflows/ci.yml', '.github/file-filters.yml', '.github/workflows/new.yml']) {
+    assert.deepEqual(runDetector(t, [path, '.github/workflows/dio.yml'], []), full, path);
+  }
+});
+
 test('root apps can run without a Melos package', () => {
   assert.deepEqual(plan(['min_version_test/pubspec.yaml']).blocking, [...baseline, 'minimum']);
   const e2e = plan(['e2e_test/bin/main.dart']);
@@ -194,6 +237,17 @@ test('a core implementation PR limits the Flutter test matrix and preserves comp
   assert.equal(JSON.parse(runDetector(t, files, packages, 'push').plan).flutter_linux_only, false);
 });
 
+test('changing the Flutter test workflow restores its full matrix alongside a core implementation', t => {
+  const source = 'packages/dart/lib/src/stack_trace/sentry_stack_trace_factory.dart';
+  const packages = [{ name: 'sentry', location: 'packages/dart', dependents: [] }];
+  const outputs = runDetector(t, [source, '.github/workflows/flutter.yml'], packages);
+  const result = JSON.parse(outputs.plan);
+  assert.equal(result.flutter_linux_only, false);
+  assert.deepEqual(result.blocking, [...baseline, 'dart', 'flutter', 'minimum', 'kotlin']);
+  assert.deepEqual(JSON.parse(outputs.flutter_matrix).target, ['android', 'ios', 'macos', 'linux', 'windows', 'js', 'wasm']);
+  assert.deepEqual(JSON.parse(outputs.analysis_matrix).include.map((row: { name: string }) => row.name), ['dart']);
+});
+
 test('analysis follows imports, conditional re-exports and parts, including deleted targets', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'ci-consumers-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -275,7 +329,10 @@ test('the reduced Flutter matrix keeps the stable Linux job and both Dart channe
   assert.equal(flutter.with.matrix, '${{ needs.changes.outputs.flutter_matrix }}');
   assert.equal(flutter.with.channel, 'stable');
   assert.ok(flutter_beta.if.includes(guard));
-  for (const platform of ['android', 'cocoa']) assert.ok(flutter.with[platform].includes(guard));
+  for (const [platform, target] of [['android', 'android'], ['cocoa', 'ios']]) {
+    assert.equal(flutter.with[platform], "${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, '" + target + "') }}");
+    assert.equal(flutter_beta.with[platform], flutter.with[platform]);
+  }
   assert.equal(dart.if, "contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')");
   assert.equal(dart_beta.if, dart.if);
   assert.deepEqual(dart.with, { channel: 'stable' });

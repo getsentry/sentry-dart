@@ -74,8 +74,8 @@ jobs:
     with:
       channel: stable
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
 
   grpc:
     needs: changes
@@ -173,8 +173,8 @@ jobs:
     with:
       channel: beta
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ needs.changes.outputs.android == 'true' }}
-      cocoa: ${{ needs.changes.outputs.cocoa == 'true' }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
 
   grpc_beta:
     needs: changes

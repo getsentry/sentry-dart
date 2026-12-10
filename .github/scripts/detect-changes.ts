@@ -6,7 +6,7 @@ import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
-import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { fullSelection, platformOutputs, selectJobs } from './ci-platforms.ts';
 
 interface MelosPackage {
   name: string;
@@ -79,11 +79,30 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
   return filters;
 }
 
+// These reusable workflows exercise one package each. Other workflow changes
+// keep full coverage unless explicitly listed in the path filters.
+const dartTests = ['dart', 'dio', 'drift', 'file', 'grpc', 'hive', 'link', 'logging'];
+const flutterTests = ['firebase_remote_config', 'flutter', 'isar', 'sqflite', 'supabase'];
+const packageWorkflowJobs = new Map<string, string[]>([
+  ...[...dartTests, ...flutterTests].map((job): [string, string[]] => [`.github/workflows/${job}.yml`, [job]]),
+  ['.github/workflows/webview-flutter.yml', ['webview']],
+  ['.github/actions/dart-test/action.yml', dartTests],
+  ['.github/actions/flutter-test/action.yml', flutterTests],
+]);
+
 if (import.meta.main) {
   const { EVENT, RUNNER_TEMP, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, PACKAGE_PLAN } = process.env;
   if (!EVENT || !RUNNER_TEMP || !GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Missing CI environment');
   const push = EVENT !== 'pull_request';
-  const filters = push ? {} : classifyPaths(readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean));
+  const paths = push ? [] : readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean);
+  const workflowJobs = new Set<string>();
+  const sdkPaths = paths.filter(path => {
+    const jobs = packageWorkflowJobs.get(path);
+    if (!jobs) return true;
+    for (const job of jobs) workflowJobs.add(job);
+    return false;
+  });
+  const filters = push ? {} : classifyPaths(sdkPaths);
   const pathSelection = selectJobs(EVENT, filters);
   let outputs: Record<string, string>;
 
@@ -97,7 +116,15 @@ if (import.meta.main) {
     const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
     const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest, coreImplementation });
     const analysis = analysisMatrix(plan.flutter_linux_only ? code.filter(path => path.endsWith('.dart')) : undefined);
-    outputs = { ...platformOutputs(selection, plan.flutter_linux_only), analysis_matrix: JSON.stringify(analysis), plan: JSON.stringify(plan) };
+    const platforms = platformOutputs(selection, plan.flutter_linux_only);
+    for (const job of workflowJobs) {
+      if (!plan.blocking.includes(job)) plan.blocking.push(job);
+    }
+    if (workflowJobs.has('flutter')) {
+      plan.flutter_linux_only = false;
+      platforms.flutter_matrix = platformOutputs(fullSelection()).flutter_matrix;
+    }
+    outputs = { ...platforms, analysis_matrix: JSON.stringify(analysis), plan: JSON.stringify(plan) };
     appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify({ ...plan, analysis: selection.shared ? analysis.include.map(row => row.name) : [] }, null, 2), '```', ''].join('\n'));
   } else {
     outputs = platformOutputs(pathSelection);
