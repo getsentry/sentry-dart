@@ -8,15 +8,15 @@ import '../jni_member.dart';
 
 void main() {
   group('$DexIndex', () {
-    late DexIndex sut;
+    late Fixture fixture;
 
     setUp(() {
-      sut = DexIndex.parse(Fixture.dexdump);
+      fixture = Fixture();
     });
 
     test('finds a declared method', () {
       expect(
-        sut.missing([
+        fixture.getSut().missing([
           Fixture.method(
             'io/sentry/Options',
             'setDsn',
@@ -29,7 +29,7 @@ void main() {
 
     test('finds a method inherited from the superclass', () {
       expect(
-        sut.missing([
+        fixture.getSut().missing([
           Fixture.method(
             'io/sentry/AndroidOptions',
             'setDsn',
@@ -42,7 +42,7 @@ void main() {
 
     test('finds a method declared on an interface', () {
       expect(
-        sut.missing([
+        fixture.getSut().missing([
           Fixture.method(
             'io/sentry/AndroidOptions',
             'configure',
@@ -55,7 +55,7 @@ void main() {
 
     test('finds a static field', () {
       expect(
-        sut.missing([
+        fixture.getSut().missing([
           Fixture.field('io/sentry/Quality', 'LOW', 'Lio/sentry/Quality;'),
         ]),
         isEmpty,
@@ -64,7 +64,7 @@ void main() {
 
     test('finds a java.lang.Object method through a framework superclass', () {
       expect(
-        sut.missing([
+        fixture.getSut().missing([
           Fixture.method(
             'io/sentry/Options',
             'toString',
@@ -81,7 +81,7 @@ void main() {
         'setRelease',
         '(Ljava/lang/String;)V',
       );
-      expect(sut.missing([member]), [member]);
+      expect(fixture.getSut().missing([member]), [member]);
     });
 
     test('reports a method whose descriptor names a renamed class', () {
@@ -90,12 +90,12 @@ void main() {
         'setProxy',
         r'(Lio/sentry/Options$Proxy;)V',
       );
-      expect(sut.missing([member]), [member]);
+      expect(fixture.getSut().missing([member]), [member]);
     });
 
     test('reports a field looked up as a method', () {
       final member = Fixture.method('io/sentry/Quality', 'LOW', '()V');
-      expect(sut.missing([member]), [member]);
+      expect(fixture.getSut().missing([member]), [member]);
     });
 
     test('reports a constructor only the superclass declares', () {
@@ -104,22 +104,24 @@ void main() {
         '<init>',
         '()V',
       );
-      expect(sut.missing([member]), [member]);
+      expect(fixture.getSut().missing([member]), [member]);
     });
 
     test('reports a member of a class missing from the dex', () {
       final member = Fixture.method('io/sentry/Gone', 'call', '()V');
-      expect(sut.missing([member]), [member]);
+      expect(fixture.getSut().missing([member]), [member]);
     });
 
     test('hasClass reports a renamed class as missing', () {
-      expect(sut.hasClass('io/sentry/Options'), isTrue);
-      expect(sut.hasClass(r'io/sentry/Options$Proxy'), isFalse);
+      expect(fixture.getSut().hasClass('io/sentry/Options'), isTrue);
+      expect(fixture.getSut().hasClass(r'io/sentry/Options$Proxy'), isFalse);
     });
   });
 }
 
 class Fixture {
+  DexIndex getSut() => DexIndex.parse(dexdump);
+
   static JniMember method(String className, String name, String descriptor) =>
       JniMember(
         className: className,

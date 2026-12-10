@@ -60,6 +60,22 @@ Future<ReachedJni> findReachedJniMembers({
     includedPaths: [sourceDir],
     sdkPath: sdkPath,
   );
+  try {
+    return await _findReached(
+      collection,
+      sourceDir: sourceDir,
+      bindingFile: bindingFile,
+    );
+  } finally {
+    await collection.dispose();
+  }
+}
+
+Future<ReachedJni> _findReached(
+  AnalysisContextCollection collection, {
+  required String sourceDir,
+  required String bindingFile,
+}) async {
   // The package's analysis_options.yaml excludes the generated bindings, so
   // there is no context for them: resolve them through the session of the
   // code that imports them.
