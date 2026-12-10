@@ -3,8 +3,8 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../tool/r8_check/dex_index.dart';
-import '../../../tool/r8_check/jni_member.dart';
+import '../dex_index.dart';
+import '../jni_member.dart';
 
 void main() {
   group('$DexIndex', () {

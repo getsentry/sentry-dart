@@ -53,6 +53,8 @@ Future<ReachedJni> findReachedJniMembers({
 }) async {
   sourceDir = p.normalize(p.absolute(sourceDir));
   bindingFile = p.normalize(p.absolute(bindingFile));
+  // The analyzer rejects paths with mixed separators, e.g. on Windows.
+  sdkPath = sdkPath == null ? null : p.normalize(p.absolute(sdkPath));
 
   final collection = AnalysisContextCollection(
     includedPaths: [sourceDir],

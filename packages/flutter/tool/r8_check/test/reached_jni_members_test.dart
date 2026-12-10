@@ -5,9 +5,10 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
-import '../../../tool/r8_check/jni_member.dart';
-import '../../../tool/r8_check/reached_jni_members.dart';
+import '../jni_member.dart';
+import '../reached_jni_members.dart';
 
 void main() {
   group('findReachedJniMembers', () {
@@ -217,7 +218,7 @@ void main() {
 }
 
 class Fixture {
-  static const _dir = 'test/tool/r8_check/fixtures';
+  static const _dir = 'tool/r8_check/test/fixtures';
   static const reachedDir = '$_dir/reached';
   static const dynamicDir = '$_dir/dynamic';
   static const bindingFile = '$reachedDir/binding.dart';
@@ -226,7 +227,9 @@ class Fixture {
   /// `flutter test` exposes as FLUTTER_ROOT; null lets the analyzer guess.
   static String? get sdkPath {
     final flutterRoot = Platform.environment['FLUTTER_ROOT'];
-    return flutterRoot == null ? null : '$flutterRoot/bin/cache/dart-sdk';
+    return flutterRoot == null
+        ? null
+        : p.join(flutterRoot, 'bin', 'cache', 'dart-sdk');
   }
 
   static JniMember method(

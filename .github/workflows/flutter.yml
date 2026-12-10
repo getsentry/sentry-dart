@@ -169,6 +169,11 @@ jobs:
         with:
           channel: stable
 
+      # Kept out of test/ on purpose: the tool runs on the VM only, and the
+      # web test runner can't compile imports from outside test/.
+      - name: Test the R8 JNI member check
+        run: flutter test tool/r8_check/test
+
       - name: Verify R8 keeps the JNI classes and members the Dart code reaches
         run: ./scripts/verify-proguard-mapping.sh
 # TODO: disabled until the following is fixed https://github.com/natiginfo/action-detekt-all/issues/73
