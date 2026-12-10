@@ -1,7 +1,9 @@
 import 'package:meta/meta.dart';
 import 'package:stack_trace/stack_trace.dart';
 
+import 'browser_stack_trace_parser.dart';
 import 'origin.dart';
+import 'vm_frame_parser.dart';
 import '../protocol.dart';
 import '../sentry_options.dart';
 import '../utils/stacktrace_utils.dart';
@@ -11,7 +13,29 @@ import '../utils/internal_logger.dart';
 class SentryStackTraceFactory {
   final SentryOptions _options;
 
-  static final _frameRegex = RegExp(r'^\s*#', multiLine: true);
+  // Consume each whitespace run once, including blank lines before a header.
+  static final _webLineStart = RegExp(r'^\s*(\S)?', multiLine: true);
+  static final _webFriendlyFrame = RegExp(
+    r'^[^\s<]\S*( \d+(:\d+)?)?[ \t]+\S+$',
+    multiLine: true,
+  );
+  static final _numberedFrameRegex = RegExp(
+    r'^[ \t]*#\d+[ \t]',
+    multiLine: true,
+  );
+  static final _vmGapRegex = RegExp(
+    r'^<asynchronous suspension>\n?$',
+    multiLine: true,
+  );
+  static const _friendlyGap =
+      '===== asynchronous gap ===========================\n';
+  // Like the friendly format marker in package:stack_trace, with line
+  // terminators also accepted as whitespace before the member.
+  static final _friendlyFrameRegex = RegExp(
+    r'^[^\s<]\S*( \d+(:\d+)?)?[ \t\r\u2028\u2029]+\S+$',
+  );
+  static final _possibleBrowserMarker = RegExp(r'[@\t\r\u2028\u2029]');
+  static final _lineTerminatorRegex = RegExp(r'[\r\u2028\u2029]');
   static final _baseAddrRegex = RegExp(r'isolate_dso_base[:=] *([A-Fa-f0-9]+)');
   static final SentryStackFrame _asynchronousGapFrameJson = SentryStackFrame(
     absPath: '<asynchronous suspension>',
@@ -88,11 +112,7 @@ class SentryStackTraceFactory {
       //     #00 abs 000000723d6346d7 _kDartIsolateSnapshotInstructions+0x1e26d7
       //     #01 abs 000000723d637527 _kDartIsolateSnapshotInstructions+0x1e5527
 
-      final startOffset = _frameRegex.firstMatch(stackTrace)?.start ?? 0;
-      final chain = Chain.parse(
-        startOffset == 0 ? stackTrace : stackTrace.substring(startOffset),
-      );
-      final info = _StackInfo(chain.traces);
+      final info = _StackInfo(_parseTraces(stackTrace));
       info.buildId = buildIdRegex.firstMatch(stackTrace)?.group(1);
       info.baseAddr = _baseAddrRegex.firstMatch(stackTrace)?.group(1);
       if (info.baseAddr != null) {
@@ -101,6 +121,103 @@ class SentryStackTraceFactory {
       return info;
     }
     return _StackInfo([]);
+  }
+
+  List<Trace> _parseTraces(String stackTrace) {
+    if (_options.platform.isWeb) return _parseWebTraces(stackTrace);
+
+    final firstFrame = _numberedFrameRegex.firstMatch(stackTrace);
+    final raw = stackTrace.substring(firstFrame?.start ?? 0);
+    final text = raw.replaceAll('\r\n', '\n');
+    late final lines = text.trim().split('\n');
+    // Numbered lines ending in ')' cannot be V8 or Safari locations. A tab
+    // or '@' can still introduce JSCore or Firefox eval inside a VM frame,
+    // and a non-LF line break can hide another browser frame on the same line.
+    if (firstFrame != null &&
+        lines.every((line) => line.startsWith('#') && line.endsWith(')')) &&
+        !_possibleBrowserMarker.hasMatch(text)) {
+      return [_parseVmTrace(lines)];
+    }
+    if (_vmGapRegex.hasMatch(raw)) {
+      // Chain.parse discards empty segments before trimming them. A trailing
+      // CRLF therefore leaves an empty trace that represents the final gap.
+      return [
+        for (final segment in raw.split(_vmGapRegex))
+          if (segment.isNotEmpty)
+            _parseVmTrace(segment.trim().replaceAll('\r\n', '\n').split('\n')),
+      ];
+    }
+    if (text.contains(_friendlyGap)) {
+      return [
+        for (final segment in text.split(_friendlyGap))
+          _parseFriendlyTrace(segment.trim().split('\n')),
+      ];
+    }
+    final browserTrace = tryParseBrowserStackTrace(raw);
+    if (browserTrace != null) return [browserTrace];
+
+    if (firstFrame == null && lines.any(_friendlyFrameRegex.hasMatch)) {
+      return [_parseFriendlyTrace(lines)];
+    }
+    return [_parseVmTrace(lines)];
+  }
+
+  List<Trace> _parseWebTraces(String text) {
+    if (text.contains('#')) {
+      for (final line in _webLineStart.allMatches(text)) {
+        if (line.group(1) == '#') {
+          text = text.substring(line.start);
+          break;
+        }
+      }
+    }
+
+    // Chain.parse handles explicit async gaps before it probes browser formats.
+    // Use the original text so CRLF and blank frames keep their web semantics.
+    if (_vmGapRegex.hasMatch(text) || text.contains(_friendlyGap)) {
+      return Chain.parse(text).traces;
+    }
+    final browserTrace = tryParseBrowserStackTrace(text);
+    if (browserTrace != null) return [browserTrace];
+    if (_webFriendlyFrame.hasMatch(text)) return [Trace.parseFriendly(text)];
+    return [_parseVmTrace(text.trim().split('\n'))];
+  }
+
+  Trace _parseVmTrace(List<String> lines) {
+    // Match Trace.parseVM's handling of a truncated final ".dart" line.
+    if (lines.last.endsWith('.da')) lines.removeLast();
+    return Trace(lines.where((line) => line.isNotEmpty).map(parseVmFrame));
+  }
+
+  Trace _parseFriendlyTrace(List<String> lines) {
+    if (lines.length == 1 && lines.single.isEmpty) return Trace(const []);
+    return Trace(
+      lines.where((line) => !line.startsWith('=====')).map(_parseFriendlyFrame),
+    );
+  }
+
+  Frame _parseFriendlyFrame(String line) {
+    if (!_lineTerminatorRegex.hasMatch(line)) return Frame.parseFriendly(line);
+
+    // A tab keeps the separator one code unit wide and cannot introduce a
+    // line number (that requires a space). The upstream regex can then match
+    // the member without backtracking across a line terminator.
+    final singleLine = line.replaceAll(_lineTerminatorRegex, '\t');
+    final parsed = Frame.parseFriendly(singleLine);
+    if (parsed is UnparsedFrame) return UnparsedFrame(line);
+
+    // The first member character may be any non-digit, even a terminator.
+    // The remainder must fit on one line. Keep the original member spelling.
+    final memberStart = line.length - parsed.member!.length;
+    if (line.indexOf(_lineTerminatorRegex, memberStart + 1) != -1) {
+      return UnparsedFrame(line);
+    }
+    return Frame(
+      parsed.uri,
+      parsed.line,
+      parsed.column,
+      line.substring(memberStart),
+    );
   }
 
   /// converts [Frame] to [SentryStackFrame]
