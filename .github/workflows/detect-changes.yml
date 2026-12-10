@@ -1,14 +1,8 @@
 name: Detect Changes
 
-# Tells caller workflows which platform jobs a pull request needs. Pushes and
-# any change that is not platform-only select everything. See
-# .github/scripts/detect-changes.ts for the rules.
+# Builds the PR job plan from the complete diff and Melos package graph.
 on:
   workflow_call:
-    inputs:
-      package-plan:
-        type: boolean
-        default: false
     outputs:
       plan:
         description: Selected CI jobs and advisory package matrix
@@ -32,7 +26,7 @@ on:
         description: 'Web jobs should run'
         value: ${{ jobs.changes.outputs.web }}
       job_inputs:
-        description: Platform inputs for compatibility and integration jobs and whether to check API reports
+        description: Platform inputs for compatibility, integration and mobile size jobs, and whether to check API reports
         value: ${{ jobs.changes.outputs.job_inputs }}
       analysis_matrix:
         description: Package matrix for the analysis workflow
@@ -81,17 +75,14 @@ jobs:
         run: git diff --name-only --no-renames -z "$BASE...$HEAD" > "$RUNNER_TEMP/ci-paths"
 
       - name: Read development Flutter version
-        if: inputs.package-plan
         id: toolchain
         run: echo "flutter=$(jq -er .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
-        if: inputs.package-plan
         with:
           flutter-version: ${{ steps.toolchain.outputs.flutter }}
 
       - name: Read the Melos package graph
-        if: inputs.package-plan
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -110,7 +101,6 @@ jobs:
         id: select
         env:
           EVENT: ${{ github.event_name }}
-          PACKAGE_PLAN: ${{ inputs.package-plan }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: node .github/scripts/detect-changes.ts

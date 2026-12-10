@@ -115,5 +115,5 @@ export function buildPlan(
     integration: selected.has('flutter') && (android || cocoa),
     dart_e2e: appSelected('e2e_test'),
   };
-  return { selection, plan };
+  return { selection, plan, all };
 }

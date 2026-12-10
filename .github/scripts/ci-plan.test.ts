@@ -111,9 +111,9 @@ test('package unit tests select their owners for tests and analysis', t => {
   assert.equal(outputs.cocoa, 'false');
 });
 
-test('standalone release and size workflows leave SDK suites skipped', t => {
+test('standalone release and CI workflows leave SDK suites skipped', t => {
   const empty = runDetector(t, [], []);
-  for (const file of ['release', 'size-analysis', 'testflight', 'ci-scripts']) {
+  for (const file of ['release', 'testflight', 'ci-scripts']) {
     assert.deepEqual(runDetector(t, [`.github/workflows/${file}.yml`], []), empty, file);
   }
 });
@@ -123,17 +123,58 @@ function matchesWorkflowPaths(paths: string[], file: string) {
     minimatch(file, glob.replace(/^!/, ''), { dot: true }) ? !glob.startsWith('!') : included, false);
 }
 
-test('size analysis ignores local tests and keeps native edits and its own inputs', t => {
-  const paths = workflow('size-analysis').on.pull_request.paths;
-  const size = (...paths: string[]) => runDetector(t, paths, [], 'pull_request', false);
+test('PR size builds follow the Flutter example dependency graph per changed path', t => {
+  const graph = [
+    { name: 'sentry_grpc', location: 'packages/grpc', dependents: [] },
+    { name: 'sentry_dio', location: 'packages/dio', dependents: ['sentry_flutter_example'] },
+    { name: 'transitive', location: 'packages/file', dependents: ['sentry_dio'] },
+    { name: 'sentry_flutter', location: 'packages/flutter', dependents: ['sentry_flutter_example'] },
+    { name: 'benchmarks', location: 'packages/flutter/microbenchmarks', dependents: [] },
+    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
+  ];
+  const size = (...paths: string[]) => JSON.parse(runDetector(t, paths, graph).job_inputs).size;
+  const grpc = 'packages/grpc/lib/src/sentry_grpc_interceptor.dart';
+  assert.deepEqual(size(grpc), []);
+  assert.deepEqual(size(grpc, 'packages/flutter/example/android/build.gradle'), ['android']);
+  assert.deepEqual(size(grpc, 'packages/flutter/example/ios/Runner/AppDelegate.swift'), ['ios']);
+  assert.deepEqual(size('packages/dio/lib/client.dart'), ['android', 'ios']);
+  assert.deepEqual(size('packages/file/lib/file.dart'), ['android', 'ios']);
+  assert.deepEqual(size('packages/flutter/example/assets/logo.png'), ['android', 'ios']);
+  assert.deepEqual(size('packages/flutter/microbenchmarks/lib/bench.dart', 'packages/flutter/example/macos/Runner/main.swift'), []);
+});
+
+test('size builds retain coverage for missing owners and removed manifests', t => {
+  const graph = [
+    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
+    { name: 'sentry_grpc', location: 'packages/grpc', dependents: [] },
+  ];
+  for (const [path, removed] of [['packages/new/lib/plugin.dart', false], ['packages/grpc/pubspec.yaml', true]] as const) {
+    const outputs = runDetector(t, [path], graph, 'pull_request', removed);
+    assert.deepEqual(JSON.parse(outputs.job_inputs).size, ['android', 'ios']);
+  }
+});
+
+test('PR size jobs reuse the CI plan and main pushes retain standalone builds', t => {
+  const caller = workflow('ci').jobs.size;
+  const size = workflow('size-analysis');
+  assert.equal(caller.needs, 'changes');
+  assert.equal(caller.uses, './.github/workflows/size-analysis.yml');
+  assert.ok(caller.if.includes("github.event_name == 'pull_request'"));
+  assert.ok(caller.if.includes('job_inputs).size[0] != null'));
+  assert.deepEqual(Object.keys(size.on).sort(), ['push', 'workflow_call']);
+  assert.deepEqual(size.on.push.branches, ['main']);
+  assert.deepEqual(Object.keys(size.jobs).sort(), ['android', 'ios']);
+  for (const platform of ['android', 'ios']) {
+    assert.ok(caller.with[platform].includes(".size, '" + platform + "')"));
+    assert.equal(size.jobs[platform].if, "github.event_name == 'push' || inputs." + platform);
+  }
+  const routes = (...files: string[]) => runDetector(t, files, []);
   const tests = ['packages/dio/test/client_test.dart', 'packages/dart/test_resources/error.txt'];
-  assert.ok(tests.every(file => !matchesWorkflowPaths(paths, file)));
-  assert.ok(matchesWorkflowPaths(paths, 'packages/flutter/android/build.gradle'));
-  assert.deepEqual(size(...tests), size());
-  assert.deepEqual(size(...tests, 'packages/flutter/android/build.gradle'), size('packages/flutter/android/build.gradle'));
-  for (const path of ['.github/workflows/size-analysis.yml', '.github/actions/size-analysis-setup/action.yml']) {
-    assert.equal(size(...tests, path).android, 'true');
-    assert.equal(size(...tests, path).cocoa, 'true');
+  assert.deepEqual(JSON.parse(routes(...tests).job_inputs).size, []);
+  for (const file of ['.github/workflows/size-analysis.yml', '.github/actions/size-analysis-setup/action.yml', 'metrics/flutter.properties']) {
+    const outputs = routes(...tests, file);
+    assert.deepEqual(JSON.parse(outputs.job_inputs).size, ['android', 'ios']);
+    if (file !== 'metrics/flutter.properties') assert.equal(outputs.plan, routes(...tests).plan);
   }
 });
 
@@ -155,7 +196,8 @@ test('workflow edits enable their own platforms without broadening another workf
   const sdk = 'packages/flutter/android/build.gradle';
   const inputs = (file: string) => {
     const outputs = runDetector(t, [sdk, paths(file)], packages);
-    return JSON.parse(outputs.job_inputs);
+    const { minimum, integration, api_reports } = JSON.parse(outputs.job_inputs);
+    return { minimum, integration, api_reports };
   };
   assert.deepEqual(inputs('min_version_test'), {
     minimum: ['android', 'cocoa', 'web'], integration: ['android'], api_reports: true,
@@ -199,7 +241,10 @@ test('Flutter unit tests retain desktop and browser coverage without mobile buil
 test('shared test helpers and unknown package tests retain full coverage', t => {
   const full = runDetector(t, [], [], 'push');
   for (const path of ['packages/_sentry_testing/lib/fixture.dart', 'packages/new/test/example_test.dart']) {
-    assert.deepEqual(runDetector(t, [path, 'packages/dio/test/client_test.dart'], []), full);
+    const outputs = runDetector(t, [path, 'packages/dio/test/client_test.dart'], []);
+    assert.equal(outputs.plan, full.plan);
+    assert.equal(outputs.analysis_matrix, full.analysis_matrix);
+    assert.deepEqual(JSON.parse(outputs.job_inputs).size, ['android', 'ios']);
   }
 });
 
@@ -307,16 +352,16 @@ test('adding or removing a platform import keeps downstream platform coverage', 
   assert.equal(isCoreImplementation([file], pure, web, cwd), false);
 });
 
-function runDetector(t: import('node:test').TestContext, files: string[], packages: object[], event = 'pull_request', packagePlan = true) {
+function runDetector(t: import('node:test').TestContext, files: string[], packages: object[], event = 'pull_request', removedManifest = false) {
   const dir = mkdtempSync(join(tmpdir(), 'ci-plan-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'ci-paths'), files.join('\0') + '\0');
   writeFileSync(join(dir, 'packages.json'), JSON.stringify(packages));
-  writeFileSync(join(dir, 'removed-manifests'), '');
+  writeFileSync(join(dir, 'removed-manifests'), removedManifest ? 'packages/old/pubspec.yaml\0' : '');
 
   const output = join(dir, 'output');
   execFileSync(process.execPath, ['.github/scripts/detect-changes.ts'], {
-    env: { ...process.env, EVENT: event, PACKAGE_PLAN: String(packagePlan), RUNNER_TEMP: dir,
+    env: { ...process.env, EVENT: event, RUNNER_TEMP: dir,
       BASE: 'HEAD', HEAD: 'HEAD', GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary') },
   });
   return Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map(line => {
@@ -324,6 +369,34 @@ function runDetector(t: import('node:test').TestContext, files: string[], packag
     return [line.slice(0, equals), line.slice(equals + 1)];
   }));
 }
+
+test('implementation changes analyze the affected packages and the workspaces containing their examples', t => {
+  const graph = [
+    { name: 'sentry_grpc', location: 'packages/grpc', dependents: ['grpc_example'] },
+    { name: 'grpc_example', location: 'packages/grpc/example/grpc5', dependents: [] },
+    { name: 'sentry_dio', location: 'packages/dio', dependents: ['bridge'] },
+    { name: 'bridge', location: 'packages/logging', dependents: ['sentry_flutter_example'] },
+    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
+  ];
+  const rows = (...files: string[]) => JSON.parse(runDetector(t, files, graph).analysis_matrix).include.map((r: { name: string }) => r.name);
+  const grpc = 'packages/grpc/lib/src/sentry_grpc_interceptor.dart';
+  assert.deepEqual(rows(grpc), ['grpc']);
+  assert.deepEqual(rows('packages/dio/lib/src/client.dart'), ['dio', 'flutter', 'logging']);
+  assert.deepEqual(rows(grpc, 'packages/dio/test/client_test.dart'), ['dio', 'grpc']);
+});
+
+test('native edits in a mixed PR do not add unrelated Dart analysis rows', t => {
+  const graph = [
+    { name: 'sentry_grpc', location: 'packages/grpc', dependents: [] },
+    { name: 'sentry_flutter', location: 'packages/flutter', dependents: ['sentry_webview_flutter', 'sentry_flutter_example'] },
+    { name: 'sentry_webview_flutter', location: 'packages/sentry_webview_flutter', dependents: [] },
+    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
+  ];
+  const grpc = 'packages/grpc/lib/src/client.dart';
+  const rows = (...files: string[]) => JSON.parse(runDetector(t, files, graph).analysis_matrix).include.map((r: { name: string }) => r.name);
+  assert.deepEqual(rows(grpc, 'packages/flutter/android/build.gradle'), ['grpc']);
+  assert.deepEqual(rows(grpc, 'packages/flutter/example/lib/main.dart'), ['flutter', 'grpc']);
+});
 
 test('a README in another package adds pana without selecting its tests or dependents', t => {
   const packages = [
@@ -407,7 +480,10 @@ test('the analysis workflow uses the selected matrix and keeps API reports and t
 test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
   const files = ['packages/flutter/example/android/app/build.gradle'];
   const packages = [{ name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] }];
-  assert.deepEqual(runDetector(t, files, packages), runDetector(t, files, packages, 'push'));
+  const pr = runDetector(t, files, packages);
+  const push = runDetector(t, files, packages, 'push');
+  assert.deepEqual({ ...pr, job_inputs: push.job_inputs }, push);
+  assert.deepEqual(JSON.parse(pr.job_inputs).size, ['android']);
 });
 
 test('the dispatcher covers every publishable package and classifies every PR workflow', () => {
@@ -419,7 +495,7 @@ test('the dispatcher covers every publishable package and classifies every PR wo
     .map(path => basename(dirname(path)))
     .map(dir => dir === 'sentry_webview_flutter' ? 'webview' : dir);
   const beta = packages.filter(id => id !== 'webview').map(id => id + '_beta');
-  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, ...beta, 'integration', 'dart_e2e', 'pana', 'preview'].sort());
+  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, ...beta, 'integration', 'dart_e2e', 'pana', 'size', 'preview'].sort());
 
   for (const id of packages) {
     assert.ok(jobs[id].if.includes("'" + id + "'"), id);
@@ -436,7 +512,7 @@ test('the dispatcher covers every publishable package and classifies every PR wo
       return Object.hasOwn(events, 'pull_request') || Object.hasOwn(events, 'pull_request_target');
     });
   assert.deepEqual(standalone.sort(), ['changelog-preview', 'changes-in-high-risk-code', 'ci', 'native-bump-recheck',
-    'pr-classifiers', 'pr-title', 'size-analysis', 'testflight']);
+    'pr-classifiers', 'pr-title', 'testflight']);
 });
 
 test('the reduced Flutter matrix keeps the stable Linux job and both Dart channels', () => {

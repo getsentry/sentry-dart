@@ -16,8 +16,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/detect-changes.yml
-    with:
-      package-plan: true
 
   validation:
     uses: ./.github/workflows/ci-scripts.yml
@@ -271,6 +269,16 @@ jobs:
     with:
       package: ${{ matrix.package }}
       sdk: ${{ matrix.sdk }}
+
+  size:
+    needs: changes
+    if: github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.job_inputs).size[0] != null
+    uses: ./.github/workflows/size-analysis.yml
+    with:
+      android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).size, 'android') }}
+      ios: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).size, 'ios') }}
+    secrets:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
   preview:
     name: CI preview

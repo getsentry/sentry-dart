@@ -21,7 +21,7 @@ const workflowJobs = new Map<string, string[]>([
   ['.github/actions/flutter-test/action.yml', flutterTests],
 ]);
 
-// Size analysis calls the same detector independently of the package planner.
+// Size workflow changes select mobile builds without expanding SDK test coverage.
 export function isSizeInput(path: string) {
   return path === '.github/workflows/size-analysis.yml' || path.startsWith('.github/actions/size-analysis-setup/');
 }
