@@ -3018,6 +3018,203 @@ final class $SentryAndroidOptions$Type$
   String get signature => r'Lio/sentry/android/core/SentryAndroidOptions;';
 }
 
+/// from: `io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration`
+extension type InternalSentrySdk$OptionsAndServicesConfiguration._(
+  jni$_.JObject _$this
+)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'io/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<InternalSentrySdk$OptionsAndServicesConfiguration>
+  type = $InternalSentrySdk$OptionsAndServicesConfiguration$Type$();
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<
+    core$_.int,
+    $InternalSentrySdk$OptionsAndServicesConfiguration
+  >
+  _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(0, descriptor.address, args.address),
+    );
+  }
+
+  static final jni$_.Pointer<
+    jni$_.NativeFunction<
+      jni$_.JObjectPtr Function(jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)
+    >
+  >
+  _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d ==
+          r'configure(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V') {
+        _$impls[$p]!.configure(
+          ($a![0] as SentryAndroidOptions),
+          ($a![1] as InternalServices$$HybridSdkServices),
+        );
+        return jni$_.nullptr;
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn(
+    jni$_.JImplementer implementer,
+    $InternalSentrySdk$OptionsAndServicesConfiguration $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(
+      r'io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration',
+      $p,
+      _$invokePointer,
+      [
+        if ($impl.configure$async)
+          r'configure(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V',
+      ],
+    );
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory InternalSentrySdk$OptionsAndServicesConfiguration.implement(
+    $InternalSentrySdk$OptionsAndServicesConfiguration $impl,
+  ) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<InternalSentrySdk$OptionsAndServicesConfiguration>();
+  }
+}
+
+extension InternalSentrySdk$OptionsAndServicesConfiguration$$Methods
+    on InternalSentrySdk$OptionsAndServicesConfiguration {
+  static final _id_configure = InternalSentrySdk$OptionsAndServicesConfiguration
+      ._class
+      .instanceMethodId(
+        r'configure',
+        r'(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V',
+      );
+
+  static final _configure =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public abstract void configure(io.sentry.android.core.SentryAndroidOptions sentryAndroidOptions, io.sentry.internal.InternalServices$HybridSdkServices hybridSdkServices)`
+  void configure(
+    SentryAndroidOptions sentryAndroidOptions,
+    InternalServices$$HybridSdkServices hybridSdkServices,
+  ) {
+    final _$$selfRef = reference;
+    final _$sentryAndroidOptions = sentryAndroidOptions.reference;
+    final _$hybridSdkServices = hybridSdkServices.reference;
+    _configure(
+      _$$selfRef.pointer,
+      _id_configure.pointer,
+      _$sentryAndroidOptions.pointer,
+      _$hybridSdkServices.pointer,
+    ).check();
+  }
+}
+
+abstract base mixin class $InternalSentrySdk$OptionsAndServicesConfiguration {
+  factory $InternalSentrySdk$OptionsAndServicesConfiguration({
+    required void Function(
+      SentryAndroidOptions sentryAndroidOptions,
+      InternalServices$$HybridSdkServices hybridSdkServices,
+    )
+    configure,
+    core$_.bool configure$async,
+  }) = _$InternalSentrySdk$OptionsAndServicesConfiguration;
+
+  void configure(
+    SentryAndroidOptions sentryAndroidOptions,
+    InternalServices$$HybridSdkServices hybridSdkServices,
+  );
+  core$_.bool get configure$async => false;
+}
+
+final class _$InternalSentrySdk$OptionsAndServicesConfiguration
+    with $InternalSentrySdk$OptionsAndServicesConfiguration {
+  _$InternalSentrySdk$OptionsAndServicesConfiguration({
+    required void Function(
+      SentryAndroidOptions sentryAndroidOptions,
+      InternalServices$$HybridSdkServices hybridSdkServices,
+    )
+    configure,
+    this.configure$async = false,
+  }) : _configure = configure;
+
+  final void Function(
+    SentryAndroidOptions sentryAndroidOptions,
+    InternalServices$$HybridSdkServices hybridSdkServices,
+  )
+  _configure;
+  final core$_.bool configure$async;
+
+  void configure(
+    SentryAndroidOptions sentryAndroidOptions,
+    InternalServices$$HybridSdkServices hybridSdkServices,
+  ) {
+    return _configure(sentryAndroidOptions, hybridSdkServices);
+  }
+}
+
+final class $InternalSentrySdk$OptionsAndServicesConfiguration$Type$
+    extends jni$_.JType<InternalSentrySdk$OptionsAndServicesConfiguration> {
+  @jni$_.internal
+  const $InternalSentrySdk$OptionsAndServicesConfiguration$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration;';
+}
+
 /// from: `io.sentry.android.core.InternalSentrySdk`
 extension type InternalSentrySdk._(jni$_.JObject _$this)
     implements jni$_.JObject {
@@ -3053,6 +3250,89 @@ extension type InternalSentrySdk._(jni$_.JObject _$this)
       _$$classRef.pointer,
       _id_new$.pointer,
     ).object<InternalSentrySdk>();
+  }
+
+  static final _id_init = _class.staticMethodId(
+    r'init',
+    r'(Landroid/content/Context;Lio/sentry/ILogger;Lio/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration;)V',
+  );
+
+  static final _init =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public void init(android.content.Context context, io.sentry.ILogger iLogger, io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration optionsAndServicesConfiguration)`
+  static void init(
+    Context context,
+    ILogger iLogger,
+    InternalSentrySdk$OptionsAndServicesConfiguration
+    optionsAndServicesConfiguration,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$context = context.reference;
+    final _$iLogger = iLogger.reference;
+    final _$optionsAndServicesConfiguration =
+        optionsAndServicesConfiguration.reference;
+    _init(
+      _$$classRef.pointer,
+      _id_init.pointer,
+      _$context.pointer,
+      _$iLogger.pointer,
+      _$optionsAndServicesConfiguration.pointer,
+    ).check();
+  }
+
+  static final _id_get$internalServices = _class.staticMethodId(
+    r'getInternalServices',
+    r'()Lio/sentry/internal/InternalServices;',
+  );
+
+  static final _get$internalServices =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public io.sentry.internal.InternalServices getInternalServices()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static InternalServices? get internalServices {
+    final _$$classRef = _class.reference;
+    return _get$internalServices(
+      _$$classRef.pointer,
+      _id_get$internalServices.pointer,
+    ).object<InternalServices?>();
   }
 
   static final _id_get$currentScope = _class.staticMethodId(
@@ -8337,10 +8617,64 @@ extension type Sentry._(jni$_.JObject _$this) implements jni$_.JObject {
 
   static final _id_init$4 = _class.staticMethodId(
     r'init',
-    r'(Lio/sentry/Sentry$OptionsConfiguration;)V',
+    r'(Lio/sentry/OptionsContainer;Lio/sentry/Sentry$OptionsConfiguration;Lio/sentry/internal/InternalServices$Builder;Z)V',
   );
 
   static final _init$4 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Int32,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallStaticVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              core$_.int,
+            )
+          >();
+
+  /// from: `static public void init(io.sentry.OptionsContainer<T> optionsContainer, io.sentry.Sentry$OptionsConfiguration<T> optionsConfiguration, io.sentry.internal.InternalServices$Builder builder, boolean z)`
+  static void init$4<$T extends jni$_.JObject?>(
+    OptionsContainer optionsContainer,
+    Sentry$OptionsConfiguration<$T?> optionsConfiguration,
+    InternalServices$$Builder builder,
+    core$_.bool z,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$optionsContainer = optionsContainer.reference;
+    final _$optionsConfiguration = optionsConfiguration.reference;
+    final _$builder = builder.reference;
+    _init$4(
+      _$$classRef.pointer,
+      _id_init$4.pointer,
+      _$optionsContainer.pointer,
+      _$optionsConfiguration.pointer,
+      _$builder.pointer,
+      z ? 1 : 0,
+    ).check();
+  }
+
+  static final _id_init$5 = _class.staticMethodId(
+    r'init',
+    r'(Lio/sentry/Sentry$OptionsConfiguration;)V',
+  );
+
+  static final _init$5 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JThrowablePtr Function(
@@ -8359,24 +8693,24 @@ extension type Sentry._(jni$_.JObject _$this) implements jni$_.JObject {
           >();
 
   /// from: `static public void init(io.sentry.Sentry$OptionsConfiguration<io.sentry.SentryOptions> optionsConfiguration)`
-  static void init$4(
+  static void init$5(
     Sentry$OptionsConfiguration<SentryOptions?> optionsConfiguration,
   ) {
     final _$$classRef = _class.reference;
     final _$optionsConfiguration = optionsConfiguration.reference;
-    _init$4(
+    _init$5(
       _$$classRef.pointer,
-      _id_init$4.pointer,
+      _id_init$5.pointer,
       _$optionsConfiguration.pointer,
     ).check();
   }
 
-  static final _id_init$5 = _class.staticMethodId(
+  static final _id_init$6 = _class.staticMethodId(
     r'init',
     r'(Lio/sentry/Sentry$OptionsConfiguration;Z)V',
   );
 
-  static final _init$5 =
+  static final _init$6 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JThrowablePtr Function(
@@ -8396,26 +8730,26 @@ extension type Sentry._(jni$_.JObject _$this) implements jni$_.JObject {
           >();
 
   /// from: `static public void init(io.sentry.Sentry$OptionsConfiguration<io.sentry.SentryOptions> optionsConfiguration, boolean z)`
-  static void init$5(
+  static void init$6(
     Sentry$OptionsConfiguration<SentryOptions?> optionsConfiguration,
     core$_.bool z,
   ) {
     final _$$classRef = _class.reference;
     final _$optionsConfiguration = optionsConfiguration.reference;
-    _init$5(
+    _init$6(
       _$$classRef.pointer,
-      _id_init$5.pointer,
+      _id_init$6.pointer,
       _$optionsConfiguration.pointer,
       z ? 1 : 0,
     ).check();
   }
 
-  static final _id_init$6 = _class.staticMethodId(
+  static final _id_init$7 = _class.staticMethodId(
     r'init',
     r'(Lio/sentry/SentryOptions;)V',
   );
 
-  static final _init$6 =
+  static final _init$7 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JThrowablePtr Function(
@@ -8434,12 +8768,12 @@ extension type Sentry._(jni$_.JObject _$this) implements jni$_.JObject {
           >();
 
   /// from: `static public void init(io.sentry.SentryOptions sentryOptions)`
-  static void init$6(SentryOptions sentryOptions) {
+  static void init$7(SentryOptions sentryOptions) {
     final _$$classRef = _class.reference;
     final _$sentryOptions = sentryOptions.reference;
-    _init$6(
+    _init$7(
       _$$classRef.pointer,
-      _id_init$6.pointer,
+      _id_init$7.pointer,
       _$sentryOptions.pointer,
     ).check();
   }
@@ -41253,6 +41587,25 @@ final class $SentryEvent$Type$ extends jni$_.JType<SentryEvent> {
   String get signature => r'Lio/sentry/SentryEvent;';
 }
 
+/// from: `io.sentry.internal.InternalServices`
+///
+/// WARNING: InternalServices is a stub. To generate bindings for this class, include
+/// io.sentry.internal.InternalServices in your config's classes list.
+///
+extension type InternalServices._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<InternalServices> type = $InternalServices$Type$();
+}
+
+final class $InternalServices$Type$ extends jni$_.JType<InternalServices> {
+  @jni$_.internal
+  const $InternalServices$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/internal/InternalServices;';
+}
+
 /// from: `io.sentry.IScope`
 ///
 /// WARNING: IScope is a stub. To generate bindings for this class, include
@@ -41287,6 +41640,28 @@ final class $Enum$Type$ extends jni$_.JType<Enum> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Enum;';
+}
+
+/// from: `io.sentry.internal.InternalServices$HybridSdkServices`
+///
+/// WARNING: InternalServices$$HybridSdkServices is a stub. To generate bindings for this class, include
+/// io.sentry.internal.InternalServices$HybridSdkServices in your config's classes list.
+///
+extension type InternalServices$$HybridSdkServices._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<InternalServices$$HybridSdkServices> type =
+      $InternalServices$$HybridSdkServices$Type$();
+}
+
+final class $InternalServices$$HybridSdkServices$Type$
+    extends jni$_.JType<InternalServices$$HybridSdkServices> {
+  @jni$_.internal
+  const $InternalServices$$HybridSdkServices$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/sentry/internal/InternalServices$HybridSdkServices;';
 }
 
 /// from: `io.sentry.transport.ICurrentDateProvider`
@@ -41903,6 +42278,27 @@ final class $OptionsContainer$Type$ extends jni$_.JType<OptionsContainer> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/OptionsContainer;';
+}
+
+/// from: `io.sentry.internal.InternalServices$Builder`
+///
+/// WARNING: InternalServices$$Builder is a stub. To generate bindings for this class, include
+/// io.sentry.internal.InternalServices$Builder in your config's classes list.
+///
+extension type InternalServices$$Builder._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<InternalServices$$Builder> type =
+      $InternalServices$$Builder$Type$();
+}
+
+final class $InternalServices$$Builder$Type$
+    extends jni$_.JType<InternalServices$$Builder> {
+  @jni$_.internal
+  const $InternalServices$$Builder$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/internal/InternalServices$Builder;';
 }
 
 /// from: `io.sentry.ScopeCallback`
