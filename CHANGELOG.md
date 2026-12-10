@@ -1,5 +1,87 @@
 # Changelog
 
+## 10.8.0
+
+### Features
+
+#### Flutter
+
+- Add experimental continuous profiling for Flutter on iOS and macOS. Set `options.profiling.sessionSampleRate` in `SentryFlutter.init`, then start and stop the profiler around the work you want to measure. See the [profiling guide](https://github.com/getsentry/sentry-dart/blob/main/packages/flutter/README.md#continuous-profiling-on-ios-and-macos-experimental) for app startup profiling and release symbols. by @buenaflor in [#4203](https://github.com/getsentry/sentry-dart/pull/4203)
+  ```dart
+  await SentryFlutter.init((options) {
+    options.dsn = 'YOUR_DSN';
+    options.profiling.sessionSampleRate = 1.0; // Use 0.1 to sample 10% of sessions.
+  });
+  
+  await SentryFlutter.startProfiler();
+  try {
+    await loadDashboard(); // Your app's work.
+  } finally {
+    await SentryFlutter.stopProfiler();
+  }
+  ```
+- Continue Flutter traces into `webview_flutter` page loads on Android, iOS, and macOS. Run `flutter pub add sentry_webview_flutter`, enable tracing in Flutter and on the page, and replace `checkout.example.com` with your trusted host. by @buenaflor in [#4223](https://github.com/getsentry/sentry-dart/pull/4223)
+  ```dart
+  const host = 'checkout.example.com';
+  await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+  await SentryWebViewTracing.addTracePropagation(controller, allowedHosts: [host]);
+  await controller.loadRequest(Uri.https(host, '/'));
+  ```
+
+#### Dart Plugin
+
+- Deobfuscate Java and Kotlin frames on Android without the Sentry Android Gradle Plugin by @lucas-zimerman and @buenaflor in [#4229](https://github.com/getsentry/sentry-dart/pull/4229)
+  - Requires [Sentry Dart Plugin](https://github.com/getsentry/sentry-dart-plugin) 3.7.0 or newer. Run `dart run sentry_dart_plugin` after your release build as usual. No extra build step or configuration is needed.
+  - The SDK reports a ProGuard UUID derived from the map ID that R8 writes into your app, and the plugin uploads each `mapping.txt` under the same UUID.
+  - If you set `SentryFlutterOptions.proguardUuid`, the SDK keeps reporting it. Set the plugin's `proguard_uuid` to the same value, plus `proguard_mapping_path` if your build has several mappings.
+  - If you use the Sentry Android Gradle Plugin, the SDK keeps reporting its UUID.
+
+### Fixes
+
+#### Replay
+
+- Resume iOS capture after a missing frame by @buenaflor with @sentry-junior in [#4258](https://github.com/getsentry/sentry-dart/pull/4258)
+- Close worker spawned after stop by @buenaflor in [#4185](https://github.com/getsentry/sentry-dart/pull/4185)
+- Avoid TypeError when closed during init by @buenaflor with @sentry-junior in [#4248](https://github.com/getsentry/sentry-dart/pull/4248)
+
+#### Other
+
+- Fix a crash in `vkDestroyFramebuffer` on Android after the Activity is destroyed. Engine teardown now waits up to one second for the SDK's worker isolates to exit. by @buenaflor in [#4186](https://github.com/getsentry/sentry-dart/pull/4186)
+- (dart) Handle missing formatted in SentryMessage.fromJson by @buenaflor with @sentry-junior in [#4246](https://github.com/getsentry/sentry-dart/pull/4246)
+- (flutter) Flush telemetry on inactive and paused by @buenaflor with @sentry-junior in [#4271](https://github.com/getsentry/sentry-dart/pull/4271)
+- (http) Keep explicit port in sanitized URLs by @buenaflor in [#4280](https://github.com/getsentry/sentry-dart/pull/4280)
+- (ios) Add missing nullability annotations to SentryFlutterReplayScreenshotProvider.h by @VectoDE in [#4234](https://github.com/getsentry/sentry-dart/pull/4234)
+- (link) Don't block responses on event capture by @buenaflor with @sentry-junior in [#4247](https://github.com/getsentry/sentry-dart/pull/4247)
+- (logs) Don't assert on templates without placeholders by @buenaflor with @sentry-junior in [#4245](https://github.com/getsentry/sentry-dart/pull/4245)
+- (web) Strip query and hash from JS error URLs by @buenaflor in [#4279](https://github.com/getsentry/sentry-dart/pull/4279)
+
+### Dependencies
+
+- Bump Android SDK from v8.66.0 to v8.68.0 ([#4254](https://github.com/getsentry/sentry-dart/pull/4254), [#4290](https://github.com/getsentry/sentry-dart/pull/4290))
+  - [changelog](https://github.com/getsentry/sentry-java/blob/main/CHANGELOG.md#8680)
+  - [diff](https://github.com/getsentry/sentry-java/compare/8.66.0...8.68.0)
+- Bump Cocoa SDK from v9.36.0 to v9.37.0 ([#4261](https://github.com/getsentry/sentry-dart/pull/4261), [#4289](https://github.com/getsentry/sentry-dart/pull/4289))
+  - [changelog](https://github.com/getsentry/sentry-cocoa/releases/tag/9.37.0)
+  - [diff](https://github.com/getsentry/sentry-cocoa/compare/9.36.0...9.37.0)
+- Bump JavaScript SDK from v11.17.0 to v11.23.0 ([#4238](https://github.com/getsentry/sentry-dart/pull/4238), [#4274](https://github.com/getsentry/sentry-dart/pull/4274))
+  - [changelog](https://github.com/getsentry/sentry-javascript/blob/develop/CHANGELOG.md#11230)
+  - [diff](https://github.com/getsentry/sentry-javascript/compare/11.17.0...11.23.0)
+- Bump Native SDK from v0.17.7 to v0.17.8 ([#4291](https://github.com/getsentry/sentry-dart/pull/4291))
+  - [changelog](https://github.com/getsentry/sentry-native/blob/master/CHANGELOG.md#0178)
+  - [diff](https://github.com/getsentry/sentry-native/compare/0.17.7...0.17.8)
+
+### Internal Changes
+
+- (craft) Add sentry_webview_flutter to registry target by @buenaflor with @sentry-junior in [#4257](https://github.com/getsentry/sentry-dart/pull/4257)
+- (flutter) Ignore handler setup in profiler test by @buenaflor with @sentry-junior in [#4259](https://github.com/getsentry/sentry-dart/pull/4259)
+- (replay) Cover network detail leak on Android and Cocoa by @buenaflor with @sentry-junior in [#4241](https://github.com/getsentry/sentry-dart/pull/4241)
+- (skills) Fix @internal note in review skill by @buenaflor with @sentry-junior in [#4249](https://github.com/getsentry/sentry-dart/pull/4249)
+- (warden) Tune review turns, bumps, and reporting by @buenaflor with @sentry-junior in [#4275](https://github.com/getsentry/sentry-dart/pull/4275)
+- Install unzip on Windows runners by @buenaflor with @sentry-junior in [#4296](https://github.com/getsentry/sentry-dart/pull/4296)
+- Preview required checks by @buenaflor in [#4260](https://github.com/getsentry/sentry-dart/pull/4260)
+- Add PR title scope guidance by @buenaflor with @sentry-junior in [#4269](https://github.com/getsentry/sentry-dart/pull/4269)
+- Remove dead diagram and format workflows by @buenaflor with @sentry-junior in [#4242](https://github.com/getsentry/sentry-dart/pull/4242)
+
 ## 10.8.0-beta.2
 
 ### Fixes
