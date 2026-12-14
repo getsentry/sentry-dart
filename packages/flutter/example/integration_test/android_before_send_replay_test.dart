@@ -10,6 +10,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sentry_flutter/src/native/java/binding.dart' as native;
 import 'package:sentry_flutter/src/native/java/sentry_native_java.dart';
 
+import 'android_test_binding.dart' as test_native;
+
 /// Verifies on Android that the beforeSendReplay callback replaces
 /// sentry-java's masking options with Flutter's privacy options.
 void main() {
@@ -60,9 +62,9 @@ class Fixture {
   /// Runs the callback on a recording whose options event comes after
   /// another event, as sentry-java orders it.
   void runCallback({int segmentId = 0}) {
-    final otherEvent = native.RRWebSpanEvent();
+    final otherEvent = test_native.RRWebSpanEvent();
     final events = JArrayList<native.RRWebEvent?>()
-      ..add(otherEvent)
+      ..add(otherEvent as native.RRWebEvent)
       ..add(_optionsEvent);
     final recording = native.ReplayRecording()..payload = events;
     final hint = native.Hint()..replayRecording = recording;
