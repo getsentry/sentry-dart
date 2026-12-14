@@ -386,6 +386,14 @@ void main() {
     expect(r.sessionSampleRate, isNotNull);
     expect(r.onErrorSampleRate, isNotNull);
     expect(r.isTrackConfiguration, isFalse);
+    expect(
+      r.sdkVersion?.name.toDartString(),
+      Sentry.currentHub.options.sdk.name,
+    );
+    expect(
+      r.sdkVersion?.version.toDartString(),
+      Sentry.currentHub.options.sdk.version,
+    );
 
     expect(
       androidOptions.proguardUuid?.toDartString(),
