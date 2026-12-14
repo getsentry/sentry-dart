@@ -1,11 +1,11 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Regenerates the public API reports of the packages that .craft.yml publishes
 # to pub.dev, with the dart_apitool version locked in tool/api. CI fails when
 # the committed reports are stale.
 #
 # Needs jq and the Flutter SDK from .fvmrc on PATH, for example:
 #   fvm exec ./scripts/update-api.sh
-set -eu
+set -euo pipefail
 
 script_dir=$(dirname "$0")
 repo_root=$(cd "$script_dir/.." && pwd)
