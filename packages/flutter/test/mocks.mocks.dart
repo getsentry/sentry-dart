@@ -1322,6 +1322,14 @@ class MockSentryNativeBinding extends _i1.Mock
           as bool);
 
   @override
+  List<String> get proguardUuids =>
+      (super.noSuchMethod(
+            Invocation.getter(#proguardUuids),
+            returnValue: <String>[],
+          )
+          as List<String>);
+
+  @override
   bool get supportsReplay =>
       (super.noSuchMethod(
             Invocation.getter(#supportsReplay),

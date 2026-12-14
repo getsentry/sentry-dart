@@ -131,24 +131,28 @@ class AndroidPlatformExceptionEventProcessor implements EventProcessor {
       ...?event.threads,
       if (_options.attachThreads) ...jvmThreads,
     ];
-    _addProguardImage(event);
+    _addProguardImages(event);
     return event;
   }
 
   /// The Android SDK only attaches the proguard image to the events it
   /// captures itself. Without it, the Java frames parsed here can't be
   /// deobfuscated.
-  void _addProguardImage(SentryEvent event) {
-    final uuid = _native?.proguardUuid;
-    if (uuid == null) {
+  void _addProguardImages(SentryEvent event) {
+    final uuids = _native?.proguardUuids ?? const <String>[];
+    if (uuids.isEmpty) {
       return;
     }
     final debugMeta = event.debugMeta ?? DebugMeta();
-    final hasImage = debugMeta.images.any(
-      (image) => image.type == _proguardImageType && image.uuid == uuid,
-    );
-    if (!hasImage) {
-      debugMeta.addDebugImage(DebugImage(type: _proguardImageType, uuid: uuid));
+    for (final uuid in uuids) {
+      final hasImage = debugMeta.images.any(
+        (image) => image.type == _proguardImageType && image.uuid == uuid,
+      );
+      if (!hasImage) {
+        debugMeta.addDebugImage(
+          DebugImage(type: _proguardImageType, uuid: uuid),
+        );
+      }
     }
     event.debugMeta = debugMeta;
   }

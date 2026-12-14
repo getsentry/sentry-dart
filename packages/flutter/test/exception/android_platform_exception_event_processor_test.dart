@@ -191,7 +191,7 @@ void main() {
 
     group('when native SDK has a proguard UUID', () {
       setUp(() {
-        when(fixture.native.proguardUuid).thenReturn(proguardUuid);
+        when(fixture.native.proguardUuids).thenReturn([proguardUuid]);
       });
 
       test('adds a proguard debug image', () async {
@@ -251,9 +251,30 @@ void main() {
     });
 
     test(
+      'adds a proguard debug image for each of several native UUIDs',
+      () async {
+        when(
+          fixture.native.proguardUuids,
+        ).thenReturn([proguardUuid, otherProguardUuid]);
+
+        final event = await fixture.processor.apply(
+          fixture.eventWithPlatformStackTrace,
+          Hint(),
+        );
+
+        final images = event!.debugMeta!.images;
+        expect(images.map((image) => image.type), ['proguard', 'proguard']);
+        expect(images.map((image) => image.uuid), [
+          proguardUuid,
+          otherProguardUuid,
+        ]);
+      },
+    );
+
+    test(
       'does not add a proguard debug image if native SDK has no proguard UUID',
       () async {
-        when(fixture.native.proguardUuid).thenReturn(null);
+        when(fixture.native.proguardUuids).thenReturn([]);
 
         final event = await fixture.processor.apply(
           fixture.eventWithPlatformStackTrace,
@@ -267,6 +288,7 @@ void main() {
 }
 
 const proguardUuid = 'c3bd4245-1865-372f-9919-87061e189470';
+const otherProguardUuid = '7b3a7c9e-2c3f-3a8d-8f5e-1d2b4c6a8e0f';
 
 class Fixture {
   late AndroidPlatformExceptionEventProcessor processor =
@@ -321,7 +343,7 @@ class Fixture {
   SentryFlutterOptions options = defaultTestOptions()..attachThreads = true;
 
   Fixture() {
-    when(native.proguardUuid).thenReturn(null);
+    when(native.proguardUuids).thenReturn([]);
     withPlatformDetailsAndStackTrace.threadId = 1;
     withPlatformDetails.threadId = 1;
     withPlatformStackTrace.threadId = 1;

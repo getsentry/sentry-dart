@@ -575,7 +575,7 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
   bool? get isReplayBuffering => _binding.isReplayBuffering();
 
   @override
-  String? get proguardUuid => null;
+  List<String> get proguardUuids => const [];
 
   @override
   bool get supportsTraceSync => false;
