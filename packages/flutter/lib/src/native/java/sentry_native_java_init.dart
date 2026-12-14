@@ -73,13 +73,10 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
         try {
           using((arena) {
             final replayRecording = hint.replayRecording?..releasedBy(arena);
-            final data = replayRecording?.payload?.use((payload) {
-              final events = payload.asDart();
-              return events.isEmpty ? null : events.first;
-            })?..releasedBy(arena);
-            if (data?.isA(native.RRWebOptionsEvent.type) ?? false) {
-              final optionsEvent = data!.as(native.RRWebOptionsEvent.type)
-                ..releasedBy(arena);
+            final optionsEvent = replayRecording?.payload?.use(
+              _findOptionsEvent,
+            )?..releasedBy(arena);
+            if (optionsEvent != null) {
               final payload = optionsEvent.optionsPayload..releasedBy(arena);
               // jni 1.0.0 exposes Dart `Map` semantics via `asDart()`; the
               // `JMap` extension type no longer has `keys`/`addAll` directly.
@@ -109,6 +106,21 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
       },
     ),
   );
+}
+
+/// Returns the rrweb options event of a replay recording, or null.
+///
+/// sentry-java sorts the segment's events by timestamp, so the options event
+/// is not the first one; the meta and video events come before it.
+native.RRWebOptionsEvent? _findOptionsEvent(JList<native.RRWebEvent?> payload) {
+  for (final event in payload.asDart()) {
+    if (event == null) continue;
+    if (event.isA(native.RRWebOptionsEvent.type)) {
+      return event.as(native.RRWebOptionsEvent.type, releaseOriginal: true);
+    }
+    event.release();
+  }
+  return null;
 }
 
 /// Builds replay recorder callbacks that bridge between native replay lifecycle
