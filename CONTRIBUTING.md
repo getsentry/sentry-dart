@@ -64,7 +64,8 @@ fvm install
 ```
 
 This reads `.fvmrc` and installs the pinned Flutter version. It also creates a `.fvm/flutter_sdk`
-symlink that melos uses to resolve `dart`/`flutter` commands (via `sdkPath` in `melos.yaml`).
+symlink that melos uses to resolve `dart`/`flutter` commands (via `melos.sdkPath` in the root
+`pubspec.yaml`).
 Formatting, analysis, and binding generation use this development toolchain, including its
 bundled Dart SDK for Dart-only packages. Compatibility tests separately cover the minimum
 supported and stable/beta SDKs.
@@ -79,7 +80,10 @@ formatting changes in the same PR.
 melos bootstrap
 ```
 
-This resolves all package dependencies and configures git hooks for pre-commit checks.
+The packages form a [pub workspace](https://dart.dev/tools/pub/workspaces): the root `pubspec.yaml`
+lists them under `workspace:` and they resolve together into a single lockfile. Bootstrapping
+resolves the workspace and configures git hooks for pre-commit checks. A new package needs
+`resolution: workspace` in its `pubspec.yaml` and an entry in the root `workspace:` list.
 
 ## Project Structure
 

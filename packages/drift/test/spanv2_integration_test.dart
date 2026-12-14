@@ -8,15 +8,11 @@ import 'package:drift/native.dart';
 import 'package:sentry/sentry.dart';
 import 'package:sentry/src/telemetry/span/instrumentation/span_factory_integration.dart';
 import 'package:sentry_drift/sentry_drift.dart';
-import 'package:sqlite3/open.dart';
 import 'package:test/test.dart';
 
 import 'test_database.dart';
-import 'utils/windows_helper.dart';
 
 void main() {
-  open.overrideFor(OperatingSystem.windows, openOnWindows);
-
   group('Drift SpanV2 Integration', () {
     late Fixture fixture;
 

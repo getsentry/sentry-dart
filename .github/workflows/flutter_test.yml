@@ -135,7 +135,9 @@ jobs:
       # "unable to override package 'sentry_flutter' because its identity 'flutter' doesn't match override's identity (directory name) 'sentry_flutter'"
       - name: Rename sentry_flutter package for macOS SwiftPM
         if: matrix.target == 'macos'
-        run: mv packages/flutter packages/sentry_flutter
+        run: |
+          mv packages/flutter packages/sentry_flutter
+          sed -E -i '' 's#^(  - packages/)flutter(/|$)#\1sentry_flutter\2#' pubspec.yaml
 
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
         with:

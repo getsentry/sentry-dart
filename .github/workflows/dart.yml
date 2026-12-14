@@ -31,5 +31,5 @@ jobs:
       - name: Build example
         working-directory: packages/dart/example
         run: |
-          dart pub get
+          bash ../../../.github/scripts/pub-get-standalone.sh .
           dart compile aot-snapshot bin/example.dart

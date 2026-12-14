@@ -9,6 +9,10 @@ inputs:
     description: Whether to run tests for web
     required: false
     default: 'true'
+  overrides:
+    description: Space-separated hosted dependency overrides (name:constraint) to test against
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -18,9 +22,14 @@ runs:
       with:
         sdk: ${{ matrix.sdk }}
 
-    - run: dart pub get
+    # The job installs only the Dart SDK, which cannot resolve the Flutter
+    # members of the pub workspace, so resolve the package on its own.
+    - name: Resolve dependencies
       shell: bash
-      working-directory: ${{ inputs.directory }}
+      run: bash .github/scripts/pub-get-standalone.sh "$DIRECTORY" $OVERRIDES
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+        OVERRIDES: ${{ inputs.overrides }}
 
     - name: Test VM
       working-directory: ${{ inputs.directory }}

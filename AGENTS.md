@@ -1,6 +1,6 @@
 # Sentry Dart/Flutter SDK
 
-Melos monorepo. Each package lives in `packages/<name>/` with its own `pubspec.yaml`.
+Melos monorepo on a pub workspace. Each package lives in `packages/<name>/` with its own `pubspec.yaml`; the root `pubspec.yaml` lists every package under `workspace:` and holds the Melos config.
 
 ## Packages
 

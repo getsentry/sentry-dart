@@ -121,7 +121,7 @@ class Fixture {
   }
 
   Future<void> mount(WidgetTester tester) async {
-    SentryScreenshotWidget.onBuild((_, __) {
+    SentryScreenshotWidget.onBuild((_, _) {
       widgetBuilds++;
       return true;
     });

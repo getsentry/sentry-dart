@@ -5,6 +5,8 @@ homepage: https://docs.sentry.io/platforms/flutter/
 repository: https://github.com/getsentry/sentry-dart
 issue_tracker: https://github.com/getsentry/sentry-dart/issues
 
+resolution: workspace
+
 environment:
   sdk: '>=3.12.0 <4.0.0'
   flutter: '>=3.44.0'
