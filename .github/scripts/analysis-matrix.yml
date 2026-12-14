@@ -35,6 +35,9 @@ include:
   - name: logging
     package: packages/logging
     sdk: dart
+  - name: microbenchmarks
+    package: packages/flutter/microbenchmarks
+    sdk: flutter
   - name: sentry-webview-flutter
     package: packages/sentry_webview_flutter
     sdk: flutter

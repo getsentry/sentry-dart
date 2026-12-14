@@ -35,6 +35,8 @@ export function routeChanges(paths: string[]) {
   const jobs = new Set<string>();
   const testPackages = new Set<string>();
   const sdkPaths: string[] = [];
+  const nativeTests = new Set<string>();
+  const analysisPackages = new Set<string>();
   for (const path of paths) {
     const direct = workflowJobs.get(path);
     if (direct) {
@@ -45,12 +47,25 @@ export function routeChanges(paths: string[]) {
       jobs.add('collector');
       continue;
     }
+    if (path.startsWith('packages/flutter/microbenchmarks/')) {
+      if (!path.endsWith('.md')) analysisPackages.add('packages/flutter/microbenchmarks');
+      continue;
+    }
+    if (path.startsWith('packages/flutter/android/src/test/')) {
+      if (!path.endsWith('.md')) nativeTests.add('android');
+      continue;
+    }
+    if (path.startsWith('packages/flutter/example/ios/RunnerTests/')) {
+      if (!path.endsWith('.md')) nativeTests.add('ios');
+      continue;
+    }
     const owner = /^packages\/([^/]+)\/(?:test|test_resources)\//.exec(path)?.[1];
     if (owner && !path.endsWith('.md') && testOwners.has(owner)) {
       testPackages.add('packages/' + owner);
+      analysisPackages.add('packages/' + owner);
       continue;
     }
     sdkPaths.push(path);
   }
-  return { jobs, testPackages, sdkPaths };
+  return { jobs, testPackages, nativeTests, analysisPackages, sdkPaths };
 }

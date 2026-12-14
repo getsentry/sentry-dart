@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { globSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -9,7 +9,7 @@ import { minimatch } from 'minimatch';
 
 import { buildPlan } from './ci-plan.ts';
 import { selectJobs } from './ci-platforms.ts';
-import { analysisMatrix, classifyPaths, isCoreImplementation } from './detect-changes.ts';
+import { analysisMatrix, classifyPaths } from './detect-changes.ts';
 
 const baseline = ['changes', 'validation', 'analyze'];
 function plan(files: string[], affected: string[] = [], options: { push?: boolean; removedManifest?: boolean } = {}) {
@@ -23,11 +23,11 @@ function workflow(name: string) {
 
 test('package documentation runs only its pana job', () => {
   const result = plan(['packages/dio/README.md'], ['sentry_dio', 'sentry_flutter_example']);
-  assert.deepEqual(result, { flutter_linux_only: false, blocking: baseline, pana: [{ package: 'packages/dio', sdk: 'dart' }], integration: false, dart_e2e: false });
+  assert.deepEqual(result, { blocking: baseline, pana: [{ package: 'packages/dio', sdk: 'dart' }], integration: false, dart_e2e: false });
 });
 
 test('root README selects the baseline jobs', () => {
-  assert.deepEqual(plan(['README.md']), { flutter_linux_only: false, blocking: baseline, pana: [], integration: false, dart_e2e: false });
+  assert.deepEqual(plan(['README.md']), { blocking: baseline, pana: [], integration: false, dart_e2e: false });
 });
 
 test('standalone PR workflows leave SDK coverage unchanged', t => {
@@ -38,7 +38,7 @@ test('standalone PR workflows leave SDK coverage unchanged', t => {
   ];
   const baseline = runDetector(t, [], packages);
   const dioOnly = runDetector(t, [dio], packages);
-  for (const name of ['pr-classifiers', 'pr-title', 'changelog-preview']) {
+  for (const name of ['pr-classifiers', 'pr-title', 'changelog-preview', 'warden-non-default-branches']) {
     const path = `.github/workflows/${name}.yml`;
     assert.deepEqual(runDetector(t, [path], packages), baseline, name);
     assert.deepEqual(runDetector(t, [path, dio], packages), dioOnly, name);
@@ -50,7 +50,7 @@ test('a package test workflow runs its own jobs alongside checks for changed cod
   const packages = [{ name: 'sentry_grpc', location: 'packages/grpc', dependents: [] }];
   const outputs = runDetector(t, [dio], packages);
   assert.deepEqual(JSON.parse(outputs.plan), {
-    flutter_linux_only: false, blocking: [...baseline, 'dio'], pana: [], integration: false, dart_e2e: false,
+    blocking: [...baseline, 'dio'], pana: [], integration: false, dart_e2e: false,
   });
   assert.equal(outputs.shared, 'false');
   const grpc = 'packages/grpc/lib/src/client.dart';
@@ -65,7 +65,7 @@ test('shared test actions run every package workflow that calls them', t => {
     const uses = './.github/actions/' + action;
     const callers = Object.keys(jobs).filter(id => {
       const path = jobs[id].uses;
-      if (id.endsWith('_beta') || !path?.startsWith('./.github/workflows/')) return false;
+      if (!path?.startsWith('./.github/workflows/')) return false;
       const called = parse(readFileSync(path, 'utf8')).jobs;
       return Object.keys(called).some(name => called[name].steps?.some((step: { uses?: string }) => step.uses === uses));
     });
@@ -73,7 +73,7 @@ test('shared test actions run every package workflow that calls them', t => {
     const outputs = runDetector(t, [uses.slice(2) + '/action.yml'], []);
     const result = JSON.parse(outputs.plan);
     assert.deepEqual({ ...result, blocking: result.blocking.toSorted() }, {
-      flutter_linux_only: false, blocking: [...baseline, ...callers].sort(), pana: [], integration: false, dart_e2e: false,
+      blocking: [...baseline, ...callers].sort(), pana: [], integration: false, dart_e2e: false,
     }, action);
     assert.equal(outputs.shared, 'false');
     const targets = JSON.parse(outputs.flutter_matrix).target;
@@ -103,7 +103,7 @@ test('package unit tests select their owners for tests and analysis', t => {
     { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] }];
   const outputs = runDetector(t, files, packages);
   assert.deepEqual(JSON.parse(outputs.plan), {
-    flutter_linux_only: false, blocking: [...baseline, 'dart', 'dio'], pana: [], integration: false, dart_e2e: false,
+    blocking: [...baseline, 'dart', 'dio'], pana: [], integration: false, dart_e2e: false,
   });
   assert.deepEqual(JSON.parse(outputs.analysis_matrix).include.map((row: { name: string }) => row.name), ['dart', 'dio']);
   assert.equal(JSON.parse(outputs.job_inputs).api_reports, false);
@@ -141,7 +141,7 @@ test('symbol collector PRs run only the collector tests alongside checks for oth
   for (const path of [file, '.github/workflows/flutter-symbols.yml', '.github/workflows/flutter-symbols-test.yml']) {
     const outputs = runDetector(t, [path], []);
     assert.deepEqual(JSON.parse(outputs.plan), {
-      blocking: [...baseline, 'collector'], flutter_linux_only: false, pana: [], integration: false, dart_e2e: false,
+      blocking: [...baseline, 'collector'], pana: [], integration: false, dart_e2e: false,
     });
     assert.deepEqual(JSON.parse(outputs.analysis_matrix).include, []);
     assert.equal(JSON.parse(outputs.job_inputs).api_reports, false);
@@ -300,7 +300,7 @@ test('Flutter unit tests retain desktop and browser coverage without mobile buil
     assert.deepEqual(matrix.tests, matrix.target);
     assert.deepEqual(matrix.builds, []);
     const result = JSON.parse(outputs.plan);
-    assert.equal(result.integration || result.dart_e2e || result.flutter_linux_only, false);
+    assert.equal(result.integration || result.dart_e2e, false);
     assert.deepEqual(result.blocking, files.length === 1 ? [...baseline, 'flutter'] : [...baseline, 'grpc', 'flutter']);
   }
 });
@@ -373,86 +373,35 @@ test('pana covers every publishable package for shared inputs', () => {
 });
 
 test('an implementation-only core PR selects Dart and Flutter as its only package tests', () => {
-  const sources = ['packages/dart/lib/src/exception/parser.dart', 'packages/dart/test/exception/parser_test.dart'];
+  const sources = ['packages/dart/lib/src/exception/parser.dart'];
   const filters = classifyPaths(sources);
   const { plan: result } = buildPlan(sources, sources, new Set(['sentry', 'sentry_dio', 'sentry_flutter']),
-    selectJobs('pull_request', filters), { coreImplementation: true });
-  assert.equal(result.flutter_linux_only, true);
+    selectJobs('pull_request', filters));
   assert.deepEqual(result.pana, [{ package: 'packages/dart', sdk: 'dart' }]);
   assert.deepEqual(result.blocking, [...baseline, 'dart', 'flutter', 'minimum']);
   assert.equal(result.integration, true);
   assert.equal(result.dart_e2e, true);
 });
 
-test('only core implementation and accompanying tests qualify for the reduced matrix', () => {
-  const source = 'packages/dart/lib/src/stack_trace/sentry_stack_trace_factory.dart';
-  const unitTest = 'packages/dart/test/stack_trace_test.dart';
-  const qualifies = (files: string[]) => isCoreImplementation(files, 'HEAD', 'HEAD');
-  assert.ok(qualifies([source, unitTest, 'packages/dart/test_resources/trace.dart']));
-  assert.equal(qualifies([unitTest]), false);
-  assert.equal(isCoreImplementation([source]), false);
+test('core internals always run Linux, JS and Wasm, regardless of platform imports or file names', t => {
+  const graph = [{ name: 'sentry', location: 'packages/dart', dependents: ['sentry_dio'] }];
+  for (const source of ['transport/noop_encode.dart', 'isolate/sentry_isolate.dart', 'stack_trace/origin_io.dart', 'hub.dart']) {
+    const outputs = runDetector(t, ['packages/dart/lib/src/' + source, 'packages/dart/test/hub_test.dart'], graph);
+    const matrix = JSON.parse(outputs.flutter_matrix);
+    assert.deepEqual(matrix.tests, ['linux', 'js', 'wasm'], source);
+    assert.deepEqual(matrix.builds, []);
+    assert.deepEqual(JSON.parse(outputs.plan).blocking, [...baseline, 'dart', 'flutter', 'minimum']);
+  }
+});
+
+test('public inputs and mixed production changes retain downstream coverage', t => {
+  const graph = [{ name: 'sentry', location: 'packages/dart', dependents: ['sentry_dio'] }];
   for (const extra of ['packages/dart/lib/sentry.dart', 'packages/dart/pubspec.yaml', 'packages/dart/api/sentry.api.json',
-    'packages/dio/lib/src/client.dart', 'packages/_sentry_testing/lib/test.dart', '.github/workflows/ci.yml',
-    'packages/dart/lib/src/stack_trace/origin_io.dart']) {
-    assert.equal(qualifies([source, extra]), false, extra);
+    'packages/dio/lib/src/client.dart', 'packages/_sentry_testing/lib/test.dart', '.github/workflows/ci.yml']) {
+    const outputs = runDetector(t, ['packages/dart/lib/src/hub.dart', extra], graph);
+    assert.ok(JSON.parse(outputs.plan).blocking.includes('dio'), extra);
+    assert.ok(JSON.parse(outputs.flutter_matrix).builds.includes('ios'), extra);
   }
-});
-
-test('core conditional import and export targets retain Flutter JS and Wasm tests', t => {
-  const graph = [{ name: 'sentry', location: 'packages/dart', dependents: [] }];
-  for (const source of ['transport/noop_encode.dart', 'isolate/noop_isolate_error_integration.dart', 'http_client/client_provider.dart']) {
-    const outputs = runDetector(t, ['packages/dart/lib/src/' + source], graph);
-    const targets = JSON.parse(outputs.flutter_matrix).target;
-    assert.ok(targets.includes('js') && targets.includes('wasm'), source + ': ' + targets);
-  }
-});
-
-function initTestRepo(cwd: string) {
-  const git = (...args: string[]) => execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false',
-    '-c', 'user.name=CI', '-c', 'user.email=ci@example.invalid', ...args], { cwd, encoding: 'utf8' }).trim();
-  git('init', '--quiet');
-  return git;
-}
-
-test('adding or removing a platform import keeps downstream platform coverage', t => {
-  const cwd = mkdtempSync(join(tmpdir(), 'ci-core-diff-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const file = 'packages/dart/lib/src/implementation.dart';
-  mkdirSync(join(cwd, dirname(file)), { recursive: true });
-  const git = initTestRepo(cwd);
-  const revisions = [];
-  for (const content of ["import 'dart:ffi';", 'void run() {}', "import 'package:web/web.dart';", "import 'dart:isolate';"]) {
-    writeFileSync(join(cwd, file), content);
-    git('add', file);
-    git('commit', '--quiet', '-m', 'fixture');
-    revisions.push(git('rev-parse', 'HEAD'));
-  }
-  const [binding, pure, web, isolate] = revisions;
-  assert.equal(isCoreImplementation([file], binding, pure, cwd), false);
-  assert.equal(isCoreImplementation([file], pure, pure, cwd), true);
-  assert.equal(isCoreImplementation([file], pure, web, cwd), false);
-  assert.equal(isCoreImplementation([file], pure, isolate, cwd), false);
-});
-
-test('conditional targets remain platform-specific when the directive is added or removed', t => {
-  const cwd = mkdtempSync(join(tmpdir(), 'ci-conditional-diff-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const dir = 'packages/dart/lib/src';
-  const target = dir + '/implementation.dart';
-  mkdirSync(join(cwd, dir), { recursive: true });
-  writeFileSync(join(cwd, target), 'void run() {}');
-  const git = initTestRepo(cwd);
-  const revisions = [];
-  for (const content of ['', "export 'default.dart'\n  if (dart.library.io) 'package:sentry/src/implementation.dart';", '']) {
-    writeFileSync(join(cwd, dir, 'entry.dart'), content);
-    git('add', '.');
-    git('commit', '--quiet', '-m', 'fixture');
-    revisions.push(git('rev-parse', 'HEAD'));
-  }
-  const [before, conditional, after] = revisions;
-  assert.equal(isCoreImplementation([target], before, conditional, cwd), false);
-  assert.equal(isCoreImplementation([target], conditional, after, cwd), false);
-  assert.equal(isCoreImplementation([target], before, after, cwd), true);
 });
 
 function runDetector(t: import('node:test').TestContext, files: string[], packages: object[], event = 'pull_request', removedManifest = false) {
@@ -465,7 +414,7 @@ function runDetector(t: import('node:test').TestContext, files: string[], packag
   const output = join(dir, 'output');
   execFileSync(process.execPath, ['.github/scripts/detect-changes.ts'], {
     env: { ...process.env, EVENT: event, RUNNER_TEMP: dir,
-      BASE: 'HEAD', HEAD: 'HEAD', GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary') },
+      GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary') },
   });
   return Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map(line => {
     const equals = line.indexOf('=');
@@ -522,14 +471,12 @@ test('a core implementation PR limits the Flutter test matrix and preserves comp
   const packages = [{ name: 'sentry', location: 'packages/dart', dependents: ['sentry_flutter'] },
     { name: 'sentry_flutter', location: 'packages/flutter', dependents: [] }];
   const outputs = runDetector(t, files, packages);
-  assert.equal(JSON.parse(outputs.plan).flutter_linux_only, true);
   assert.deepEqual(JSON.parse(outputs.analysis_matrix), analysisMatrix());
   const matrix = JSON.parse(outputs.flutter_matrix);
-  assert.deepEqual(matrix.target, ['linux']);
-  assert.deepEqual(matrix.tests, ['linux']);
+  assert.deepEqual(matrix.target, ['linux', 'js', 'wasm']);
+  assert.deepEqual(matrix.tests, ['linux', 'js', 'wasm']);
   assert.deepEqual(matrix.builds, []);
   for (const platform of ['android', 'cocoa', 'desktop', 'web']) assert.equal(outputs[platform], 'true', platform);
-  assert.equal(JSON.parse(runDetector(t, files, packages, 'push').plan).flutter_linux_only, false);
 });
 
 test('core implementation changes keep all minimum Flutter builds and only run Kotlin when relevant', t => {
@@ -549,7 +496,6 @@ test('changing the Flutter test workflow restores its full matrix alongside a co
   const packages = [{ name: 'sentry', location: 'packages/dart', dependents: [] }];
   const outputs = runDetector(t, [source, '.github/workflows/flutter.yml'], packages);
   const result = JSON.parse(outputs.plan);
-  assert.equal(result.flutter_linux_only, false);
   assert.deepEqual(result.blocking, [...baseline, 'dart', 'flutter', 'minimum']);
   assert.deepEqual(JSON.parse(outputs.flutter_matrix).target, ['android', 'ios', 'macos', 'linux', 'windows', 'js', 'wasm']);
   assert.deepEqual(JSON.parse(outputs.analysis_matrix), analysisMatrix());
@@ -558,7 +504,6 @@ test('changing the Flutter test workflow restores its full matrix alongside a co
 test('inferred core types keep every configured analysis row in the required gate', t => {
   const path = 'packages/dart/lib/src/telemetry/span/propagation/propagation_context.dart';
   const outputs = runDetector(t, [path], [{ name: 'sentry', location: 'packages/dart', dependents: [] }]);
-  assert.equal(JSON.parse(outputs.plan).flutter_linux_only, true);
   const names = JSON.parse(outputs.analysis_matrix).include.map((row: { name: string }) => row.name);
   assert.ok(names.includes('dio') && names.includes('flutter'));
   assert.deepEqual(JSON.parse(outputs.analysis_matrix), analysisMatrix());
@@ -720,7 +665,7 @@ test('example builds and tests stay separate from SDK tests, including mixed PRs
   assert.deepEqual(matrix.builds, ['android', 'ios', 'macos', 'linux', 'windows', 'js']);
   assert.equal(matrix.example_tests, true);
   const unit = JSON.parse(run(example + 'test/home_screen_test.dart').flutter_matrix);
-  assert.deepEqual(unit.target, ['linux']);
+  assert.deepEqual(unit.target, ['linux', 'js']);
   assert.equal(unit.example_tests, true);
   assert.deepEqual(unit.builds, []);
   const device = run(example + 'integration_test/all.dart');
@@ -750,7 +695,10 @@ test('Flutter workflow gates SDK tests, example tests and builds separately', ()
   for (const name of ['Prepare example', 'Build example']) {
     assert.ok(steps.find((step: { name?: string }) => step.name?.startsWith(name)).if.includes('.builds, matrix.target'));
   }
-  assert.ok(steps.find((step: { run?: string }) => step.run === 'flutter test').if.includes('.example_tests'));
+  for (const [target, command] of [['linux', 'flutter test'], ['js', 'flutter test --platform chrome']]) {
+    const step = steps.find((s: { run?: string }) => s.run === command);
+    assert.ok(step.if.includes('.example_tests') && step.if.includes("'" + target + "'"));
+  }
 });
 
 test('Android example changes retain Kotlin compatibility without selecting unrelated SDK tests', t => {
@@ -771,4 +719,74 @@ test('full runs build the example on all supported targets and run the SDK tests
     assert.equal(matrix.example_tests, true);
     assert.deepEqual(JSON.parse(outputs.job_inputs).size, event === 'workflow_dispatch' ? ['android', 'ios'] : []);
   }
+});
+
+test('microbenchmarks select standalone Flutter analysis without scheduling SDK jobs', t => {
+  const files = ['packages/flutter/microbenchmarks/lib/main.dart'];
+  const outputs = runDetector(t, files, exampleGraph);
+  assert.deepEqual(JSON.parse(outputs.plan).blocking, baseline);
+  assert.deepEqual(JSON.parse(outputs.analysis_matrix).include, [
+    { name: 'microbenchmarks', package: 'packages/flutter/microbenchmarks', sdk: 'flutter' },
+  ]);
+  assert.deepEqual(JSON.parse(outputs.flutter_matrix).target, []);
+  assert.deepEqual(JSON.parse(outputs.job_inputs).size, []);
+  assert.equal(JSON.parse(outputs.job_inputs).api_reports, false);
+  const mixed = runDetector(t, [...files, 'packages/hive/lib/sentry_hive.dart'], exampleGraph);
+  assert.deepEqual(JSON.parse(mixed.plan).blocking, [...baseline, 'hive']);
+  assert.deepEqual(JSON.parse(mixed.analysis_matrix).include.map((row: { name: string }) => row.name),
+    ['flutter', 'hive', 'microbenchmarks']);
+});
+
+test('Android unit tests run Gradle without release, size, compatibility or emulator jobs', t => {
+  const file = 'packages/flutter/android/src/test/kotlin/io/sentry/flutter/WorkerExitGateTest.kt';
+  const outputs = runDetector(t, [file], exampleGraph);
+  const matrix = JSON.parse(outputs.flutter_matrix);
+  assert.deepEqual(JSON.parse(outputs.plan).blocking, [...baseline, 'flutter']);
+  assert.deepEqual(matrix.target, ['android']);
+  assert.deepEqual(matrix.tests, ['android']);
+  assert.deepEqual(matrix.builds, []);
+  assert.deepEqual(JSON.parse(outputs.job_inputs).size, []);
+  assert.equal(JSON.parse(outputs.plan).integration, false);
+  const mixed = runDetector(t, [file, 'packages/flutter/android/build.gradle'], exampleGraph);
+  assert.ok(JSON.parse(mixed.plan).blocking.includes('kotlin'));
+  assert.deepEqual(JSON.parse(mixed.flutter_matrix).builds, ['android']);
+  assert.deepEqual(JSON.parse(mixed.job_inputs).size, ['android']);
+});
+
+test('iOS RunnerTests select just the native simulator test and preserve mixed device coverage', t => {
+  const file = 'packages/flutter/example/ios/RunnerTests/SentryFlutterTests.swift';
+  const outputs = runDetector(t, [file], exampleGraph);
+  assert.deepEqual(JSON.parse(outputs.plan).blocking, baseline);
+  assert.equal(JSON.parse(outputs.plan).integration, true);
+  assert.deepEqual(JSON.parse(outputs.job_inputs).integration, ['ios']);
+  assert.deepEqual(JSON.parse(outputs.job_inputs).size, []);
+  assert.deepEqual(JSON.parse(outputs.flutter_matrix).target, []);
+  const mixed = runDetector(t, [file, 'packages/flutter/darwin/plugin.swift'], exampleGraph);
+  assert.deepEqual(JSON.parse(mixed.job_inputs).integration, ['cocoa']);
+  assert.deepEqual(JSON.parse(mixed.job_inputs).size, ['ios']);
+});
+
+test('example browser code changes run Chrome widget tests without the SDK suite', t => {
+  const outputs = runDetector(t, ['packages/flutter/example/web/index.html'], exampleGraph);
+  const matrix = JSON.parse(outputs.flutter_matrix);
+  assert.equal(matrix.example_tests, true);
+  assert.ok(matrix.target.includes('js'));
+  assert.deepEqual(matrix.tests, []);
+  assert.deepEqual(matrix.builds, ['js']);
+});
+
+test('native unit routes reach the Gradle and Xcode test steps independently of app builds and E2E', () => {
+  const android = workflow('flutter').jobs.build.steps;
+  const setup = android.findIndex((s: { run?: string }) => s.run?.includes('flutter build apk --config-only'));
+  const gradle = android.findIndex((s: { run?: string }) => s.run?.includes(':sentry_flutter:testDebugUnitTest'));
+  assert.ok(setup >= 0 && setup < gradle);
+  assert.ok(android[setup].if.includes("!contains(fromJSON(inputs.matrix).builds, 'android')"));
+  assert.ok(workflow('ci').jobs.integration.with['ios-unit-only'].includes(".integration, 'ios'"));
+  const cocoa = workflow('flutter_test').jobs.cocoa;
+  assert.ok(cocoa.if.includes('inputs.ios-unit-only'));
+  assert.ok(cocoa.strategy.matrix.target.includes(`inputs.ios-unit-only && '["ios"]'`));
+  const step = (name: string) => cocoa.steps.find((s: { name?: string }) => s.name === name);
+  assert.equal(step('run integration test').if, 'inputs.cocoa');
+  assert.ok(step('run native test').run.includes('xcodebuild test'));
+  assert.ok(step('run native test').run.includes('-parallel-testing-enabled NO'));
 });

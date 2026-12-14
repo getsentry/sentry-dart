@@ -27,6 +27,7 @@ ci_ignored:
   - "agents.toml"
   - "agents.lock"
   - "warden.toml"
+  - ".github/workflows/warden-non-default-branches.yml"
   - ".github/workflows/pr-classifiers.yml"
   - ".github/workflows/pr-title.yml"
   - ".github/workflows/changelog-preview.yml"

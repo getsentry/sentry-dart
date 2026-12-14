@@ -37,10 +37,10 @@ export function selectJobs(event: string, filters: Record<string, string[]>): Se
   return { shared: false, pana, platforms };
 }
 
-export function flutterTargets({ platforms }: Selection, linuxOnly = false) {
+export function flutterTargets({ platforms }: Selection) {
   return new Set(PLATFORMS.filter(platform => platforms.has(platform)).flatMap(
     platform => Object.keys(TARGETS_BY_PLATFORM[platform]),
-  ).filter(target => !linuxOnly || target === 'linux'));
+  ));
 }
 
 export function platformOutputs(selection: Selection, matrix = flutterRows(flutterTargets(selection))): Record<string, string> {
@@ -60,25 +60,33 @@ function flutterRows(selected: Set<string>) {
 
 // Share a runner when SDK tests and an example build need the same toolchain.
 // Direct example edits must never expand the SDK test matrix.
-export function flutterJobs(sdk: Set<string>, example: string[], unitTests: boolean, buildSdkExample: boolean) {
+export function flutterJobs(sdk: Set<string>, example: string[], {
+  unitTests = false, androidTests = false, coreImplementation = false,
+} = {}) {
   const tests = new Set(sdk);
   if (unitTests) for (const target of ['macos', 'linux', 'windows', 'js', 'wasm']) tests.add(target);
-  const builds = new Set(buildSdkExample ? sdk : []);
+  if (androidTests) tests.add('android');
+  if (coreImplementation) for (const target of ['linux', 'js', 'wasm']) tests.add(target);
+  const builds = new Set(sdk);
   builds.delete('wasm');
-  let exampleTests = builds.has('linux');
+  let exampleTests = builds.has('linux') || builds.has('js');
   for (const path of example) {
     const dir = path.split('/')[0];
     if (dir === 'integration_test' || dir === 'test_driver') continue;
     if (dir === 'test') exampleTests = true;
     else if (['android', 'ios', 'macos', 'linux', 'windows', 'web'].includes(dir)) {
       builds.add(dir === 'web' ? 'js' : dir);
+      if (dir === 'web') exampleTests = true;
     } else {
       exampleTests = true;
       for (const target of flutterTargets(fullSelection())) if (target !== 'wasm') builds.add(target);
     }
   }
   const selected = new Set([...tests, ...builds]);
-  if (exampleTests) selected.add('linux');
+  if (exampleTests) {
+    selected.add('linux');
+    selected.add('js');
+  }
   const rows = flutterRows(selected);
   return {
     ...rows,

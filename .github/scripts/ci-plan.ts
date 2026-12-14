@@ -37,7 +37,7 @@ export function buildPlan(
   code: string[],
   affected: Set<string>,
   pathSelection: Selection,
-  { push = false, removedManifest = false, coreImplementation = false, allPana = false,
+  { push = false, removedManifest = false, allPana = false,
     flutterPaths = pathSelection, otherAffected = new Set<string>() } = {},
 ) {
   const packages = new Map<string, Pubspec>();
@@ -59,10 +59,13 @@ export function buildPlan(
   });
 
   const all = fullFallback || code.some(path => path.startsWith('packages/dart/'));
-  const flutterLinuxOnly = coreImplementation && !push && !removedManifest && affected.has('sentry');
+  // Unit tests have already been routed to their owner. Every internal Dart
+  // change exercises both VM and browser targets, including conditional imports.
+  const coreImplementation = all && !fullFallback && code.every(path =>
+    /^packages\/dart\/lib\/src\/.+\.dart$/.test(path));
   const selected = new Set<string>();
   for (const [dir, spec] of packages) {
-    if (flutterLinuxOnly && dir !== 'dart' && dir !== 'flutter') continue;
+    if (coreImplementation && dir !== 'dart' && dir !== 'flutter') continue;
     if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
 
@@ -94,7 +97,7 @@ export function buildPlan(
   const minimum = [...(sharedMinimum ? selection : flutter).platforms].filter(platform => platform !== 'desktop');
   if (minimum.length && (sharedMinimum || minimumDeps.some(name => affected.has(name)))) blocking.push('minimum');
   const androidPlugin = files.some(path => /^packages\/flutter\/(example\/)?android\//.test(path) && !path.endsWith('.md'));
-  if ((all && !flutterLinuxOnly) || androidPlugin) blocking.push('kotlin');
+  if ((all && !coreImplementation) || androidPlugin) blocking.push('kotlin');
   const nativeFetch = code.some(path =>
     path.startsWith('packages/flutter/sentry-native/') || path === 'packages/flutter/scripts/update-native.sh');
   const coreDartOnly = !push && !removedManifest && code.every(path => path.startsWith('packages/dart/'));
@@ -115,12 +118,11 @@ export function buildPlan(
   }
   const integration = [...(webview ? selection : flutter).platforms].filter(p => p === 'android' || p === 'cocoa');
   const plan = {
-    flutter_linux_only: flutterLinuxOnly,
     blocking,
     pana,
     // WebView's device tests live in the Flutter example.
     integration: (selected.has('flutter') || selected.has('sentry_webview_flutter')) && integration.length > 0,
     dart_e2e: appSelected('e2e_test'),
   };
-  return { selection, flutter, minimum, integration, plan, all };
+  return { selection, flutter, minimum, integration, plan, all, coreImplementation };
 }

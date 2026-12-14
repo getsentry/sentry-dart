@@ -23,11 +23,16 @@ the branch. GitHub lists this option once the workflow is on the default branch.
   selects device tests because its integration tests live in the example.
 - Flutter SDK tests and example builds share runners when their targets
   overlap. A Flutter unit test edit doesn't build the app. An example edit
-  doesn't select SDK tests. Example widget tests run on Linux.
-- Core implementation changes retain all consumer analysis, core tests,
-  Flutter Linux tests, minimum builds, integration and E2E. Core public API,
-  platform bindings, shared infrastructure and uncertain ownership keep
-  broader coverage.
+  doesn't select SDK tests. Example widget tests run on the VM and in Chrome.
+- Microbenchmark edits select the benchmark app’s own analysis row. Android
+  plugin unit test edits run Gradle. iOS RunnerTests edits use the iOS
+  simulator in the integration workflow. Test-only edits skip release builds,
+  size analysis and the full device suite.
+- When production edits are confined to Dart files in `packages/dart/lib/src/`,
+  CI runs core tests, all consumer analysis, Flutter Linux, JS and Wasm tests,
+  minimum builds, device integration, Dart E2E and mobile size checks. It uses
+  the same targets for every import and file name. Core entry points, public
+  API reports, manifests and shared infrastructure keep broader coverage.
 - PR size analysis measures production Dart and Flutter SDK inputs, example
   build inputs and size tooling. Mobile platform edits select the relevant
   platform. The standalone size workflow measures all package changes on

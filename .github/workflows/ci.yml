@@ -174,6 +174,7 @@ jobs:
       channels: ${{ toJSON(fromJSON(needs.changes.outputs.job_inputs).channels) }}
       android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'android') }}
       cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'cocoa') }}
+      ios-unit-only: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'ios') }}
     secrets:
       SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
 

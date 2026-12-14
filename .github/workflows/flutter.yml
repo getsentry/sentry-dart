@@ -48,10 +48,15 @@ jobs:
           run-tests: ${{ contains(fromJSON(inputs.matrix).tests, matrix.target) }}
           directory: ${{ matrix.target == 'macos' && 'packages/sentry_flutter' || 'packages/flutter' }}
 
-      - name: Test example
+      - name: Test example on the VM
         if: matrix.target == 'linux' && fromJSON(inputs.matrix).example_tests
         working-directory: packages/flutter/example
         run: flutter test
+
+      - name: Test example in Chrome
+        if: matrix.target == 'js' && fromJSON(inputs.matrix).example_tests
+        working-directory: packages/flutter/example
+        run: flutter test --platform chrome
 
       - name: Prepare example for ${{ matrix.target }}
         if: contains(fromJSON(inputs.matrix).builds, matrix.target)
@@ -100,6 +105,12 @@ jobs:
           ;;
           esac
 
+      # Flutter generates the Gradle wrapper. Test-only PRs skip the app bundle.
+      - name: Configure Android for unit tests
+        if: matrix.target == 'android' && !contains(fromJSON(inputs.matrix).builds, 'android')
+        working-directory: packages/flutter/example
+        run: flutter build apk --config-only --debug
+
       - name: Run Android plugin unit tests
         if: matrix.target == 'android' && inputs.android
         working-directory: packages/flutter/example/android
@@ -121,7 +132,7 @@ jobs:
 
   ktlint:
     name: Kotlin Lint
-    if: inputs.channel == 'stable' && inputs.android
+    if: inputs.channel == 'stable' && inputs.android && contains(fromJSON(inputs.matrix).builds, 'android')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -144,7 +155,7 @@ jobs:
 
   proguard-rules-verify:
     name: Verify ProGuard Rules
-    if: inputs.channel == 'stable' && inputs.android
+    if: inputs.channel == 'stable' && inputs.android && contains(fromJSON(inputs.matrix).builds, 'android')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

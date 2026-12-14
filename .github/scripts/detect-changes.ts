@@ -1,6 +1,5 @@
-import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
@@ -8,46 +7,6 @@ import { isSizeInput, routeChanges } from './ci-routes.ts';
 import { affectedPackageNames, exampleSizeTargets, type MelosPackage } from './ci-packages.ts';
 import { buildPlan } from './ci-plan.ts';
 import { flutterJobs, flutterTargets, fullSelection, platformOutputs, selectJobs } from './ci-platforms.ts';
-
-// A conditional import or export can select a library with no platform markers of its own.
-function isConditionalTarget(sources: string[], revisions: string[], cwd: string): boolean {
-  const changed = new Set(sources);
-  const libraries = spawnSync('git', ['grep', '-lzF', 'dart.library.', ...new Set(revisions), '--', '*.dart'], { cwd, encoding: 'utf8' });
-  if (libraries.status === 1) return false;
-  if (libraries.status !== 0) throw new Error('Could not list conditional Dart libraries', { cause: libraries.error });
-
-  for (const blob of libraries.stdout.split('\0').filter(Boolean)) {
-    const importer = blob.slice(blob.indexOf(':') + 1);
-    const content = execFileSync('git', ['show', blob], { cwd, encoding: 'utf8' });
-    for (const [directive] of content.matchAll(/\b(?:import|export)\s+[^;]+;/g)) {
-      if (!/\bif\s*\(\s*dart\.library\./.test(directive)) continue;
-      for (const [, uri] of directive.matchAll(/['"]([^'"]+\.dart)['"]/g)) {
-        const path = uri.startsWith('package:sentry/') ? 'packages/dart/lib/' + uri.slice('package:sentry/'.length)
-          : posix.join(posix.dirname(importer), uri);
-        if (changed.has(path)) return true;
-      }
-    }
-  }
-  return false;
-}
-
-// API reports, manifests, entry points and mixed-package PRs retain the full
-// matrix. The required API-report check also catches an omitted report update.
-export function isCoreImplementation(code: string[], base?: string, head?: string, cwd = process.cwd()): boolean {
-  const sources = code.filter(path => /^packages\/dart\/lib\/src\/.+\.dart$/.test(path));
-  const tests = code.filter(path => /^packages\/dart\/(test|test_resources)\//.test(path));
-  if (!base || !head || !sources.length || sources.length + tests.length !== code.length) return false;
-  if (sources.some(path => /[/_](ffi|io|js|native|platform|stub|wasm|web)[/_.]/.test(path))) return false;
-
-  // Check both sides so removing the last platform import still gets full
-  // coverage. A part can inherit its library's platform imports.
-  const mergeBase = execFileSync('git', ['merge-base', base, head], { cwd, encoding: 'utf8' }).trim();
-  const platformCode = String.raw`dart:(io|ffi|html|isolate|js|ui|wasm)|dart\.library\.|package:(ffi|web|jni)/|^[[:space:]]*part[[:space:]]+of[[:space:]]`;
-  const result = spawnSync('git', ['--literal-pathspecs', 'grep', '-qE', platformCode, mergeBase, head, '--', ...sources], { cwd });
-  if (result.status === 0) return false;
-  if (result.status === 1) return !isConditionalTarget(sources, [mergeBase, head], cwd);
-  throw new Error('Could not inspect core Dart platform bindings', { cause: result.error });
-}
 
 type AnalysisPackage = { name: string; package: string; sdk: string };
 
@@ -71,7 +30,7 @@ if (import.meta.main) {
   if (!EVENT || !RUNNER_TEMP || !GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Missing CI environment');
   const push = EVENT !== 'pull_request';
   const paths = push ? [] : readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean);
-  const { jobs, testPackages, sdkPaths } = routeChanges(paths);
+  const { jobs, testPackages, nativeTests, analysisPackages, sdkPaths } = routeChanges(paths);
   const filters = push ? {} : classifyPaths(sdkPaths.filter(path => !isSizeInput(path)));
 
   const files = filters.ci_changed ?? [];
@@ -87,12 +46,11 @@ if (import.meta.main) {
   const affected = affectedPackageNames(code, packages);
   const removedPaths = new Set(push ? [] : readFileSync(join(RUNNER_TEMP, 'removed-manifests'), 'utf8').split('\0'));
   const removedManifest = changed.some(path => removedPaths.has(path));
-  const coreImplementation = !push && !removedManifest && isCoreImplementation(code, process.env.BASE, process.env.HEAD);
   // An unrelated integration change must not broaden a native Flutter edit.
   const flutterFiles = code.filter(path => path.startsWith('packages/flutter/'));
   const otherFiles = code.filter(path => !path.startsWith('packages/flutter/'));
-  const { plan, selection, all, flutter: flutterSelection, minimum, integration } = buildPlan(files, code, affected, pathSelection, {
-    push, removedManifest, coreImplementation, allPana: jobs.has('pana'),
+  const { plan, selection, all, coreImplementation, flutter: flutterSelection, minimum, integration } = buildPlan(files, code, affected, pathSelection, {
+    push, removedManifest, allPana: jobs.has('pana'),
     flutterPaths: flutterFiles.length ? selectJobs(EVENT, { ...filters, ci_changed: flutterFiles }) : pathSelection,
     otherAffected: affectedPackageNames(otherFiles, packages),
   });
@@ -110,7 +68,7 @@ if (import.meta.main) {
     analysis = { include: fullAnalysis.include.filter(row =>
       locations.some(dir => dir === row.package || dir.startsWith(row.package + '/'))) };
   }
-  const selectedRows = new Set([...analysis.include.map(row => row.package), ...testPackages]);
+  const selectedRows = new Set([...analysis.include.map(row => row.package), ...analysisPackages]);
   const example = [...examples].map(path => path.slice(prefix.length));
   if (example.some(path => !/^(android|ios|macos|linux|windows|web)\//.test(path) || path.endsWith('.dart'))) {
     selectedRows.add('packages/flutter');
@@ -128,20 +86,24 @@ if (import.meta.main) {
     else if (!['analysis', 'api_reports', 'pana', 'integration'].includes(job) && !plan.blocking.includes(job)) plan.blocking.push(job);
   }
   const sdk = jobs.has('flutter') ? flutterTargets(fullSelection())
-    : sdkRunsFlutter ? flutterTargets(flutterSelection, plan.flutter_linux_only) : new Set<string>();
-  const unitTests = testPackages.has('packages/flutter');
-  const flutter = flutterJobs(sdk, example, unitTests, jobs.has('flutter') || !plan.flutter_linux_only);
-  if (jobs.has('flutter') || unitTests) plan.flutter_linux_only = false;
+    : sdkRunsFlutter && !coreImplementation ? flutterTargets(flutterSelection) : new Set<string>();
+  const flutter = flutterJobs(sdk, example, {
+    coreImplementation,
+    unitTests: testPackages.has('packages/flutter'),
+    androidTests: nativeTests.has('android'),
+  });
   if (flutter.target.length && !plan.blocking.includes('flutter')) plan.blocking.push('flutter');
   const platforms = platformOutputs(selection, flutter);
 
-  const devices = new Set(plan.integration ? integration : []);
+  const devices = new Set<string>(plan.integration ? integration : []);
   if (jobs.has('integration') || example.some(path => /^(integration_test|test_driver|lib)\//.test(path) || path.startsWith('pubspec'))) {
     devices.add('android');
     devices.add('cocoa');
   }
   if (example.some(path => path.startsWith('android/'))) devices.add('android');
   if (example.some(path => /^(ios|macos)\//.test(path))) devices.add('cocoa');
+  // The full Cocoa suite already runs RunnerTests on its iOS simulator.
+  if (nativeTests.has('ios') && !devices.has('cocoa')) devices.add('ios');
   plan.integration = devices.size > 0;
   const jobInputs = {
     channels: EVENT === 'schedule' || EVENT === 'workflow_dispatch' ? ['stable', 'beta'] : ['stable'],
