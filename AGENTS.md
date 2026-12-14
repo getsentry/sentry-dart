@@ -75,7 +75,7 @@ Run from within the package directory (e.g., `cd packages/dart/`):
 ## Pull Requests
 
 - **Title** — same format as commit subject where the beginning of subject must be capitalized for human-authored PRs (Conventional Commits): `type(scope): Capitalized description` (automated bot PRs may start lowercase)
-- **Title scope** — product area first (`fix(replay)`, not `fix(flutter)`), then the integration package (`fix(dio)`), and `dart` / `flutter` only as a last resort; put a platform in the subject, not the scope. See [CONTRIBUTING.md](CONTRIBUTING.md#pr-title-scope)
+- **Title scope** — the product the change affects, such as `fix(replay)`, `fix(tracing)` or `fix(logs)`, then the integration package (`fix(dio)`), and `flutter` / `dart` only as a last resort; put a platform in the subject, not the scope. Pick from the lists in [CONTRIBUTING.md](CONTRIBUTING.md#pr-title-scope) instead of inventing a variant
 - **Branch naming** — `<type>/<short-description>` (e.g., `feat/session-replay-privacy`, `fix/memory-leak-scope`)
 - **PR template** — `.github/pull_request_template.md` includes: description, motivation, how tested, checklist
 - **Reviewers** — assigned via `CODEOWNERS` (`.github/CODEOWNERS`); one maintainer approval is sufficient
@@ -101,7 +101,7 @@ These form a workflow pipeline — each is model-invoked (the agent reaches for 
 - **code-guidelines** — Implement / refactor / review against the SDK's rules and constraints
 - **test-guidelines** — Write or modify tests
 - **diagnosing-bugs** — Hard bugs, flaky tests, CI hangs, performance regressions
-- **review** — Three-axis branch review: Standards (our docs + public API surface), Spec (vs the spec above), Correctness (runtime bugs + SDK threat model)
+- **review** — SDK review rules; Warden runs them on every PR, and locally they run as a three-axis branch review: Standards (our docs + public API surface), Spec (vs the spec above), Correctness (runtime bugs + SDK rules)
 
 **With plan mode:** plan mode enforces read-only + the approval gate; these skills supply the content. Plan with `spec` (the *what*) and `design-first` (the *how*) — their acceptance criteria + design sketch *are* the plan, and `ExitPlanMode` is the single sign-off (don't run a separate approval). `code-guidelines` is the constraint set the design must satisfy, not the driver. After approval, implement under `code-guidelines` / `test-guidelines`.
 
@@ -115,6 +115,6 @@ When you hit a wall that an instruction would have prevented, a documented comma
 - `.agents/skills/code-guidelines/SKILL.md` — Implementing features, refactoring, or reviewing code
 - `.agents/skills/test-guidelines/SKILL.md` — Writing or modifying tests
 - `.agents/skills/diagnosing-bugs/SKILL.md` — Hard bugs, flaky tests, CI hangs, performance regressions
-- `.agents/skills/review/SKILL.md` — Three-axis branch review (Standards + Spec + Correctness)
+- `.agents/skills/review/SKILL.md` — SDK review rules (Warden and local); `references/local.md` — the local three-axis review
 
 Do NOT add task-specific fixes, things discoverable from code, or duplicates of what linters enforce. Always propose changes — do not silently edit these files.
