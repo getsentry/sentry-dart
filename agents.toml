@@ -15,6 +15,10 @@ source = "getsentry/warden"
 
 # getsentry/skills — core development
 [[skills]]
+name = "commit"
+source = "getsentry/skills"
+
+[[skills]]
 name = "pr-writer"
 source = "getsentry/skills"
 
@@ -91,7 +95,3 @@ source = "path:.agents/skills/test-guidelines"
 [[skills]]
 name = "spec"
 source = "path:.agents/skills/spec"
-
-[[skills]]
-name = "commit"
-source = "path:.agents/skills/commit"
