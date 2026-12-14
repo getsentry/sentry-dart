@@ -4,26 +4,50 @@ version = 1
 failOn = "high"
 reportOn = "medium"
 
-# Local three-axis review (Standards + Spec + Correctness) — see .agents/skills/review/
+# These patterns apply to every skill; Warden has no per-skill slicing config.
+# The first matching pattern wins. dart-sdk-review needs whole files: its rules
+# depend on fields, close() and callers outside the changed lines.
+[[defaults.slicing.filePatterns]]
+pattern = "packages/flutter/lib/src/native/java/binding.dart"
+mode = "skip"
+
+[[defaults.slicing.filePatterns]]
+pattern = "packages/flutter/lib/src/native/c/binding.dart"
+mode = "skip"
+
+[[defaults.slicing.filePatterns]]
+pattern = "**/*.dart"
+mode = "whole-file"
+
+# sentry-dart conventions and contracts that need reading beyond the changed
+# lines. The org code-review and security-review skills cover generic bugs and
+# security. The three-axis `review` skill is for local use only.
 [[skills]]
-name = "review"
+name = "dart-sdk-review"
+paths = [
+  "packages/*/lib/**",
+  "packages/flutter/android/src/main/**",
+  "packages/flutter/darwin/sentry_flutter/Sources/**",
+]
+ignorePaths = [
+  # Test helpers ship no SDK code.
+  "packages/_sentry_testing/**",
+]
 incremental = true
-# Per-hunk cap on agent turns, so a single run can't loop for an hour.
+# Per-file cap on agent turns, so a single run can't loop for an hour.
 maxTurns = 30
-# Post low findings (e.g. test layout) as PR comments, like the org skills.
-reportOn = "low"
+# Report only: Warden comments on PRs but does not block merges.
+failOn = "off"
+reportOn = "medium"
 
 [[skills.triggers]]
 type = "pull_request"
 actions = ["opened", "synchronize", "reopened"]
-
-[[skills]]
-name = "security-review"
-remote = "getsentry/skills"
+requestChanges = false
+failCheck = false
 
 [[skills.triggers]]
-type = "pull_request"
-actions = ["opened", "synchronize", "reopened"]
+type = "local"
 
 [[skills]]
 name = "gha-security-review"
