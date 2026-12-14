@@ -9,6 +9,7 @@ import 'replay_config_test.dart' as f;
 import 'cocoa_replay_test.dart' as g;
 import 'android_replay_network_details_test.dart' as h;
 import 'replay_network_details_leak_test.dart' as i;
+import 'android_before_send_replay_test.dart' as j;
 import 'webview_plugin_test.dart' as webview;
 
 void main() {
@@ -22,5 +23,6 @@ void main() {
   g.main();
   h.main();
   i.main();
+  j.main();
   webview.main();
 }
