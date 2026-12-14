@@ -324,6 +324,37 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ]);
     });
 
+    test(
+      'strips native headers with non-breaking spaces before or after the frame number',
+      () {
+        final sut = Fixture().getSut();
+        for (final prefix in ['\u00a0#0 ', '#0\u00a0']) {
+          final stack =
+              'private-header\n'
+              '${prefix}main (file:///private-directory/main.dart:1:2)';
+          final trace = sut.parse(StackTrace.fromString(stack));
+
+          expect(trace.toJson().toString(), isNot(contains('private-')));
+          expect(trace.frames.single.function, 'main');
+          final longer = sut.parse('$stack\n#1 run (package:app/app.dart:3:4)');
+          expect(longer.frames.map((f) => f.function), ['run', 'main']);
+        }
+      },
+    );
+
+    test('strips private paths in mixed VM and friendly stacks', () {
+      const stack =
+          '#0 main (file:///private-directory/main.dart:1:2)\n'
+          'file:///private-directory/app.dart 10:2  run';
+      final trace = Fixture().getSut().parse(StackTrace.fromString(stack));
+
+      expect(trace.toJson().toString(), isNot(contains('private-directory')));
+      expect(
+        trace.frames.map((f) => (f.function, f.fileName, f.lineNo, f.colNo)),
+        [('run', 'app.dart', 10, 2), ('main', 'main.dart', 1, 2)],
+      );
+    });
+
     test('preserves friendly source locations and async gaps with CRLF', () {
       final trace = StackTrace.fromString(
         'package:app/main.dart 10:2  first\r\n'

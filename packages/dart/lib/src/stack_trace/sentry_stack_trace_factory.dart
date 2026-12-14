@@ -14,15 +14,12 @@ class SentryStackTraceFactory {
   final SentryOptions _options;
 
   // Consume each whitespace run once, including blank lines before a header.
-  static final _webLineStart = RegExp(r'^\s*(\S)?', multiLine: true);
+  static final _lineStart = RegExp(r'^\s*(\S)?', multiLine: true);
   static final _webFriendlyFrame = RegExp(
     r'^[^\s<]\S*( \d+(:\d+)?)?[ \t]+\S+$',
     multiLine: true,
   );
-  static final _numberedFrameRegex = RegExp(
-    r'^[ \t]*#\d+[ \t]',
-    multiLine: true,
-  );
+  static final _numberedFrameRegex = RegExp(r'^#\d+\s');
   static final _vmGapRegex = RegExp(
     r'^<asynchronous suspension>\n?$',
     multiLine: true,
@@ -123,18 +120,23 @@ class SentryStackTraceFactory {
     return _StackInfo([]);
   }
 
-  List<Trace> _parseTraces(String stackTrace) {
-    if (_options.platform.isWeb) return _parseWebTraces(stackTrace);
+  List<Trace> _parseTraces(String raw) {
+    if (raw.contains('#')) {
+      for (final line in _lineStart.allMatches(raw)) {
+        if (line.group(1) == '#') {
+          raw = raw.substring(line.start);
+          break;
+        }
+      }
+    }
+    if (_options.platform.isWeb) return _parseWebTraces(raw);
 
-    final firstFrame = _numberedFrameRegex.firstMatch(stackTrace);
-    final raw = stackTrace.substring(firstFrame?.start ?? 0);
     final text = raw.replaceAll('\r\n', '\n');
-    late final lines = text.trim().split('\n');
+    final lines = text.trim().split('\n');
     // Numbered lines ending in ')' cannot be V8 or Safari locations. A tab
     // or '@' can still introduce JSCore or Firefox eval inside a VM frame,
     // and a non-LF line break can hide another browser frame on the same line.
-    if (firstFrame != null &&
-        lines.every((line) => line.startsWith('#') && line.endsWith(')')) &&
+    if (lines.every((line) => line.startsWith('#') && line.endsWith(')')) &&
         !_possibleBrowserMarker.hasMatch(text)) {
       return [_parseVmTrace(lines)];
     }
@@ -156,22 +158,13 @@ class SentryStackTraceFactory {
     final browserTrace = tryParseBrowserStackTrace(raw);
     if (browserTrace != null) return [browserTrace];
 
-    if (firstFrame == null && lines.any(_friendlyFrameRegex.hasMatch)) {
+    if (lines.any(_friendlyFrameRegex.hasMatch)) {
       return [_parseFriendlyTrace(lines)];
     }
     return [_parseVmTrace(lines)];
   }
 
   List<Trace> _parseWebTraces(String text) {
-    if (text.contains('#')) {
-      for (final line in _webLineStart.allMatches(text)) {
-        if (line.group(1) == '#') {
-          text = text.substring(line.start);
-          break;
-        }
-      }
-    }
-
     // Chain.parse handles explicit async gaps before it probes browser formats.
     // Use the original text so CRLF and blank frames keep their web semantics.
     if (_vmGapRegex.hasMatch(text) || text.contains(_friendlyGap)) {
@@ -197,6 +190,8 @@ class SentryStackTraceFactory {
   }
 
   Frame _parseFriendlyFrame(String line) {
+    // Mixed stacks need both parsers so neither format exposes a raw file URI.
+    if (_numberedFrameRegex.hasMatch(line)) return parseVmFrame(line);
     if (!_lineTerminatorRegex.hasMatch(line)) return Frame.parseFriendly(line);
 
     // A tab keeps the separator one code unit wide and cannot introduce a
