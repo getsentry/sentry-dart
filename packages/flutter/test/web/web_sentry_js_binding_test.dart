@@ -74,9 +74,12 @@ void main() {
 
       final header = envelope[0] as Map<dynamic, dynamic>;
       final replayEvent = _itemPayload(envelope, 'replay_event');
-      final expectedSdk = {'name': sdkName, 'version': sdkVersion};
+      final expectedSdk = {
+        'name': 'sentry.dart.flutter',
+        'version': sdkVersion,
+      };
       expect(header['sdk'], expectedSdk);
-      expect(replayEvent['sdk'], containsPair('name', sdkName));
+      expect(replayEvent['sdk'], containsPair('name', 'sentry.dart.flutter'));
       expect(replayEvent['sdk'], containsPair('version', sdkVersion));
     });
 
@@ -96,7 +99,10 @@ void main() {
         'name': 'sentry.javascript.browser',
         'version': jsSdkVersion,
       });
-      expect(event['sdk'], containsPair('name', jsSdkName));
+      expect(
+        event['sdk'],
+        containsPair('name', 'sentry.javascript.browser.flutter'),
+      );
       expect(event['sdk'], containsPair('version', jsSdkVersion));
     });
 
