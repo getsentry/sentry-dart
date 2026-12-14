@@ -150,10 +150,17 @@ class SentryStackTraceFactory {
       ];
     }
     if (text.contains(_friendlyGap)) {
-      return [
-        for (final segment in text.split(_friendlyGap))
-          _parseFriendlyTrace(segment.trim().split('\n')),
-      ];
+      // Chain.parse only recognizes LF gaps. A gap found after CRLF
+      // normalization can separate a friendly trace from a browser trace.
+      final checkBrowserFrames = !raw.contains(_friendlyGap);
+      return text.split(_friendlyGap).map((segment) {
+        if (checkBrowserFrames) {
+          // V8 and JavaScriptCore use leading whitespace to identify frames.
+          final browserTrace = tryParseBrowserStackTrace(segment.trimRight());
+          if (browserTrace != null) return browserTrace;
+        }
+        return _parseFriendlyTrace(segment.trim().split('\n'));
+      }).toList();
     }
     final browserTrace = tryParseBrowserStackTrace(raw);
     if (browserTrace != null) return [browserTrace];

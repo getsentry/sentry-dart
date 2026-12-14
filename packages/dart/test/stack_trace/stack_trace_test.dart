@@ -355,6 +355,46 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       );
     });
 
+    test(
+      'strips private paths and queries from JS frames after a CRLF gap',
+      () {
+        final sut = Fixture().getSut();
+        const file = 'file:///private-directory/main.js:1:2';
+        const url = 'https://example.com/main.js?user=private-value:1:2';
+        for (final (frame, member) in [
+          ('    at load ($file)', 'load'),
+          ('    at load ($url)', 'load'),
+          ('\tat load ($file)', 'load'),
+          ('load@$file', 'load'),
+          (file, '<fn>'),
+        ]) {
+          for (final ending in ['', '\r\n']) {
+            final stack =
+                'file:///private-directory/foo.dart 1:2  foo\r\n'
+                '===== asynchronous gap ===========================\r\n'
+                '$frame$ending';
+            final trace = sut.parse(StackTrace.fromString(stack));
+            final reason = '$frame with ending ${ending.codeUnits}';
+
+            expect(
+              trace.toJson().toString(),
+              isNot(contains('private-')),
+              reason: reason,
+            );
+            expect(
+              trace.frames.map((f) => (f.function ?? f.absPath, f.fileName)),
+              [
+                (member, 'main.js'),
+                ('<asynchronous suspension>', null),
+                ('foo', 'foo.dart'),
+              ],
+              reason: reason,
+            );
+          }
+        }
+      },
+    );
+
     test('preserves friendly source locations and async gaps with CRLF', () {
       final trace = StackTrace.fromString(
         'package:app/main.dart 10:2  first\r\n'
