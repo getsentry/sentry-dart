@@ -35,9 +35,9 @@ Other reviewers already cover the rest. Do not report:
    itself moves a value out of a **Valid while:** condition (for example a JS SDK major bump), report
    one `medium` finding on that line that lists the entries depending on it.
 3. Check each rule below that applies. Use Grep and Glob to find callers, other code that touches
-   the same state, the `close()` of the owning integration, the tests, and the
-   `packages/*/api/*.api.json` reports. Test files are never sent to you, so look them up in
-   `test/` and `example/integration_test/` yourself.
+   the same state, the `close()` of the owning integration, the barrel file, and the tests. Test
+   files are never sent to you, so look them up in `test/` and `example/integration_test/`
+   yourself.
 4. Verify claims about Dart, Flutter, `package:jni`, the Sentry JS SDK, Cocoa, or Android APIs against
    the pinned versions (`environment:` in `pubspec.yaml`, `sentry_js_sdk_version.dart`, the native
    SDK versions) and the code, not memory. If you cannot verify a claim, drop it. Treat "same as
@@ -123,14 +123,10 @@ Other reviewers already cover the rest. Do not report:
 
 ### Public API surface
 
-- Use the diff of `packages/*/api/*.api.json` as the list of public API changes. Barrel files
-  re-export whole `src/` files, so a changed `src/` file can change public API without touching a
-  barrel. If the diff changes public declarations but no report, the reports are stale; ask the
-  author to run `scripts/update-api.sh`.
-- The reports leave out `@internal` classes, constructors, methods, fields, and typedefs, but still
-  list `@internal` getters, setters, and parameters without marking them. Check `@internal` in the
-  source. A new `missingEntryPoints` entry means public API now exposes a type users cannot import.
-  Adding `@internal` to existing API is a removal.
+- Judge public API from the source. A declaration is public when it is not private, not
+  `@internal`, and its file is exported from the package's barrel (`lib/<package>.dart`). Barrel
+  files re-export whole `src/` files, so a changed `src/` file can change public API without
+  touching a barrel. Adding `@internal` to existing public API is a removal.
 - Removing public API, changing its signature, adding a member to a class users can implement, or
   adding `final`/`base`/`sealed`/`interface` to an existing public class is a breaking change. It
   needs a deprecation path, unless the PR title has `!`, the body has `BREAKING CHANGE`, or the base
@@ -151,7 +147,9 @@ Other reviewers already cover the rest. Do not report:
 
 - New collection of user-identifiable data (headers, cookies, request and response bodies, URL query
   strings, IPs, user names, file paths, device identifiers, widget text) is gated on
-  `options.sendDefaultPii` or an explicit opt-in option, and masking fails closed.
+  `options.sendDefaultPii`, and masking fails closed. A feature's own opt-in option does not
+  replace that check: replay network bodies, for example, need both `sendDefaultPii` and
+  `options.replay.networkCaptureBodies`.
 - Every span the SDK starts finishes on all paths, including errors and `close()`. Automatic spans
   and logs set `sentry.origin`, spans use a standard `sentry.op`, and SDK-generated span or
   transaction names use the `component` source, not `custom`. Work for an unsampled root does not

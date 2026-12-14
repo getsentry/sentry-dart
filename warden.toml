@@ -26,8 +26,9 @@ mode = "whole-file"
 name = "review"
 paths = [
   "packages/*/lib/**",
-  "packages/flutter/android/src/main/**",
-  "packages/flutter/darwin/sentry_flutter/Sources/**",
+  # Native plugin code (sentry_flutter, sentry_webview_flutter).
+  "packages/*/android/src/main/**",
+  "packages/*/darwin/*/Sources/**",
 ]
 ignorePaths = [
   # Test helpers ship no SDK code.

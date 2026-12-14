@@ -17,6 +17,11 @@ Locally, no org `code-review` or `security-review` runs alongside you, so these 
 - Generic correctness bugs are in scope. The Correctness axis covers them.
 - Naming, layout, and test naming or structure are in scope. The Standards axis covers them.
 - `low` severity is allowed, for the findings the briefs below mark as `low`.
+- The reporting bar in step 5 of **How to work** (a concrete customer-facing failure) applies only
+  to the Correctness axis. Standards reports convention breaks, test-convention breaks, and
+  unnecessary complexity, and Spec reports scope creep, without one.
+- The `api.json` report checks in the Standards brief are local-only, because Warden does not see
+  the report diffs.
 
 This is *not* a debugger: when a bug is already known and reproducing, use `diagnosing-bugs`
 instead. For depth, invoke `security-review` or `span-convention-review`.
@@ -54,8 +59,8 @@ and its brief.
 
 **Before you report** (applies to every axis):
 
-> - Follow steps 2 to 5 of **How to work** in `.agents/skills/review/SKILL.md`: known false
->   positives, verifying external API claims against pinned versions, and the reporting bar.
+> - Follow steps 2 and 4 of **How to work** in `.agents/skills/review/SKILL.md`: known false
+>   positives, and verifying external API claims against pinned versions.
 > - Report only what this diff introduces. Skip code that already exists on the base, including
 >   code that a merge PR or a dependency bump only carries.
 > - Before you report missing tests, search `test/` and `example/integration_test/`.
@@ -67,14 +72,22 @@ and its brief.
 > Read `.agents/skills/code-guidelines/SKILL.md` and `.agents/skills/test-guidelines/SKILL.md`, then
 > review the diff against them.
 > **Top priority: public API surface.** Apply the **Public API surface** rules in
-> `.agents/skills/review/SKILL.md`. Classify each declaration in the `api.json` report diff as
-> added / removed / signature-changed, and flag every removal or incompatible change as a
-> **breaking change** (semver-major) that needs a deprecation path. If the PR declares an
-> intentional breaking change, don't flag a missing deprecation path, but still list the breaking
-> symbols.
+> `.agents/skills/review/SKILL.md`, and use the diff of `packages/*/api/*.api.json` as the list of
+> public API changes. Classify each declaration in the report diff as added / removed /
+> signature-changed, and check `src/` changes for behavior changes to public declarations, which
+> the reports don't show. If the diff changes public declarations but no report, the reports are
+> stale (CI will fail); ask the author to run `scripts/update-api.sh`. The reports don't reliably
+> reflect `@internal`. They leave out `@internal` classes, constructors, methods, fields and
+> typedefs, but still list `@internal` getters, setters and parameters without marking them. An
+> `@internal` class that public API references is listed too, with empty `entryPoints`. Don't treat
+> a report change to an `@internal` getter, setter, parameter or referenced class as a user-facing
+> API change, but do flag a new `missingEntryPoints` entry: public API now exposes a type users
+> can't import. Flag every removal or incompatible change as a **breaking change** (semver-major)
+> that needs a deprecation path. If the PR declares an intentional breaking change, don't flag a
+> missing deprecation path, but still list the breaking symbols.
 > Then report, per file/hunk, every place the diff violates a documented standard, and cite the
-> rule. For areas the docs don't cover, apply the smell baseline in
-> `.agents/skills/review/references/smell-baseline.md` as judgement calls. Distinguish hard
+> rule. For areas the docs don't cover, including unnecessary complexity, apply the smell baseline
+> in `.agents/skills/review/references/smell-baseline.md` as judgement calls. Distinguish hard
 > violations from judgement calls; a documented standard overrides the baseline. Skip anything
 > `dart analyze` / `dart format` / lints enforce.
 > Severity: test **naming and layout** rules are `low`. These are sentence-style names, group depth,
@@ -91,9 +104,9 @@ and its brief.
 **Correctness sub-agent:**
 
 > Apply every rule in `.agents/skills/review/SKILL.md` except **Public API surface**, which
-> Standards owns. Also find generic runtime bugs the diff introduces: null and empty edge cases,
-> swallowed errors, `late` used before init, races and TOCTOU, and logic errors. Not style, which
-> Standards owns.
+> Standards owns, with the reporting bar in step 5 of **How to work**. Also find generic runtime
+> bugs the diff introduces: null and empty edge cases, swallowed errors, `late` used before init,
+> races and TOCTOU, and logic errors. Not style, which Standards owns.
 > For each finding give file:line, a one-line severity (critical/high/medium/low), why it's real (not
 > already handled, no covering test), and a concrete fix. Skip anything the analyzer or existing
 > tests already catch. Under 400 words.
