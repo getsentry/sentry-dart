@@ -5,7 +5,7 @@ failOn = "high"
 reportOn = "medium"
 
 # These patterns apply to every skill; Warden has no per-skill slicing config.
-# The first matching pattern wins. dart-sdk-review needs whole files: its rules
+# The first matching pattern wins. review needs whole files: its rules
 # depend on fields, close() and callers outside the changed lines.
 [[defaults.slicing.filePatterns]]
 pattern = "packages/flutter/lib/src/native/java/binding.dart"
@@ -21,9 +21,9 @@ mode = "whole-file"
 
 # sentry-dart conventions and contracts that need reading beyond the changed
 # lines. The org code-review and security-review skills cover generic bugs and
-# security. The three-axis `review` skill is for local use only.
+# security. The three-axis local review lives in review/references/local.md.
 [[skills]]
-name = "dart-sdk-review"
+name = "review"
 paths = [
   "packages/*/lib/**",
   "packages/flutter/android/src/main/**",

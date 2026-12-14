@@ -1,6 +1,6 @@
 # Known False Positives
 
-Maintainers declined these findings on 2026 PRs. The `review` and `dart-sdk-review` skills both read this file. Each entry gives the wrong claim, why it's wrong, and the PR where it came up.
+Maintainers declined these findings on 2026 PRs. Each entry gives the wrong claim, why it's wrong, and the PR where it came up.
 
 Some entries depend on a version. They end with **Valid while:**, a condition you can check, and the file that holds the pinned value. Use them like this:
 
@@ -8,7 +8,7 @@ Some entries depend on a version. They end with **Valid while:**, a condition yo
 - **The pin moved past it, or the diff changes the fact:** don't trust the entry. Verify the claim against the new version. If the claim is now true, report it, and say the entry is stale so a maintainer can update or delete it.
 - **No condition:** the entry is a stable rule. Drop matching findings.
 
-A PR that moves one of these values outside its condition (for example, a JS SDK major bump) is the place to update the entry. `dart-sdk-review` flags the affected entries on that PR. A bump that still satisfies the condition needs nothing.
+A PR that moves one of these values outside its condition (for example, a JS SDK major bump) is the place to update the entry. The review flags the affected entries on that PR. A bump that still satisfies the condition needs nothing.
 
 When a maintainer declines a finding as a false positive, add it here. Keep each entry to one line, and state the general fact instead of the single case. If the fact can change, add a **Valid while:** condition. Write it as a major version or a floor (`11.x`, `≥ 3.12`), not an exact version: automated updaters bump exact versions every week.
 

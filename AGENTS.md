@@ -101,9 +101,7 @@ These form a workflow pipeline — each is model-invoked (the agent reaches for 
 - **code-guidelines** — Implement / refactor / review against the SDK's rules and constraints
 - **test-guidelines** — Write or modify tests
 - **diagnosing-bugs** — Hard bugs, flaky tests, CI hangs, performance regressions
-- **review** — Three-axis branch review: Standards (our docs + public API surface), Spec (vs the spec above), Correctness (runtime bugs + SDK threat model)
-
-**dart-sdk-review** is not part of the pipeline: Warden runs it on every PR (`warden.toml`) to check the SDK's own conventions that need reading beyond the changed lines.
+- **review** — SDK review rules; Warden runs them on every PR, and locally they run as a three-axis branch review: Standards (our docs + public API surface), Spec (vs the spec above), Correctness (runtime bugs + SDK rules)
 
 **With plan mode:** plan mode enforces read-only + the approval gate; these skills supply the content. Plan with `spec` (the *what*) and `design-first` (the *how*) — their acceptance criteria + design sketch *are* the plan, and `ExitPlanMode` is the single sign-off (don't run a separate approval). `code-guidelines` is the constraint set the design must satisfy, not the driver. After approval, implement under `code-guidelines` / `test-guidelines`.
 
@@ -117,7 +115,6 @@ When you hit a wall that an instruction would have prevented, a documented comma
 - `.agents/skills/code-guidelines/SKILL.md` — Implementing features, refactoring, or reviewing code
 - `.agents/skills/test-guidelines/SKILL.md` — Writing or modifying tests
 - `.agents/skills/diagnosing-bugs/SKILL.md` — Hard bugs, flaky tests, CI hangs, performance regressions
-- `.agents/skills/review/SKILL.md` — Three-axis branch review (Standards + Spec + Correctness)
-- `.agents/skills/dart-sdk-review/SKILL.md` — Warden PR review against the SDK's conventions
+- `.agents/skills/review/SKILL.md` — SDK review rules (Warden and local); `references/local.md` — the local three-axis review
 
 Do NOT add task-specific fixes, things discoverable from code, or duplicates of what linters enforce. Always propose changes — do not silently edit these files.
