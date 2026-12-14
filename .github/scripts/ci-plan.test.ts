@@ -140,7 +140,7 @@ test('the dispatcher covers every publishable package and classifies every PR wo
       return Object.hasOwn(events, 'pull_request') || Object.hasOwn(events, 'pull_request_target');
     });
   assert.deepEqual(standalone.sort(), ['changelog-preview', 'changes-in-high-risk-code', 'ci', 'native-bump-recheck',
-    'pr-classifiers', 'pr-title', 'size-analysis', 'testflight']);
+    'pr-classifiers', 'pr-title', 'size-analysis', 'testflight', 'warden-non-default-branches']);
 });
 
 test('minimum-version builds cover each selected platform', () => {
