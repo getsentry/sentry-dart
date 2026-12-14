@@ -1,5 +1,4 @@
 version = 1
-gitignore = false
 agents = ["claude", "cursor"]
 
 [trust]
@@ -16,27 +15,11 @@ source = "getsentry/warden"
 
 # getsentry/skills — core development
 [[skills]]
-name = "commit"
-source = "getsentry/skills"
-
-[[skills]]
 name = "pr-writer"
 source = "getsentry/skills"
 
 [[skills]]
 name = "create-branch"
-source = "getsentry/skills"
-
-[[skills]]
-name = "iterate-pr"
-source = "getsentry/skills"
-
-[[skills]]
-name = "code-simplifier"
-source = "getsentry/skills"
-
-[[skills]]
-name = "agents-md"
 source = "getsentry/skills"
 
 [[skills]]
@@ -65,10 +48,6 @@ source = "getsentry/skills"
 
 # getsentry/sdk-skills — SDK-specific
 [[skills]]
-name = "sdk-feature-implementation"
-source = "getsentry/sdk-skills"
-
-[[skills]]
 name = "span-convention-review"
 source = "getsentry/sdk-skills"
 
@@ -88,6 +67,7 @@ source = "getsentry/sdk-skills"
 name = "contributing-md"
 source = "getsentry/sdk-skills"
 
+# Repo-owned skills
 [[skills]]
 name = "code-guidelines"
 source = "path:.agents/skills/code-guidelines"
@@ -111,3 +91,11 @@ source = "path:.agents/skills/test-guidelines"
 [[skills]]
 name = "spec"
 source = "path:.agents/skills/spec"
+
+[[skills]]
+name = "commit"
+source = "path:.agents/skills/commit"
+
+[[skills]]
+name = "iterate-pr"
+source = "path:.agents/skills/iterate-pr"

@@ -42,12 +42,9 @@
       "WebFetch(domain:docs.github.com)",
       "WebFetch(domain:cli.github.com)",
 
-      "Skill(sentry-skills:commit)",
-      "Skill(sentry-skills:create-pr)",
-      "Skill(sentry-skills:deslop)",
-      "Skill(sentry-skills:iterate-pr)",
-      "Skill(sentry-skills:claude-settings-audit)",
-      "Skill(sentry-skills:agents-md)",
+      "Skill(commit)",
+      "Skill(iterate-pr)",
+      "Skill(claude-settings-audit)",
       "Skill(test-guidelines)",
       "Skill(code-guidelines)",
 
