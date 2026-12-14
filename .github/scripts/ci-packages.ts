@@ -42,7 +42,7 @@ export function exampleSizeTargets(files: string[], packages: MelosPackage[], re
   const owners = packages.toSorted((a, b) => b.location.length - a.location.length);
   const targets = new Set<string>();
   for (const file of files) {
-    if (isSizeInput(file) || file === 'metrics/flutter.properties') return ['android', 'ios'];
+    if (isSizeInput(file)) return ['android', 'ios'];
     if (!file.startsWith('packages/')) continue;
     // The head graph cannot tell us who used a removed package.
     if (removedManifest || !example) return ['android', 'ios'];

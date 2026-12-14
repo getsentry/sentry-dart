@@ -162,7 +162,8 @@ test('symbol collector PRs run only the collector tests alongside checks for oth
   assert.deepEqual(Object.keys(tests.jobs), ['test']);
   assert.equal(tests.jobs.test.defaults.run['working-directory'], 'scripts/flutter_symbol_collector');
   const steps = tests.jobs.test.steps;
-  assert.ok(steps.some((step: { run?: string }) => step.run === 'dart analyze'));
+  assert.equal(steps.find((step: { run?: string }) => step.run === 'dart analyze')?.if,
+    "github.event_name == 'pull_request'");
   assert.ok(steps.some((step: { run?: string; if?: string }) => step.run === 'dart test --exclude-tags live' && !step.if));
   assert.equal(steps.find((step: { run?: string }) => step.run === 'dart test --tags live')?.if,
     "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'");
@@ -220,11 +221,13 @@ test('PR size jobs reuse the CI plan and main pushes retain standalone builds', 
   }
   const routes = (...files: string[]) => runDetector(t, files, []);
   const tests = ['packages/dio/test/client_test.dart', 'packages/dart/test_resources/error.txt'];
-  assert.deepEqual(JSON.parse(routes(...tests).job_inputs).size, []);
+  const testOnly = routes(...tests);
+  const inputs = JSON.parse(testOnly.job_inputs);
+  assert.deepEqual(inputs.size, []);
   for (const file of ['.github/workflows/size-analysis.yml', '.github/actions/size-analysis-setup/action.yml', 'metrics/flutter.properties']) {
     const outputs = routes(...tests, file);
-    assert.deepEqual(JSON.parse(outputs.job_inputs).size, ['android', 'ios']);
-    if (file !== 'metrics/flutter.properties') assert.equal(outputs.plan, routes(...tests).plan);
+    assert.deepEqual(JSON.parse(outputs.job_inputs), { ...inputs, size: ['android', 'ios'] }, file);
+    assert.equal(outputs.plan, testOnly.plan, file);
   }
 });
 
@@ -404,16 +407,17 @@ test('adding or removing a platform import keeps downstream platform coverage', 
   mkdirSync(join(cwd, dirname(file)), { recursive: true });
   const git = initTestRepo(cwd);
   const revisions = [];
-  for (const content of ["import 'dart:ffi';", 'void run() {}', "import 'package:web/web.dart';"]) {
+  for (const content of ["import 'dart:ffi';", 'void run() {}', "import 'package:web/web.dart';", "import 'dart:isolate';"]) {
     writeFileSync(join(cwd, file), content);
     git('add', file);
     git('commit', '--quiet', '-m', 'fixture');
     revisions.push(git('rev-parse', 'HEAD'));
   }
-  const [binding, pure, web] = revisions;
+  const [binding, pure, web, isolate] = revisions;
   assert.equal(isCoreImplementation([file], binding, pure, cwd), false);
   assert.equal(isCoreImplementation([file], pure, pure, cwd), true);
   assert.equal(isCoreImplementation([file], pure, web, cwd), false);
+  assert.equal(isCoreImplementation([file], pure, isolate, cwd), false);
 });
 
 test('conditional targets remain platform-specific when the directive is added or removed', t => {

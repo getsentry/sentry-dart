@@ -25,9 +25,10 @@ const workflowJobs = new Map<string, string[]>([
   ['.github/actions/flutter-test/action.yml', flutterTests],
 ]);
 
-// Size workflow changes select mobile builds without expanding SDK test coverage.
+// Size-only inputs select mobile builds without expanding SDK test coverage.
 export function isSizeInput(path: string) {
-  return path === '.github/workflows/size-analysis.yml' || path.startsWith('.github/actions/size-analysis-setup/');
+  return path === 'metrics/flutter.properties' || path === '.github/workflows/size-analysis.yml'
+    || path.startsWith('.github/actions/size-analysis-setup/');
 }
 
 export function routeChanges(paths: string[]) {

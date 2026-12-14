@@ -19,7 +19,9 @@ jobs:
 
       - run: dart pub get
 
-      - run: dart analyze
+      - if: github.event_name == 'pull_request'
+        run: dart analyze
+
       - run: dart test --exclude-tags live
 
       - if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

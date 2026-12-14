@@ -42,7 +42,7 @@ export function isCoreImplementation(code: string[], base?: string, head?: strin
   // Check both sides so removing the last platform import still gets full
   // coverage. A part can inherit its library's platform imports.
   const mergeBase = execFileSync('git', ['merge-base', base, head], { cwd, encoding: 'utf8' }).trim();
-  const platformCode = String.raw`dart:(io|ffi|html|js|ui|wasm)|dart\.library\.|package:(ffi|web|jni)/|^[[:space:]]*part[[:space:]]+of[[:space:]]`;
+  const platformCode = String.raw`dart:(io|ffi|html|isolate|js|ui|wasm)|dart\.library\.|package:(ffi|web|jni)/|^[[:space:]]*part[[:space:]]+of[[:space:]]`;
   const result = spawnSync('git', ['--literal-pathspecs', 'grep', '-qE', platformCode, mergeBase, head, '--', ...sources], { cwd });
   if (result.status === 0) return false;
   if (result.status === 1) return !isConditionalTarget(sources, [mergeBase, head], cwd);

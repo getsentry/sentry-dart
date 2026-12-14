@@ -48,7 +48,7 @@ export function buildPlan(
   }
 
   const fullFallback = push || removedManifest || code.some(path => {
-    if (path.startsWith('min_version_test/') || path.startsWith('e2e_test/') || path === 'metrics/flutter.properties') {
+    if (path.startsWith('min_version_test/') || path.startsWith('e2e_test/')) {
       return false;
     }
     const [root, dir] = path.split('/');
@@ -64,7 +64,7 @@ export function buildPlan(
     if (flutterLinuxOnly && dir !== 'dart' && dir !== 'flutter') continue;
     if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
-  if (code.includes('metrics/flutter.properties') || (code.length > 0 && affected.has('sentry_flutter_example'))) {
+  if (code.length > 0 && affected.has('sentry_flutter_example')) {
     selected.add('flutter');
   }
 
