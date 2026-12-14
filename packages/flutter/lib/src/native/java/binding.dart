@@ -26587,6 +26587,1421 @@ final class $SentryReplayOptions$Type$
   String get signature => r'Lio/sentry/SentryReplayOptions;';
 }
 
+/// from: `io.sentry.SentryReplayEvent$Deserializer`
+extension type SentryReplayEvent$Deserializer._(jni$_.JObject _$this)
+    implements jni$_.JObject, JsonDeserializer {
+  static final _class = jni$_.JClass.forName(
+    r'io/sentry/SentryReplayEvent$Deserializer',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SentryReplayEvent$Deserializer> type =
+      $SentryReplayEvent$Deserializer$Type$();
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory SentryReplayEvent$Deserializer() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<SentryReplayEvent$Deserializer>();
+  }
+}
+
+extension SentryReplayEvent$Deserializer$$Methods
+    on SentryReplayEvent$Deserializer {
+  static final _id_deserialize = SentryReplayEvent$Deserializer._class
+      .instanceMethodId(
+        r'deserialize',
+        r'(Lio/sentry/ObjectReader;Lio/sentry/ILogger;)Lio/sentry/SentryReplayEvent;',
+      );
+
+  static final _deserialize =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public io.sentry.SentryReplayEvent deserialize(io.sentry.ObjectReader objectReader, io.sentry.ILogger iLogger)`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryReplayEvent deserialize(ObjectReader objectReader, ILogger iLogger) {
+    final _$$selfRef = reference;
+    final _$objectReader = objectReader.reference;
+    final _$iLogger = iLogger.reference;
+    return _deserialize(
+      _$$selfRef.pointer,
+      _id_deserialize.pointer,
+      _$objectReader.pointer,
+      _$iLogger.pointer,
+    ).object<SentryReplayEvent>();
+  }
+}
+
+final class $SentryReplayEvent$Deserializer$Type$
+    extends jni$_.JType<SentryReplayEvent$Deserializer> {
+  @jni$_.internal
+  const $SentryReplayEvent$Deserializer$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryReplayEvent$Deserializer;';
+}
+
+/// from: `io.sentry.SentryReplayEvent$JsonKeys`
+extension type SentryReplayEvent$JsonKeys._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'io/sentry/SentryReplayEvent$JsonKeys',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SentryReplayEvent$JsonKeys> type =
+      $SentryReplayEvent$JsonKeys$Type$();
+  static final _id_TYPE = _class.staticFieldId(r'TYPE', r'Ljava/lang/String;');
+
+  /// from: `static public final java.lang.String TYPE`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get TYPE =>
+      _id_TYPE.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_REPLAY_TYPE = _class.staticFieldId(
+    r'REPLAY_TYPE',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String REPLAY_TYPE`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get REPLAY_TYPE =>
+      _id_REPLAY_TYPE.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_REPLAY_ID = _class.staticFieldId(
+    r'REPLAY_ID',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String REPLAY_ID`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get REPLAY_ID =>
+      _id_REPLAY_ID.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_SEGMENT_ID = _class.staticFieldId(
+    r'SEGMENT_ID',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String SEGMENT_ID`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get SEGMENT_ID =>
+      _id_SEGMENT_ID.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_TIMESTAMP = _class.staticFieldId(
+    r'TIMESTAMP',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String TIMESTAMP`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get TIMESTAMP =>
+      _id_TIMESTAMP.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_REPLAY_START_TIMESTAMP = _class.staticFieldId(
+    r'REPLAY_START_TIMESTAMP',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String REPLAY_START_TIMESTAMP`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get REPLAY_START_TIMESTAMP =>
+      _id_REPLAY_START_TIMESTAMP.getNullable(_class, jni$_.JString.type)
+          as jni$_.JString?;
+
+  static final _id_URLS = _class.staticFieldId(r'URLS', r'Ljava/lang/String;');
+
+  /// from: `static public final java.lang.String URLS`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get URLS =>
+      _id_URLS.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_ERROR_IDS = _class.staticFieldId(
+    r'ERROR_IDS',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String ERROR_IDS`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get ERROR_IDS =>
+      _id_ERROR_IDS.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_TRACE_IDS = _class.staticFieldId(
+    r'TRACE_IDS',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String TRACE_IDS`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get TRACE_IDS =>
+      _id_TRACE_IDS.getNullable(_class, jni$_.JString.type) as jni$_.JString?;
+
+  static final _id_SEGMENT_NAMES = _class.staticFieldId(
+    r'SEGMENT_NAMES',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String SEGMENT_NAMES`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get SEGMENT_NAMES =>
+      _id_SEGMENT_NAMES.getNullable(_class, jni$_.JString.type)
+          as jni$_.JString?;
+
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory SentryReplayEvent$JsonKeys() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<SentryReplayEvent$JsonKeys>();
+  }
+}
+
+final class $SentryReplayEvent$JsonKeys$Type$
+    extends jni$_.JType<SentryReplayEvent$JsonKeys> {
+  @jni$_.internal
+  const $SentryReplayEvent$JsonKeys$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryReplayEvent$JsonKeys;';
+}
+
+/// from: `io.sentry.SentryReplayEvent$ReplayType$Deserializer`
+extension type SentryReplayEvent$ReplayType$Deserializer._(jni$_.JObject _$this)
+    implements jni$_.JObject, JsonDeserializer {
+  static final _class = jni$_.JClass.forName(
+    r'io/sentry/SentryReplayEvent$ReplayType$Deserializer',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SentryReplayEvent$ReplayType$Deserializer> type =
+      $SentryReplayEvent$ReplayType$Deserializer$Type$();
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory SentryReplayEvent$ReplayType$Deserializer() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<SentryReplayEvent$ReplayType$Deserializer>();
+  }
+}
+
+extension SentryReplayEvent$ReplayType$Deserializer$$Methods
+    on SentryReplayEvent$ReplayType$Deserializer {
+  static final _id_deserialize = SentryReplayEvent$ReplayType$Deserializer
+      ._class
+      .instanceMethodId(
+        r'deserialize',
+        r'(Lio/sentry/ObjectReader;Lio/sentry/ILogger;)Lio/sentry/SentryReplayEvent$ReplayType;',
+      );
+
+  static final _deserialize =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public io.sentry.SentryReplayEvent$ReplayType deserialize(io.sentry.ObjectReader objectReader, io.sentry.ILogger iLogger)`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryReplayEvent$ReplayType deserialize(
+    ObjectReader objectReader,
+    ILogger iLogger,
+  ) {
+    final _$$selfRef = reference;
+    final _$objectReader = objectReader.reference;
+    final _$iLogger = iLogger.reference;
+    return _deserialize(
+      _$$selfRef.pointer,
+      _id_deserialize.pointer,
+      _$objectReader.pointer,
+      _$iLogger.pointer,
+    ).object<SentryReplayEvent$ReplayType>();
+  }
+}
+
+final class $SentryReplayEvent$ReplayType$Deserializer$Type$
+    extends jni$_.JType<SentryReplayEvent$ReplayType$Deserializer> {
+  @jni$_.internal
+  const $SentryReplayEvent$ReplayType$Deserializer$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/sentry/SentryReplayEvent$ReplayType$Deserializer;';
+}
+
+/// from: `io.sentry.SentryReplayEvent$ReplayType`
+extension type SentryReplayEvent$ReplayType._(jni$_.JObject _$this)
+    implements Enum, JsonSerializable {
+  static final _class = jni$_.JClass.forName(
+    r'io/sentry/SentryReplayEvent$ReplayType',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SentryReplayEvent$ReplayType> type =
+      $SentryReplayEvent$ReplayType$Type$();
+  static final _id_SESSION = _class.staticFieldId(
+    r'SESSION',
+    r'Lio/sentry/SentryReplayEvent$ReplayType;',
+  );
+
+  /// from: `static public final io.sentry.SentryReplayEvent$ReplayType SESSION`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SentryReplayEvent$ReplayType get SESSION =>
+      _id_SESSION.get(_class, SentryReplayEvent$ReplayType.type)
+          as SentryReplayEvent$ReplayType;
+
+  static final _id_BUFFER = _class.staticFieldId(
+    r'BUFFER',
+    r'Lio/sentry/SentryReplayEvent$ReplayType;',
+  );
+
+  /// from: `static public final io.sentry.SentryReplayEvent$ReplayType BUFFER`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SentryReplayEvent$ReplayType get BUFFER =>
+      _id_BUFFER.get(_class, SentryReplayEvent$ReplayType.type)
+          as SentryReplayEvent$ReplayType;
+
+  static final _id_values = _class.staticMethodId(
+    r'values',
+    r'()[Lio/sentry/SentryReplayEvent$ReplayType;',
+  );
+
+  static final _values =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public io.sentry.SentryReplayEvent$ReplayType[] values()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JArray<SentryReplayEvent$ReplayType?>? values() {
+    final _$$classRef = _class.reference;
+    return _values(
+      _$$classRef.pointer,
+      _id_values.pointer,
+    ).object<jni$_.JArray<SentryReplayEvent$ReplayType?>?>();
+  }
+
+  static final _id_valueOf = _class.staticMethodId(
+    r'valueOf',
+    r'(Ljava/lang/String;)Lio/sentry/SentryReplayEvent$ReplayType;',
+  );
+
+  static final _valueOf =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public io.sentry.SentryReplayEvent$ReplayType valueOf(java.lang.String string)`
+  /// The returned object must be released after use, by calling the [release] method.
+  static SentryReplayEvent$ReplayType? valueOf(jni$_.JString? string) {
+    final _$$classRef = _class.reference;
+    final _$string = string?.reference ?? jni$_.jNullReference;
+    return _valueOf(
+      _$$classRef.pointer,
+      _id_valueOf.pointer,
+      _$string.pointer,
+    ).object<SentryReplayEvent$ReplayType?>();
+  }
+}
+
+extension SentryReplayEvent$ReplayType$$Methods
+    on SentryReplayEvent$ReplayType {
+  static final _id_serialize = SentryReplayEvent$ReplayType._class
+      .instanceMethodId(
+        r'serialize',
+        r'(Lio/sentry/ObjectWriter;Lio/sentry/ILogger;)V',
+      );
+
+  static final _serialize =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void serialize(io.sentry.ObjectWriter objectWriter, io.sentry.ILogger iLogger)`
+  void serialize(ObjectWriter objectWriter, ILogger iLogger) {
+    final _$$selfRef = reference;
+    final _$objectWriter = objectWriter.reference;
+    final _$iLogger = iLogger.reference;
+    _serialize(
+      _$$selfRef.pointer,
+      _id_serialize.pointer,
+      _$objectWriter.pointer,
+      _$iLogger.pointer,
+    ).check();
+  }
+}
+
+final class $SentryReplayEvent$ReplayType$Type$
+    extends jni$_.JType<SentryReplayEvent$ReplayType> {
+  @jni$_.internal
+  const $SentryReplayEvent$ReplayType$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryReplayEvent$ReplayType;';
+}
+
+/// from: `io.sentry.SentryReplayEvent`
+extension type SentryReplayEvent._(jni$_.JObject _$this)
+    implements SentryBaseEvent, JsonUnknown, JsonSerializable {
+  static final _class = jni$_.JClass.forName(r'io/sentry/SentryReplayEvent');
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<SentryReplayEvent> type = $SentryReplayEvent$Type$();
+
+  /// from: `static public final long REPLAY_VIDEO_MAX_SIZE`
+  static const REPLAY_VIDEO_MAX_SIZE = 10485760;
+  static final _id_REPLAY_EVENT_TYPE = _class.staticFieldId(
+    r'REPLAY_EVENT_TYPE',
+    r'Ljava/lang/String;',
+  );
+
+  /// from: `static public final java.lang.String REPLAY_EVENT_TYPE`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JString? get REPLAY_EVENT_TYPE =>
+      _id_REPLAY_EVENT_TYPE.getNullable(_class, jni$_.JString.type)
+          as jni$_.JString?;
+
+  static final _id_new$ = _class.constructorId(r'()V');
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public void <init>()`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory SentryReplayEvent() {
+    final _$$classRef = _class.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+    ).object<SentryReplayEvent>();
+  }
+}
+
+extension SentryReplayEvent$$Methods on SentryReplayEvent {
+  static final _id_get$videoFile = SentryReplayEvent._class.instanceMethodId(
+    r'getVideoFile',
+    r'()Ljava/io/File;',
+  );
+
+  static final _get$videoFile =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.io.File getVideoFile()`
+  /// The returned object must be released after use, by calling the [release] method.
+  File? get videoFile {
+    final _$$selfRef = reference;
+    return _get$videoFile(
+      _$$selfRef.pointer,
+      _id_get$videoFile.pointer,
+    ).object<File?>();
+  }
+
+  static final _id_set$videoFile = SentryReplayEvent._class.instanceMethodId(
+    r'setVideoFile',
+    r'(Ljava/io/File;)V',
+  );
+
+  static final _set$videoFile =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setVideoFile(java.io.File file)`
+  set videoFile(File? file) {
+    final _$$selfRef = reference;
+    final _$file = file?.reference ?? jni$_.jNullReference;
+    _set$videoFile(
+      _$$selfRef.pointer,
+      _id_set$videoFile.pointer,
+      _$file.pointer,
+    ).check();
+  }
+
+  static final _id_get$type$1 = SentryReplayEvent._class.instanceMethodId(
+    r'getType',
+    r'()Ljava/lang/String;',
+  );
+
+  static final _get$type$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.lang.String getType()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JString get type$1 {
+    final _$$selfRef = reference;
+    return _get$type$1(
+      _$$selfRef.pointer,
+      _id_get$type$1.pointer,
+    ).object<jni$_.JString>();
+  }
+
+  static final _id_set$type$1 = SentryReplayEvent._class.instanceMethodId(
+    r'setType',
+    r'(Ljava/lang/String;)V',
+  );
+
+  static final _set$type$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setType(java.lang.String string)`
+  set type$1(jni$_.JString string) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    _set$type$1(
+      _$$selfRef.pointer,
+      _id_set$type$1.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_get$replayId = SentryReplayEvent._class.instanceMethodId(
+    r'getReplayId',
+    r'()Lio/sentry/protocol/SentryId;',
+  );
+
+  static final _get$replayId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public io.sentry.protocol.SentryId getReplayId()`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryId? get replayId {
+    final _$$selfRef = reference;
+    return _get$replayId(
+      _$$selfRef.pointer,
+      _id_get$replayId.pointer,
+    ).object<SentryId?>();
+  }
+
+  static final _id_set$replayId = SentryReplayEvent._class.instanceMethodId(
+    r'setReplayId',
+    r'(Lio/sentry/protocol/SentryId;)V',
+  );
+
+  static final _set$replayId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setReplayId(io.sentry.protocol.SentryId sentryId)`
+  set replayId(SentryId? sentryId) {
+    final _$$selfRef = reference;
+    final _$sentryId = sentryId?.reference ?? jni$_.jNullReference;
+    _set$replayId(
+      _$$selfRef.pointer,
+      _id_set$replayId.pointer,
+      _$sentryId.pointer,
+    ).check();
+  }
+
+  static final _id_get$segmentId = SentryReplayEvent._class.instanceMethodId(
+    r'getSegmentId',
+    r'()I',
+  );
+
+  static final _get$segmentId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallIntMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public int getSegmentId()`
+  core$_.int get segmentId {
+    final _$$selfRef = reference;
+    return _get$segmentId(
+      _$$selfRef.pointer,
+      _id_get$segmentId.pointer,
+    ).integer;
+  }
+
+  static final _id_set$segmentId = SentryReplayEvent._class.instanceMethodId(
+    r'setSegmentId',
+    r'(I)V',
+  );
+
+  static final _set$segmentId =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int32,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public void setSegmentId(int i)`
+  set segmentId(core$_.int i) {
+    final _$$selfRef = reference;
+    _set$segmentId(_$$selfRef.pointer, _id_set$segmentId.pointer, i).check();
+  }
+
+  static final _id_get$timestamp = SentryReplayEvent._class.instanceMethodId(
+    r'getTimestamp',
+    r'()Ljava/util/Date;',
+  );
+
+  static final _get$timestamp =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.Date getTimestamp()`
+  /// The returned object must be released after use, by calling the [release] method.
+  Date get timestamp {
+    final _$$selfRef = reference;
+    return _get$timestamp(
+      _$$selfRef.pointer,
+      _id_get$timestamp.pointer,
+    ).object<Date>();
+  }
+
+  static final _id_set$timestamp = SentryReplayEvent._class.instanceMethodId(
+    r'setTimestamp',
+    r'(Ljava/util/Date;)V',
+  );
+
+  static final _set$timestamp =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setTimestamp(java.util.Date date)`
+  set timestamp(Date date) {
+    final _$$selfRef = reference;
+    final _$date = date.reference;
+    _set$timestamp(
+      _$$selfRef.pointer,
+      _id_set$timestamp.pointer,
+      _$date.pointer,
+    ).check();
+  }
+
+  static final _id_get$replayStartTimestamp = SentryReplayEvent._class
+      .instanceMethodId(r'getReplayStartTimestamp', r'()Ljava/util/Date;');
+
+  static final _get$replayStartTimestamp =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.Date getReplayStartTimestamp()`
+  /// The returned object must be released after use, by calling the [release] method.
+  Date? get replayStartTimestamp {
+    final _$$selfRef = reference;
+    return _get$replayStartTimestamp(
+      _$$selfRef.pointer,
+      _id_get$replayStartTimestamp.pointer,
+    ).object<Date?>();
+  }
+
+  static final _id_set$replayStartTimestamp = SentryReplayEvent._class
+      .instanceMethodId(r'setReplayStartTimestamp', r'(Ljava/util/Date;)V');
+
+  static final _set$replayStartTimestamp =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setReplayStartTimestamp(java.util.Date date)`
+  set replayStartTimestamp(Date? date) {
+    final _$$selfRef = reference;
+    final _$date = date?.reference ?? jni$_.jNullReference;
+    _set$replayStartTimestamp(
+      _$$selfRef.pointer,
+      _id_set$replayStartTimestamp.pointer,
+      _$date.pointer,
+    ).check();
+  }
+
+  static final _id_get$urls = SentryReplayEvent._class.instanceMethodId(
+    r'getUrls',
+    r'()Ljava/util/List;',
+  );
+
+  static final _get$urls =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.List<java.lang.String> getUrls()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString?>? get urls {
+    final _$$selfRef = reference;
+    return _get$urls(
+      _$$selfRef.pointer,
+      _id_get$urls.pointer,
+    ).object<jni$_.JList<jni$_.JString?>?>();
+  }
+
+  static final _id_set$urls = SentryReplayEvent._class.instanceMethodId(
+    r'setUrls',
+    r'(Ljava/util/List;)V',
+  );
+
+  static final _set$urls =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setUrls(java.util.List<java.lang.String> list)`
+  set urls(jni$_.JList<jni$_.JString?>? list) {
+    final _$$selfRef = reference;
+    final _$list = list?.reference ?? jni$_.jNullReference;
+    _set$urls(_$$selfRef.pointer, _id_set$urls.pointer, _$list.pointer).check();
+  }
+
+  static final _id_get$errorIds = SentryReplayEvent._class.instanceMethodId(
+    r'getErrorIds',
+    r'()Ljava/util/List;',
+  );
+
+  static final _get$errorIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.List<java.lang.String> getErrorIds()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString?>? get errorIds {
+    final _$$selfRef = reference;
+    return _get$errorIds(
+      _$$selfRef.pointer,
+      _id_get$errorIds.pointer,
+    ).object<jni$_.JList<jni$_.JString?>?>();
+  }
+
+  static final _id_set$errorIds = SentryReplayEvent._class.instanceMethodId(
+    r'setErrorIds',
+    r'(Ljava/util/List;)V',
+  );
+
+  static final _set$errorIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setErrorIds(java.util.List<java.lang.String> list)`
+  set errorIds(jni$_.JList<jni$_.JString?>? list) {
+    final _$$selfRef = reference;
+    final _$list = list?.reference ?? jni$_.jNullReference;
+    _set$errorIds(
+      _$$selfRef.pointer,
+      _id_set$errorIds.pointer,
+      _$list.pointer,
+    ).check();
+  }
+
+  static final _id_get$traceIds = SentryReplayEvent._class.instanceMethodId(
+    r'getTraceIds',
+    r'()Ljava/util/List;',
+  );
+
+  static final _get$traceIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.List<java.lang.String> getTraceIds()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString?>? get traceIds {
+    final _$$selfRef = reference;
+    return _get$traceIds(
+      _$$selfRef.pointer,
+      _id_get$traceIds.pointer,
+    ).object<jni$_.JList<jni$_.JString?>?>();
+  }
+
+  static final _id_set$traceIds = SentryReplayEvent._class.instanceMethodId(
+    r'setTraceIds',
+    r'(Ljava/util/List;)V',
+  );
+
+  static final _set$traceIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setTraceIds(java.util.List<java.lang.String> list)`
+  set traceIds(jni$_.JList<jni$_.JString?>? list) {
+    final _$$selfRef = reference;
+    final _$list = list?.reference ?? jni$_.jNullReference;
+    _set$traceIds(
+      _$$selfRef.pointer,
+      _id_set$traceIds.pointer,
+      _$list.pointer,
+    ).check();
+  }
+
+  static final _id_get$segmentNames = SentryReplayEvent._class.instanceMethodId(
+    r'getSegmentNames',
+    r'()Ljava/util/List;',
+  );
+
+  static final _get$segmentNames =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.List<java.lang.String> getSegmentNames()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString?>? get segmentNames {
+    final _$$selfRef = reference;
+    return _get$segmentNames(
+      _$$selfRef.pointer,
+      _id_get$segmentNames.pointer,
+    ).object<jni$_.JList<jni$_.JString?>?>();
+  }
+
+  static final _id_set$segmentNames = SentryReplayEvent._class.instanceMethodId(
+    r'setSegmentNames',
+    r'(Ljava/util/List;)V',
+  );
+
+  static final _set$segmentNames =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setSegmentNames(java.util.List<java.lang.String> list)`
+  set segmentNames(jni$_.JList<jni$_.JString?>? list) {
+    final _$$selfRef = reference;
+    final _$list = list?.reference ?? jni$_.jNullReference;
+    _set$segmentNames(
+      _$$selfRef.pointer,
+      _id_set$segmentNames.pointer,
+      _$list.pointer,
+    ).check();
+  }
+
+  static final _id_get$replayType = SentryReplayEvent._class.instanceMethodId(
+    r'getReplayType',
+    r'()Lio/sentry/SentryReplayEvent$ReplayType;',
+  );
+
+  static final _get$replayType =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public io.sentry.SentryReplayEvent$ReplayType getReplayType()`
+  /// The returned object must be released after use, by calling the [release] method.
+  SentryReplayEvent$ReplayType get replayType {
+    final _$$selfRef = reference;
+    return _get$replayType(
+      _$$selfRef.pointer,
+      _id_get$replayType.pointer,
+    ).object<SentryReplayEvent$ReplayType>();
+  }
+
+  static final _id_set$replayType = SentryReplayEvent._class.instanceMethodId(
+    r'setReplayType',
+    r'(Lio/sentry/SentryReplayEvent$ReplayType;)V',
+  );
+
+  static final _set$replayType =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setReplayType(io.sentry.SentryReplayEvent$ReplayType replayType)`
+  set replayType(SentryReplayEvent$ReplayType replayType) {
+    final _$$selfRef = reference;
+    final _$replayType = replayType.reference;
+    _set$replayType(
+      _$$selfRef.pointer,
+      _id_set$replayType.pointer,
+      _$replayType.pointer,
+    ).check();
+  }
+
+  static final _id_equals = SentryReplayEvent._class.instanceMethodId(
+    r'equals',
+    r'(Ljava/lang/Object;)Z',
+  );
+
+  static final _equals =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public boolean equals(java.lang.Object object)`
+  core$_.bool equals(jni$_.JObject? object) {
+    final _$$selfRef = reference;
+    final _$object = object?.reference ?? jni$_.jNullReference;
+    return _equals(
+      _$$selfRef.pointer,
+      _id_equals.pointer,
+      _$object.pointer,
+    ).boolean;
+  }
+
+  static final _id_hashCode$1 = SentryReplayEvent._class.instanceMethodId(
+    r'hashCode',
+    r'()I',
+  );
+
+  static final _hashCode$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallIntMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public int hashCode()`
+  core$_.int hashCode$1() {
+    final _$$selfRef = reference;
+    return _hashCode$1(_$$selfRef.pointer, _id_hashCode$1.pointer).integer;
+  }
+
+  static final _id_serialize = SentryReplayEvent._class.instanceMethodId(
+    r'serialize',
+    r'(Lio/sentry/ObjectWriter;Lio/sentry/ILogger;)V',
+  );
+
+  static final _serialize =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void serialize(io.sentry.ObjectWriter objectWriter, io.sentry.ILogger iLogger)`
+  void serialize(ObjectWriter objectWriter, ILogger iLogger) {
+    final _$$selfRef = reference;
+    final _$objectWriter = objectWriter.reference;
+    final _$iLogger = iLogger.reference;
+    _serialize(
+      _$$selfRef.pointer,
+      _id_serialize.pointer,
+      _$objectWriter.pointer,
+      _$iLogger.pointer,
+    ).check();
+  }
+
+  static final _id_get$unknown = SentryReplayEvent._class.instanceMethodId(
+    r'getUnknown',
+    r'()Ljava/util/Map;',
+  );
+
+  static final _get$unknown =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.Map<java.lang.String, java.lang.Object> getUnknown()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JMap<jni$_.JString?, jni$_.JObject?>? get unknown {
+    final _$$selfRef = reference;
+    return _get$unknown(
+      _$$selfRef.pointer,
+      _id_get$unknown.pointer,
+    ).object<jni$_.JMap<jni$_.JString?, jni$_.JObject?>?>();
+  }
+
+  static final _id_set$unknown = SentryReplayEvent._class.instanceMethodId(
+    r'setUnknown',
+    r'(Ljava/util/Map;)V',
+  );
+
+  static final _set$unknown =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setUnknown(java.util.Map<java.lang.String, java.lang.Object> map)`
+  set unknown(jni$_.JMap<jni$_.JString?, jni$_.JObject?>? map) {
+    final _$$selfRef = reference;
+    final _$map = map?.reference ?? jni$_.jNullReference;
+    _set$unknown(
+      _$$selfRef.pointer,
+      _id_set$unknown.pointer,
+      _$map.pointer,
+    ).check();
+  }
+}
+
+final class $SentryReplayEvent$Type$ extends jni$_.JType<SentryReplayEvent> {
+  @jni$_.internal
+  const $SentryReplayEvent$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryReplayEvent;';
+}
+
 /// from: `io.sentry.SentryLevel$Deserializer`
 extension type SentryLevel$Deserializer._(jni$_.JObject _$this)
     implements jni$_.JObject, JsonDeserializer {
@@ -42668,25 +44083,6 @@ final class $SentryEnvelope$Type$ extends jni$_.JType<SentryEnvelope> {
   String get signature => r'Lio/sentry/SentryEnvelope;';
 }
 
-/// from: `io.sentry.SentryReplayEvent`
-///
-/// WARNING: SentryReplayEvent is a stub. To generate bindings for this class, include
-/// io.sentry.SentryReplayEvent in your config's classes list.
-///
-extension type SentryReplayEvent._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<SentryReplayEvent> type = $SentryReplayEvent$Type$();
-}
-
-final class $SentryReplayEvent$Type$ extends jni$_.JType<SentryReplayEvent> {
-  @jni$_.internal
-  const $SentryReplayEvent$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lio/sentry/SentryReplayEvent;';
-}
-
 /// from: `io.sentry.protocol.SentryTransaction`
 ///
 /// WARNING: SentryTransaction is a stub. To generate bindings for this class, include
@@ -42883,6 +44279,43 @@ final class $ScreenshotStrategyType$Type$
   String get signature => r'Lio/sentry/ScreenshotStrategyType;';
 }
 
+/// from: `io.sentry.SentryBaseEvent`
+///
+/// WARNING: SentryBaseEvent is a stub. To generate bindings for this class, include
+/// io.sentry.SentryBaseEvent in your config's classes list.
+///
+extension type SentryBaseEvent._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<SentryBaseEvent> type = $SentryBaseEvent$Type$();
+}
+
+final class $SentryBaseEvent$Type$ extends jni$_.JType<SentryBaseEvent> {
+  @jni$_.internal
+  const $SentryBaseEvent$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryBaseEvent;';
+}
+
+/// from: `java.util.Date`
+///
+/// WARNING: Date is a stub. To generate bindings for this class, include
+/// java.util.Date in your config's classes list.
+///
+extension type Date._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<Date> type = $Date$Type$();
+}
+
+final class $Date$Type$ extends jni$_.JType<Date> {
+  @jni$_.internal
+  const $Date$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Ljava/util/Date;';
+}
+
 /// from: `io.sentry.ObjectWriter`
 ///
 /// WARNING: ObjectWriter is a stub. To generate bindings for this class, include
@@ -42899,6 +44332,24 @@ final class $ObjectWriter$Type$ extends jni$_.JType<ObjectWriter> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/ObjectWriter;';
+}
+
+/// from: `io.sentry.JsonUnknown`
+///
+/// WARNING: JsonUnknown is a stub. To generate bindings for this class, include
+/// io.sentry.JsonUnknown in your config's classes list.
+///
+extension type JsonUnknown._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<JsonUnknown> type = $JsonUnknown$Type$();
+}
+
+final class $JsonUnknown$Type$ extends jni$_.JType<JsonUnknown> {
+  @jni$_.internal
+  const $JsonUnknown$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/JsonUnknown;';
 }
 
 /// from: `io.sentry.JsonSerializable`
@@ -42991,24 +44442,6 @@ final class $RRWebEvent$Type$ extends jni$_.JType<RRWebEvent> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/rrweb/RRWebEvent;';
-}
-
-/// from: `io.sentry.JsonUnknown`
-///
-/// WARNING: JsonUnknown is a stub. To generate bindings for this class, include
-/// io.sentry.JsonUnknown in your config's classes list.
-///
-extension type JsonUnknown._(jni$_.JObject _$this) implements jni$_.JObject {
-  static const jni$_.JType<JsonUnknown> type = $JsonUnknown$Type$();
-}
-
-final class $JsonUnknown$Type$ extends jni$_.JType<JsonUnknown> {
-  @jni$_.internal
-  const $JsonUnknown$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lio/sentry/JsonUnknown;';
 }
 
 /// from: `java.util.UUID`
