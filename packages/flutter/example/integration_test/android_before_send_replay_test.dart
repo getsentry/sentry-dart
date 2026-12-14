@@ -38,6 +38,14 @@ void main() {
       expect(payload.keys, isNot(contains('maskedViewClasses')));
       expect(payload.keys, isNot(contains('unmaskedViewClasses')));
     }, skip: !Platform.isAndroid);
+
+    test('leaves the options event of a later segment unchanged', () {
+      fixture.runCallback(segmentId: 1);
+
+      final payload = fixture.optionsPayload();
+      expect(payload.keys, isNot(contains('maskAssetImages')));
+      expect(payload.keys, contains('maskedViewClasses'));
+    }, skip: !Platform.isAndroid);
   });
 }
 
@@ -49,16 +57,16 @@ class Fixture {
   final _nativeOptions = native.SentryOptions();
   late final _optionsEvent = native.RRWebOptionsEvent.new$1(_nativeOptions);
 
-  /// Runs the callback on a segment-0 recording whose options event comes
-  /// after another event, as sentry-java orders it.
-  void runCallback() {
+  /// Runs the callback on a recording whose options event comes after
+  /// another event, as sentry-java orders it.
+  void runCallback({int segmentId = 0}) {
     final otherEvent = native.RRWebSpanEvent();
     final events = JArrayList<native.RRWebEvent?>()
       ..add(otherEvent)
       ..add(_optionsEvent);
     final recording = native.ReplayRecording()..payload = events;
     final hint = native.Hint()..replayRecording = recording;
-    final replayEvent = native.SentryReplayEvent();
+    final replayEvent = native.SentryReplayEvent()..segmentId = segmentId;
     final callback = createBeforeSendReplayCallback(options);
     try {
       callback.execute(replayEvent, hint)?.release();

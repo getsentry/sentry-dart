@@ -71,6 +71,8 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
     native.$SentryOptions$BeforeSendReplayCallback(
       execute: (sentryReplayEvent, hint) {
         try {
+          // sentry-java adds the options event to segment 0 only.
+          if (sentryReplayEvent.segmentId != 0) return sentryReplayEvent;
           using((arena) {
             final replayRecording = hint.replayRecording?..releasedBy(arena);
             final optionsEvent = replayRecording?.payload?.use(
@@ -113,7 +115,10 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
 /// sentry-java sorts the segment's events by timestamp, so the options event
 /// is not the first one; the meta and video events come before it.
 native.RRWebOptionsEvent? _findOptionsEvent(JList<native.RRWebEvent?> payload) {
-  for (final event in payload.asDart()) {
+  // Indexed access avoids allocating a Java iterator.
+  final size = payload.size();
+  for (var i = 0; i < size; i++) {
+    final event = payload.get(i);
     if (event == null) continue;
     if (event.isA(native.RRWebOptionsEvent.type)) {
       return event.as(native.RRWebOptionsEvent.type, releaseOriginal: true);
