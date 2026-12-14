@@ -6,6 +6,7 @@ This document shows which version of the various Sentry SDKs are used in which S
 
 | Sentry Flutter SDK | Sentry Android SDK | Sentry Cocoa SDK | Sentry JavaScript SDK | Sentry Native SDK |
 | ------------------ | ------------------ | ---------------- | --------------------- | ----------------- |
+| 10.8.0 | 8.68.0 | 9.37.0 | 11.23.0 | 0.17.8 |
 | 10.8.0-beta.2 | 8.67.0 | 9.36.1 | 11.20.0 | 0.17.7 |
 | 10.8.0-beta.1 | 8.67.0 | 9.36.1 | 11.20.0 | 0.17.7 |
 | 10.8.0-beta.0 | 8.67.0 | 9.36.1 | 11.20.0 | 0.17.7 |

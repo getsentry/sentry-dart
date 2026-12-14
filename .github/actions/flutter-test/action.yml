@@ -14,14 +14,12 @@ runs:
   using: composite
 
   steps:
-    - name: Ensure unzip is available for the Flutter SDK archive
+    # flutter-action extracts the SDK with unzip, which Windows runner images
+    # no longer ship since 20261207 (actions/runner-images#15504).
+    - name: Install unzip
       if: runner.os == 'Windows'
-      shell: bash
-      run: |
-        if ! command -v unzip >/dev/null; then
-          choco install unzip --version=6.0.0.20250209 --yes --no-progress
-        fi
-        unzip -v >/dev/null
+      shell: pwsh
+      run: choco install unzip --version 6.0.0.20250209 -y --no-progress
 
     - uses: subosito/flutter-action@f2c4f6686ca8e8d6e6d0f28410eeef506ed66aff # pin@v2.18.0
       with:
