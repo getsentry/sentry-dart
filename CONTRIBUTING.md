@@ -257,17 +257,56 @@ no such section is present, the PR title is used as usual.
 
 ### PR Title Scope
 
-Pick the scope that tells a reader which part of the SDK changed, in this order:
+Set the scope to the product or integration the change affects, so readers can find the
+changes relevant to them. Craft uses the scope to group changelog entries:
 
-1. **Product area** — the feature the change affects, such as `replay`, `tracing`, `logs`,
-   `metrics`, `feedback`, or `profiling`.
-2. **Integration package** — if no product area fits, the package name without the `sentry_`
-   prefix, such as `dio`, `sqflite`, `drift`, or `firebase_remote_config`.
-3. **Core SDK** — only if neither fits, `dart` or `flutter`.
+```text
+fix(replay): Resume iOS capture after a missing frame
+```
 
-For example, `fix(replay): Mask text in dialogs` is better than `fix(flutter): Mask text in
-dialogs`, and `fix(dio): Capture request body on retry` is right when no product area fits. Put a
-platform in the subject, not the scope: `fix(replay): Prevent crash on iOS`.
+Pick the scope from the lists below. Reuse an existing scope instead of inventing a variant, such
+as `log` for `logs` or `app-start` for `tracing`. The scope names a product, not the type of change
+or a platform: the type already says whether it is a fix or a feature, and a platform goes in the
+subject, as in `fix(replay): Prevent crash on iOS`. Don't use scopes like `ios`, `android`, `web`,
+`native`, or `jni`.
+
+Products, for changes to a feature that can span several packages:
+
+| Scope | Covers |
+|---|---|
+| `replay` | Session Replay, including masking and screenshots |
+| `tracing` | Transactions, spans, trace propagation, app start, TTID and TTFD, frames tracking, and navigation and user interaction tracing |
+| `profiling` | Profiling |
+| `logs` | `Sentry.logger` and log forwarding |
+| `metrics` | `Sentry.metrics` |
+| `feedback` | `Sentry.captureFeedback` and `SentryFeedbackForm` |
+| `feature-flags` | `addFeatureFlag` and the feature flag buffer |
+
+Integrations, for changes to one integration package. Use the package name without the `sentry_`
+prefix:
+
+| Scope | Package |
+|---|---|
+| `dio` | `sentry_dio` |
+| `drift` | `sentry_drift` |
+| `file` | `sentry_file` |
+| `firebase_remote_config` | `sentry_firebase_remote_config` |
+| `grpc` | `sentry_grpc` |
+| `hive` | `sentry_hive` |
+| `isar` | `sentry_isar` |
+| `link` | `sentry_link` |
+| `logging` | `sentry_logging` |
+| `sqflite` | `sentry_sqflite` |
+| `supabase` | `sentry_supabase` |
+| `webview_flutter` | `sentry_webview_flutter` |
+
+When none of these fits, use:
+
+- `flutter` for a change that only affects Flutter apps
+- `dart` for a change to the core workings of the SDK that affects every platform
+
+These lists apply to user-facing changes. Internal changes such as `ci`, `chore`, or `test` can use
+any scope.
 
 ## Code Style
 
