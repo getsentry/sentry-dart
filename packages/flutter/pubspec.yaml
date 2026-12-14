@@ -49,6 +49,8 @@ dev_dependencies:
       url: https://github.com/getsentry/ffigen
       ref: 6aa2c2642f507eab3df83373189170797a9fa5e7
   jnigen: 1.0.1
+  analyzer: '>=13.3.0 <15.0.0' # tool/verify_r8_jni_members.dart
+  path: ^1.8.0
 
   platform: ^3.1.6
 flutter:
