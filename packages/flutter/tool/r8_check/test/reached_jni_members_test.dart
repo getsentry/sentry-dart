@@ -44,6 +44,19 @@ void main() {
         );
       });
 
+      test('collects a getter read through an object pattern', () {
+        expect(
+          reached.members,
+          contains(
+            Fixture.method(
+              'io/sentry/Options',
+              'getDsn',
+              '()Ljava/lang/String;',
+            ),
+          ),
+        );
+      });
+
       test('collects a static field', () {
         expect(
           reached.members,

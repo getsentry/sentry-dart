@@ -98,6 +98,20 @@ void main() {
       expect(fixture.getSut().missing([member]), [member]);
     });
 
+    test('finds a static method', () {
+      expect(
+        fixture.getSut().missing([
+          Fixture.method('io/sentry/Options', 'isDebug', '()Z', isStatic: true),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('reports an instance method that R8 made static', () {
+      final member = Fixture.method('io/sentry/Options', 'isDebug', '()Z');
+      expect(fixture.getSut().missing([member]), [member]);
+    });
+
     test('reports a constructor only the superclass declares', () {
       final member = Fixture.method(
         'io/sentry/AndroidOptions',
@@ -122,14 +136,18 @@ void main() {
 class Fixture {
   DexIndex getSut() => DexIndex.parse(dexdump);
 
-  static JniMember method(String className, String name, String descriptor) =>
-      JniMember(
-        className: className,
-        name: name,
-        descriptor: descriptor,
-        isField: false,
-        isStatic: false,
-      );
+  static JniMember method(
+    String className,
+    String name,
+    String descriptor, {
+    bool isStatic = false,
+  }) => JniMember(
+    className: className,
+    name: name,
+    descriptor: descriptor,
+    isField: false,
+    isStatic: isStatic,
+  );
 
   static JniMember field(String className, String name, String descriptor) =>
       JniMember(
@@ -167,6 +185,10 @@ Class #0            -
         0x0000 line=1
       locals        :
         0x0000 - 0x0004 reg=0 this Lio/sentry/Options;
+    #1              : (in Lio/sentry/Options;)
+      name          : 'isDebug'
+      type          : '()Z'
+      access        : 0x0009 (PUBLIC STATIC)
   Virtual methods   -
     #0              : (in Lio/sentry/Options;)
       name          : 'setDsn'

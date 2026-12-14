@@ -29,35 +29,35 @@ Future<void> main(List<String> args) async {
     bindingFile: _bindingFile,
   );
 
+  // R8 only processes classes in the APK: framework classes the bindings also
+  // reach (android.graphics.Bitmap, java.net.Proxy$Type) can't be renamed and
+  // need no keep rules.
+  bool inApp(String className) => className.startsWith('io/sentry/');
+  final classes = reached.classes.where(inApp).toList()..sort();
+  final members = reached.members.where((m) => inApp(m.className)).toList()
+    ..sort();
+
   if (args.single == '--list') {
-    for (final className in reached.classes.toList()..sort()) {
+    for (final className in classes) {
       stdout.writeln(className);
     }
-    for (final member in reached.members.toList()..sort()) {
+    for (final member in members) {
       stdout.writeln('${member.className} $member');
     }
     return;
   }
 
-  // R8 only processes classes in the APK: framework classes the bindings also
-  // reach (android.graphics.Bitmap, java.net.Proxy$Type) can't be renamed.
-  bool inApp(String className) => className.startsWith('io/sentry/');
-
   // dexdump prints string constants raw, which need not be valid UTF-8.
   final dex = DexIndex.parse(
     File(args.single).readAsStringSync(encoding: latin1),
   );
-  final missingClasses =
-      reached.classes.where((c) => inApp(c) && !dex.hasClass(c)).toList()
-        ..sort();
-  final missingMembers = dex.missing(
-    reached.members.where((m) => inApp(m.className)),
-  );
+  final missingClasses = classes.where((c) => !dex.hasClass(c)).toList();
+  final missingMembers = dex.missing(members);
 
   if (missingClasses.isEmpty && missingMembers.isEmpty) {
     stdout.writeln(
-      'R8 kept all ${reached.classes.length} classes and '
-      '${reached.members.length} members that the Dart code reaches through '
+      'R8 kept all ${classes.length} classes and '
+      '${members.length} members that the Dart code reaches through '
       '$_bindingFile.',
     );
     return;

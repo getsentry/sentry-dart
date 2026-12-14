@@ -8,3 +8,8 @@ void configure() {
   native.Options.LEVEL;
   native.Callback.implement(Object());
 }
+
+Object readDsn(native.Options options) {
+  final native.Options(:dsn) = options;
+  return dsn;
+}

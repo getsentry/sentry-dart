@@ -42,6 +42,13 @@ extension Options$$Methods on Options {
   );
 
   bool get unusedGetter => _use(_id_unusedGetter);
+
+  static final _id_getDsn = Options._class.instanceMethodId(
+    r'getDsn',
+    r'()Ljava/lang/String;',
+  );
+
+  Object get dsn => _use(_id_getDsn);
 }
 
 final class $Options$Type$ extends jni$_.JType<Options> {

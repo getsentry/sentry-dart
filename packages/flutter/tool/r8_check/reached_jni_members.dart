@@ -326,6 +326,13 @@ class _ReferenceCollector extends RecursiveAstVisitor<void> {
     super.visitConstructorName(node);
   }
 
+  // The getter in `Foo(:bar)` is a bare token, not an identifier node.
+  @override
+  void visitPatternField(PatternField node) {
+    _report(node.element);
+    super.visitPatternField(node);
+  }
+
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (_isDynamic(node.realTarget?.staticType, node.methodName)) {

@@ -14,6 +14,7 @@ class DexIndex {
     _DexClass? current;
     var section = '';
     String? pendingName;
+    String? pendingType;
 
     for (final line in dexdumpOutput.split('\n')) {
       final trimmed = line.trim();
@@ -47,13 +48,26 @@ class DexIndex {
       final name = _value(trimmed, 'name');
       if (name != null) {
         pendingName = name;
+        pendingType = null;
         continue;
       }
       final type = _value(trimmed, 'type');
-      if (type != null && pendingName != null) {
+      if (type != null) {
+        pendingType = type;
+        continue;
+      }
+      final accessFlags = _accessFlags(trimmed);
+      if (accessFlags != null && pendingName != null && pendingType != null) {
         final isField = section.endsWith('fields -');
-        (isField ? current.fields : current.methods).add('$pendingName $type');
+        (isField ? current.fields : current.methods).add(
+          _memberKey(
+            pendingName,
+            pendingType,
+            isStatic: accessFlags & _accStatic != 0,
+          ),
+        );
         pendingName = null;
+        pendingType = null;
       }
     }
     return DexIndex._(classes);
@@ -66,6 +80,9 @@ class DexIndex {
     'Direct methods -',
     'Virtual methods -',
   };
+
+  /// The `ACC_STATIC` access flag of the dex format.
+  static const _accStatic = 0x8;
 
   static const _objectMethods = {
     'toString ()Ljava/lang/String;',
@@ -83,7 +100,13 @@ class DexIndex {
       members.where((member) => !_resolves(member)).toList()..sort();
 
   bool _resolves(JniMember member) {
-    final key = '${member.name} ${member.descriptor}';
+    // JNI looks up static and instance members separately, so one that R8 made
+    // static doesn't resolve as an instance member.
+    final key = _memberKey(
+      member.name,
+      member.descriptor,
+      isStatic: member.isStatic,
+    );
     // Constructors are not inherited.
     if (member.name == '<init>') {
       return _classes[member.className]?.methods.contains(key) ?? false;
@@ -115,6 +138,17 @@ class DexIndex {
     ).firstMatch(line);
     return match?.group(1);
   }
+
+  static int? _accessFlags(String line) {
+    final match = RegExp(r'^access\s*: 0x([0-9a-fA-F]+)').firstMatch(line);
+    return match == null ? null : int.parse(match.group(1)!, radix: 16);
+  }
+
+  static String _memberKey(
+    String name,
+    String descriptor, {
+    required bool isStatic,
+  }) => '${isStatic ? 'static ' : ''}$name $descriptor';
 
   static String _internalName(String descriptor) =>
       descriptor.startsWith('L') && descriptor.endsWith(';')
