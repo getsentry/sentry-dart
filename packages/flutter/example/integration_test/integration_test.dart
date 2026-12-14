@@ -16,6 +16,7 @@ import 'package:sentry_flutter_example/main.dart';
 import 'package:sentry_flutter/src/native/java/sentry_native_java.dart';
 import 'package:sentry_flutter/src/native/java/binding.dart' as jni;
 
+import 'android_test_binding.dart' as test_jni;
 import 'utils.dart';
 
 void main() {
@@ -306,7 +307,7 @@ void main() {
       );
     });
 
-    final options = jni.ScopesAdapter.instance?.options;
+    final options = test_jni.ScopesAdapter.instance?.options;
     expect(options, isNotNull);
     final androidOptions = options!.as(jni.SentryAndroidOptions.type);
 
@@ -358,9 +359,10 @@ void main() {
         .asDart()
         .map((pkg) {
           if (pkg == null) return null;
+          final package = pkg as test_jni.SentryPackage;
           return SentryPackage(
-            pkg.name.toDartString(),
-            pkg.version.toDartString(),
+            package.name.toDartString(),
+            package.version.toDartString(),
           );
         })
         .nonNulls
@@ -1545,7 +1547,8 @@ void main() {
       isNotNull,
       reason: 'Native traceparent should not be null',
     );
-    final traceHeader = traceParent!.value.toDartString();
+    final traceHeader = (traceParent! as test_jni.SentryTraceHeader).value
+        .toDartString();
 
     final nativeTraceId = traceHeader.split('-').first;
     expect(
@@ -1561,7 +1564,9 @@ void main() {
     // Allow the fire-and-forget dispatch to complete
     await Future<void>.delayed(const Duration(milliseconds: 100));
 
-    final newTraceParent = jni.Sentry.traceparent?.value.toDartString();
+    final newTraceParent =
+        (jni.Sentry.traceparent as test_jni.SentryTraceHeader?)?.value
+            .toDartString();
     final newTraceHeader = newTraceParent!.toString();
 
     final newNativeTraceId = newTraceHeader.split('-').first;
