@@ -43,7 +43,6 @@
       "WebFetch(domain:cli.github.com)",
 
       "Skill(commit)",
-      "Skill(iterate-pr)",
       "Skill(claude-settings-audit)",
       "Skill(test-guidelines)",
       "Skill(code-guidelines)",
