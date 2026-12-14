@@ -23,6 +23,7 @@ Include a link to Sentry when applicable:
 - [ ] All tests passing
 - [ ] Public API changes (`packages/*/api/*.api.json`) reviewed by another Mobile SDK team member or implemented according to the [develop docs](https://develop.sentry.dev/) spec
 - [ ] No breaking changes
+- [ ] PR title scope names the product it affects, e.g. `replay`, `tracing`, `dio`, `flutter` or `dart` (see [CONTRIBUTING.md](https://github.com/getsentry/sentry-dart/blob/main/CONTRIBUTING.md#pr-title-scope))
 
 
 ## :crystal_ball: Next steps
