@@ -608,7 +608,7 @@ test('the dispatcher covers every publishable package and classifies every PR wo
       return Object.hasOwn(events, 'pull_request') || Object.hasOwn(events, 'pull_request_target');
     });
   assert.deepEqual(standalone.sort(), ['changelog-preview', 'changes-in-high-risk-code', 'ci', 'native-bump-recheck',
-    'pr-classifiers', 'pr-title', 'testflight']);
+    'pr-classifiers', 'pr-title', 'testflight', 'warden-non-default-branches']);
 });
 
 test('nightly and manual runs add beta to full stable coverage, including integration and E2E', t => {
