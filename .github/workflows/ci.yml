@@ -1,6 +1,9 @@
 name: CI
 on:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
   push:
     branches: [main, 'release/**']
 
@@ -32,195 +35,117 @@ jobs:
   dart:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')
+    strategy: &sdk-channels
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON(needs.changes.outputs.job_inputs).channels }}
     uses: ./.github/workflows/dart.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   dio:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio')
+    strategy: *sdk-channels
     uses: ./.github/workflows/dio.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   drift:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift')
+    strategy: *sdk-channels
     uses: ./.github/workflows/drift.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   file:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'file')
+    strategy: *sdk-channels
     uses: ./.github/workflows/file.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   firebase_remote_config:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config')
+    strategy: *sdk-channels
     uses: ./.github/workflows/firebase_remote_config.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   flutter:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter')
+    strategy: *sdk-channels
     uses: ./.github/workflows/flutter.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
       matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
-      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
+      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).tests, 'android') }}
+      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).tests, 'ios') }}
 
   grpc:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc')
+    strategy: *sdk-channels
     uses: ./.github/workflows/grpc.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   hive:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive')
+    strategy: *sdk-channels
     uses: ./.github/workflows/hive.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   isar:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar')
+    strategy: *sdk-channels
     uses: ./.github/workflows/isar.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   link:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'link')
+    strategy: *sdk-channels
     uses: ./.github/workflows/link.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   logging:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging')
+    strategy: *sdk-channels
     uses: ./.github/workflows/logging.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   sqflite:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite')
+    strategy: *sdk-channels
     uses: ./.github/workflows/sqflite.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   supabase:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase')
+    strategy: *sdk-channels
     uses: ./.github/workflows/supabase.yml
     with:
-      channel: stable
+      channel: ${{ matrix.channel }}
 
   webview:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'webview')
     uses: ./.github/workflows/webview-flutter.yml
-
-  dart_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dart')
-    uses: ./.github/workflows/dart.yml
-    with:
-      channel: beta
-
-  dio_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'dio')
-    uses: ./.github/workflows/dio.yml
-    with:
-      channel: beta
-
-  drift_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'drift')
-    uses: ./.github/workflows/drift.yml
-    with:
-      channel: beta
-
-  file_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'file')
-    uses: ./.github/workflows/file.yml
-    with:
-      channel: beta
-
-  firebase_remote_config_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'firebase_remote_config')
-    uses: ./.github/workflows/firebase_remote_config.yml
-    with:
-      channel: beta
-
-  flutter_beta:
-    needs: changes
-    if: ${{ !fromJSON(needs.changes.outputs.plan).flutter_linux_only && contains(fromJSON(needs.changes.outputs.plan).blocking, 'flutter') }}
-    uses: ./.github/workflows/flutter.yml
-    with:
-      channel: beta
-      matrix: ${{ needs.changes.outputs.flutter_matrix }}
-      android: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'android') }}
-      cocoa: ${{ contains(fromJSON(needs.changes.outputs.flutter_matrix).target, 'ios') }}
-
-  grpc_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'grpc')
-    uses: ./.github/workflows/grpc.yml
-    with:
-      channel: beta
-
-  hive_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'hive')
-    uses: ./.github/workflows/hive.yml
-    with:
-      channel: beta
-
-  isar_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'isar')
-    uses: ./.github/workflows/isar.yml
-    with:
-      channel: beta
-
-  link_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'link')
-    uses: ./.github/workflows/link.yml
-    with:
-      channel: beta
-
-  logging_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'logging')
-    uses: ./.github/workflows/logging.yml
-    with:
-      channel: beta
-
-  sqflite_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'sqflite')
-    uses: ./.github/workflows/sqflite.yml
-    with:
-      channel: beta
-
-  supabase_beta:
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.plan).blocking, 'supabase')
-    uses: ./.github/workflows/supabase.yml
-    with:
-      channel: beta
 
   minimum:
     needs: changes
@@ -246,6 +171,7 @@ jobs:
     if: fromJSON(needs.changes.outputs.plan).integration
     uses: ./.github/workflows/flutter_test.yml
     with:
+      channels: ${{ toJSON(fromJSON(needs.changes.outputs.job_inputs).channels) }}
       android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'android') }}
       cocoa: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).integration, 'cocoa') }}
     secrets:
@@ -255,6 +181,8 @@ jobs:
     needs: changes
     if: fromJSON(needs.changes.outputs.plan).dart_e2e
     uses: ./.github/workflows/e2e_dart.yml
+    with:
+      channels: ${{ toJSON(fromJSON(needs.changes.outputs.job_inputs).channels) }}
     secrets:
       SENTRY_AUTH_TOKEN_E2E: ${{ secrets.SENTRY_AUTH_TOKEN_E2E }}
 
@@ -277,7 +205,7 @@ jobs:
 
   size:
     needs: changes
-    if: github.event_name == 'pull_request' && fromJSON(needs.changes.outputs.job_inputs).size[0] != null
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && fromJSON(needs.changes.outputs.job_inputs).size[0] != null
     uses: ./.github/workflows/size-analysis.yml
     with:
       android: ${{ contains(fromJSON(needs.changes.outputs.job_inputs).size, 'android') }}

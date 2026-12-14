@@ -37,7 +37,8 @@ export function buildPlan(
   code: string[],
   affected: Set<string>,
   pathSelection: Selection,
-  { push = false, removedManifest = false, coreImplementation = false, allPana = false } = {},
+  { push = false, removedManifest = false, coreImplementation = false, allPana = false,
+    flutterPaths = pathSelection, otherAffected = new Set<string>() } = {},
 ) {
   const packages = new Map<string, Pubspec>();
   for (const dir of readdirSync('packages').sort()) {
@@ -64,20 +65,18 @@ export function buildPlan(
     if (flutterLinuxOnly && dir !== 'dart' && dir !== 'flutter') continue;
     if (all || (code.length > 0 && affected.has(spec.name))) selected.add(dir);
   }
-  if (code.length > 0 && affected.has('sentry_flutter_example')) {
-    selected.add('flutter');
-  }
 
   const selection = all ? fullSelection() : pathSelection;
-  const { platforms, shared } = selection;
-  const android = platforms.has('android');
-  const cocoa = platforms.has('cocoa');
+  const { shared } = selection;
+  const flutter = all ? selection : flutterPaths;
+  const android = flutter.platforms.has('android');
+  const webview = otherAffected.has('sentry_webview_flutter');
   const blocking = ['changes', 'validation', 'analyze'];
   for (const dir of selected) {
     if (dir === 'flutter') {
-      if (platforms.size > 0) blocking.push(dir);
+      if (flutter.platforms.size > 0) blocking.push(dir);
     } else if (dir === 'sentry_webview_flutter') {
-      if (android) blocking.push('webview');
+      if (android || webview) blocking.push('webview');
     } else if (shared) {
       blocking.push(dir);
     }
@@ -87,10 +86,15 @@ export function buildPlan(
     if (all || code.some(path => path.startsWith(dir + '/'))) return true;
     return code.length > 0 && localAppDependencies(dir).some(name => affected.has(name));
   }
-  if ((android || cocoa || platforms.has('web')) && appSelected('min_version_test')) blocking.push('minimum');
-  const androidPlugin = code.some(path =>
-    path.startsWith('packages/flutter/android/') || path.startsWith('packages/flutter/example/android/'));
-  if (android && ((all && !flutterLinuxOnly) || androidPlugin)) blocking.push('kotlin');
+  // Keep the minimum app platform-specific unless another input (e.g. Dio)
+  // also changes a dependency of that app.
+  const minimumDeps = all ? [] : localAppDependencies('min_version_test');
+  const sharedMinimum = all || code.some(path => path.startsWith('min_version_test/'))
+    || minimumDeps.some(name => otherAffected.has(name));
+  const minimum = [...(sharedMinimum ? selection : flutter).platforms].filter(platform => platform !== 'desktop');
+  if (minimum.length && (sharedMinimum || minimumDeps.some(name => affected.has(name)))) blocking.push('minimum');
+  const androidPlugin = files.some(path => /^packages\/flutter\/(example\/)?android\//.test(path) && !path.endsWith('.md'));
+  if ((all && !flutterLinuxOnly) || androidPlugin) blocking.push('kotlin');
   const nativeFetch = code.some(path =>
     path.startsWith('packages/flutter/sentry-native/') || path === 'packages/flutter/scripts/update-native.sh');
   const coreDartOnly = !push && !removedManifest && code.every(path => path.startsWith('packages/dart/'));
@@ -102,18 +106,21 @@ export function buildPlan(
     const path = 'packages/' + dir;
     const docs = changedPaths.has('CHANGELOG.md') || changedPaths.has(path + '/README.md') || changedPaths.has(path + '/CHANGELOG.md');
     // Pana scores the package in this directory, independent of which packages need tests.
-    if (docs || allPana || fullFallback || (shared && code.some(file => file.startsWith(path + '/')))) {
+    const packageChanged = (dir === 'flutter' ? flutter.shared : shared) && code.some(file => file.startsWith(path + '/'));
+    if (docs || allPana || fullFallback || packageChanged) {
       // Supabase's existing pana job uses Flutter even though its package is Dart-only.
       const sdk = dir === 'supabase' || Object.hasOwn(spec.environment ?? {}, 'flutter') ? 'flutter' : 'dart';
       pana.push({ package: path, sdk });
     }
   }
+  const integration = [...(webview ? selection : flutter).platforms].filter(p => p === 'android' || p === 'cocoa');
   const plan = {
     flutter_linux_only: flutterLinuxOnly,
     blocking,
     pana,
-    integration: selected.has('flutter') && (android || cocoa),
+    // WebView's device tests live in the Flutter example.
+    integration: (selected.has('flutter') || selected.has('sentry_webview_flutter')) && integration.length > 0,
     dart_e2e: appSelected('e2e_test'),
   };
-  return { selection, plan, all };
+  return { selection, flutter, minimum, integration, plan, all };
 }

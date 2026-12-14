@@ -2,6 +2,9 @@ name: Flutter Integration Tests
 on:
   workflow_call:
     inputs:
+      channels:
+        type: string
+        required: true
       android:
         type: boolean
         required: true
@@ -27,17 +30,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [stable, beta]
+        sdk: ${{ fromJSON(inputs.channels) }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Fork PRs do not receive secrets; the e2e test skips when the token is
       # empty. First-party CI must still fail if the secret is missing.
-      # Allowlist push / same-repo pull_request so other events (e.g.
+      # Allowlist trusted runs and same-repo PRs so other events (e.g.
       # pull_request_target) cannot be treated as first-party.
       - name: Require E2E auth token on first-party CI
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
         working-directory: ${{ github.workspace }}
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN_E2E" ]; then
@@ -115,10 +118,10 @@ jobs:
 
       # Fork PRs do not receive secrets; the e2e test skips when the token is
       # empty. First-party CI must still fail if the secret is missing.
-      # Allowlist push / same-repo pull_request so other events (e.g.
+      # Allowlist trusted runs and same-repo PRs so other events (e.g.
       # pull_request_target) cannot be treated as first-party.
       - name: Require E2E auth token on first-party CI
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
         working-directory: ${{ github.workspace }}
         run: |
           if [ -z "$SENTRY_AUTH_TOKEN_E2E" ]; then

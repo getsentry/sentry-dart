@@ -5,6 +5,10 @@ inputs:
     description: The directory to run tests in
     required: false
     default: ''
+  run-tests:
+    description: Run the SDK tests after setting up Flutter
+    required: false
+    default: 'true'
   flutter-version:
     description: The Flutter version to install instead of the latest version on the matrix channel
     required: false
@@ -45,19 +49,19 @@ runs:
       working-directory: ${{ inputs.directory }}
 
     - name: Test VM
-      if: (matrix.target == 'linux' || matrix.target == 'windows' || matrix.target == 'macos') && inputs.directory != 'packages/isar' && !(inputs.directory == 'packages/flutter' && (matrix.target == 'linux' || matrix.target == 'windows'))
+      if: inputs.run-tests == 'true' && (matrix.target == 'linux' || matrix.target == 'windows' || matrix.target == 'macos') && inputs.directory != 'packages/isar' && !(inputs.directory == 'packages/flutter' && (matrix.target == 'linux' || matrix.target == 'windows'))
       working-directory: ${{ inputs.directory }}
       shell: bash
       run: flutter test --test-randomize-ordering-seed=random --file-reporter json:test-vm.jsonl
 
     - name: Test VM (isar)
-      if: (matrix.target == 'linux' || matrix.target == 'windows' || matrix.target == 'macos') && inputs.directory == 'packages/isar'
+      if: inputs.run-tests == 'true' && (matrix.target == 'linux' || matrix.target == 'windows' || matrix.target == 'macos') && inputs.directory == 'packages/isar'
       working-directory: ${{ inputs.directory }}
       shell: bash
       run: flutter test -j 1 --test-randomize-ordering-seed=random --file-reporter json:test-vm.jsonl
 
     - name: Test VM and native backends
-      if: inputs.directory == 'packages/flutter' && (matrix.target == 'linux' || matrix.target == 'windows')
+      if: inputs.run-tests == 'true' && inputs.directory == 'packages/flutter' && (matrix.target == 'linux' || matrix.target == 'windows')
       working-directory: ${{ inputs.directory }}
       shell: bash
       run: sh ../../.github/scripts/test-flutter-desktop.sh
@@ -86,7 +90,7 @@ runs:
         done
 
     - name: Test web (${{ matrix.target }})
-      if: matrix.target == 'js' || matrix.target == 'wasm'
+      if: inputs.run-tests == 'true' && (matrix.target == 'js' || matrix.target == 'wasm')
       working-directory: ${{ inputs.directory }}
       shell: bash
       run: |

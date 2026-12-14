@@ -45,11 +45,16 @@ jobs:
 
       - uses: ./.github/actions/flutter-test
         with:
+          run-tests: ${{ contains(fromJSON(inputs.matrix).tests, matrix.target) }}
           directory: ${{ matrix.target == 'macos' && 'packages/sentry_flutter' || 'packages/flutter' }}
 
+      - name: Test example
+        if: matrix.target == 'linux' && fromJSON(inputs.matrix).example_tests
+        working-directory: packages/flutter/example
+        run: flutter test
+
       - name: Prepare example for ${{ matrix.target }}
-        # The example depends on Hive and Isar, which do not compile to Wasm.
-        if: matrix.target != 'wasm'
+        if: contains(fromJSON(inputs.matrix).builds, matrix.target)
         working-directory: ${{ matrix.target == 'macos' && 'packages/sentry_flutter/example' || 'packages/flutter/example' }}
         shell: bash
         run: |
@@ -60,7 +65,7 @@ jobs:
           flutter pub get
 
       - name: Build example for ${{ matrix.target }}
-        if: matrix.target != 'wasm'
+        if: contains(fromJSON(inputs.matrix).builds, matrix.target)
         working-directory: ${{ matrix.target == 'macos' && 'packages/sentry_flutter/example' || 'packages/flutter/example' }}
         shell: bash
         run: |
@@ -96,7 +101,7 @@ jobs:
           esac
 
       - name: Run Android plugin unit tests
-        if: matrix.target == 'android'
+        if: matrix.target == 'android' && inputs.android
         working-directory: packages/flutter/example/android
         run: ./gradlew :sentry_flutter:testDebugUnitTest
 

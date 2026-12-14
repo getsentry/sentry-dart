@@ -27,35 +27,25 @@ export function affectedPackageNames(code: string[], packages: MelosPackage[], {
   return reachable(affected, new Map(packages.map(pkg => [pkg.name, pkg.dependents])));
 }
 
-// Use the most specific package for size builds: the example is a consumer of
-// sentry_flutter, but a sibling package such as microbenchmarks is not a build input.
+// PRs measure SDK and benchmark changes. Main measures all package changes,
+// including integrations used by the example.
 export function exampleSizeTargets(files: string[], packages: MelosPackage[], removedManifest: boolean) {
-  const example = packages.find(pkg => pkg.location === 'packages/flutter/example');
-  const deps = new Map<string, string[]>();
-  for (const pkg of packages) {
-    for (const consumer of pkg.dependents) {
-      if (!deps.has(consumer)) deps.set(consumer, []);
-      deps.get(consumer)!.push(pkg.name);
-    }
-  }
-  const inputs = reachable(new Set(example ? [example.name] : []), deps);
-  const owners = packages.toSorted((a, b) => b.location.length - a.location.length);
+  const both = ['android', 'ios'];
   const targets = new Set<string>();
   for (const file of files) {
-    if (isSizeInput(file)) return ['android', 'ios'];
+    if (isSizeInput(file)) return both;
     if (!file.startsWith('packages/')) continue;
-    // The head graph cannot tell us who used a removed package.
-    if (removedManifest || !example) return ['android', 'ios'];
-    const owner = owners.find(pkg => file.startsWith(pkg.location + '/'));
-    if (!owner) return ['android', 'ios'];
-    if (!inputs.has(owner.name)) continue;
-    const relative = file.slice(owner.location.length + 1);
-    const dir = relative.split('/')[0];
-    if (['macos', 'windows', 'linux', 'web', 'example', 'test', 'integration_test', 'test_driver', 'api'].includes(dir)
-      || file.startsWith('packages/flutter/sentry-native/')) continue;
-    if (dir === 'android') targets.add('android');
-    else if (dir === 'ios' || dir === 'darwin') targets.add('ios');
-    else return ['android', 'ios'];
+    if (removedManifest) return both;
+    const [, dir] = file.split('/');
+    if (dir !== 'dart' && dir !== 'flutter') {
+      // Preserve the conservative fallback for packages unknown to Melos.
+      if (!packages.some(pkg => pkg.location === 'packages/' + dir)) return both;
+      continue;
+    }
+    const path = file.replace(/^packages\/(?:dart|flutter(?:\/example)?)\//, '');
+    if (/^(lib|assets|hook|src)\//.test(path) || /^(pubspec(_overrides)?\.yaml|pubspec\.lock|build\.yaml)$/.test(path)) return both;
+    if (path.startsWith('android/')) targets.add('android');
+    if (path.startsWith('ios/') || path.startsWith('darwin/')) targets.add('ios');
   }
-  return ['android', 'ios'].filter(target => targets.has(target));
+  return both.filter(target => targets.has(target));
 }

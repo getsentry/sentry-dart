@@ -26,13 +26,13 @@ on:
         description: 'Web jobs should run'
         value: ${{ jobs.changes.outputs.web }}
       job_inputs:
-        description: Platform inputs for compatibility, integration and mobile size jobs, and whether to check API reports
+        description: SDK channels, compatibility, integration and size targets, and API report selection
         value: ${{ jobs.changes.outputs.job_inputs }}
       analysis_matrix:
         description: Package matrix for the analysis workflow
         value: ${{ jobs.changes.outputs.analysis_matrix }}
       flutter_matrix:
-        description: 'JSON `target` and `include` matrix keys for the sentry-flutter build job'
+        description: Flutter runner matrix with separate SDK test and example build targets
         value: ${{ jobs.changes.outputs.flutter_matrix }}
 
 permissions: {}
