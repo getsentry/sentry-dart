@@ -53,6 +53,11 @@ for change or questions you need to address, and an approval means the PR can be
 Only the reviewer who left an `h` comment resolves it. You can resolve `m` and `l` comments
 yourself once you've addressed them.
 
+AI reviewers, such as Warden and Junior, also leave findings as review threads. Before you resolve
+one, reply in the thread with whether the finding is real, a false positive, or partially correct,
+and a short reason. We re-read these replies to improve our review skills, so don't resolve an AI
+finding without one.
+
 After you address feedback, re-request a review on GitHub. This moves the PR back to waiting for
 review, so the reviewer knows it's ready for another look.
 
@@ -138,8 +143,9 @@ The Flutter SDK supports the following platforms:
 * Linux
 * Windows
 
-We test the example app on Windows, macOS, and Linux to ensure cross-platform compatibility. CI runs
-against Flutter `stable` and `beta` channels.
+We test the example app on Windows, macOS, and Linux to ensure cross-platform compatibility. PR and
+push CI runs against Flutter `stable`. A nightly run adds `beta`. To run beta on a branch, start the
+CI workflow manually.
 
 ### Building the macOS example
 
