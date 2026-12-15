@@ -37,6 +37,7 @@ final class ProfilingSetup {
       _native.stop();
       return null;
     }
+    options.sdk.addFeature(SentryFeatures.continuousProfilingManualLifecycle);
     return ManualProfiler(_native);
   }
 
@@ -61,6 +62,7 @@ final class ProfilingSetup {
       );
       return null;
     }
+    options.sdk.addFeature(SentryFeatures.continuousProfilingTraceLifecycle);
     return TraceProfiler(_native);
   }
 

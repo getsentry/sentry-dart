@@ -12,15 +12,31 @@ void main() {
     late Fixture fixture;
     setUp(() => fixture = Fixture());
 
+    test('reports only the manual lifecycle by default when enabled', () {
+      fixture.options.profiling.sessionSampleRate = 0.1;
+      fixture.getSut();
+      expect(fixture.lifecycleFeatures, ['continuousProfilingManualLifecycle']);
+    });
+
+    test('reports only the trace lifecycle when enabled', () {
+      fixture.options.profiling
+        ..sessionSampleRate = 0.1
+        ..lifecycle = SentryProfileLifecycle.trace;
+      fixture.getSut();
+      expect(fixture.lifecycleFeatures, ['continuousProfilingTraceLifecycle']);
+    });
+
     test('stops launch profiling when Flutter opts out', () {
       fixture.getSut();
       expect(fixture.native.calls, ['stop']);
+      expect(fixture.lifecycleFeatures, isEmpty);
       expect(fixture.options.profiler, isNull);
     });
 
     test('keeps manual controls available when the host initializes Cocoa', () {
       fixture.options.autoInitializeNativeSdk = false;
       final setup = fixture.getSut();
+      expect(fixture.lifecycleFeatures, isEmpty);
       final manual = fixture.options.profiler as ManualProfiler;
       manual.start();
       expect(manual.currentProfilerId, 'recording');
@@ -41,6 +57,7 @@ void main() {
           ..profileAppStarts = true;
         fixture.getSut();
         expect(fixture.options.profiler, isNull);
+        expect(fixture.lifecycleFeatures, isEmpty);
         expect(logger.warnings, contains(contains('tracesSampleRate')));
         expect(logger.warnings, contains(contains('profileAppStarts')));
       },
@@ -55,6 +72,7 @@ void main() {
       fixture.getSut();
       expect(fixture.options.profiler, isNull);
       expect(fixture.native.calls, isEmpty);
+      expect(fixture.lifecycleFeatures, isEmpty);
       expect(logger.warnings, contains(contains('initialize the native SDK')));
     });
 
@@ -100,6 +118,12 @@ void main() {
 class Fixture {
   final native = FakeNativeProfiler();
   final options = defaultTestOptions()..tracesSampleRate = 1;
+
+  Iterable<String> get lifecycleFeatures => options.sdk.features.where(
+    (feature) =>
+        feature.startsWith('continuousProfiling') &&
+        feature.endsWith('Lifecycle'),
+  );
 
   ProfilingSetup getSut() => ProfilingSetup(native)..install(options);
 
