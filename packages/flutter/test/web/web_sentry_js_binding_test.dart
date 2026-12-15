@@ -244,6 +244,69 @@ void main() {
       },
     );
 
+    test(
+      'replay records a fetch breadcrumb with a hint as a network request',
+      () async {
+        final sut = await fixture.getSut(withReplay: true);
+        // Buffer mode, so the replay records without uploading anything.
+        sut.init({
+          'dsn': fakeDsn,
+          'replaysOnErrorSampleRate': 1.0,
+          'integrations': [SentryJsIntegrationName.replay],
+        });
+        addTearDown(sut.close);
+
+        final container = _getReplayIntegration()!['_replay'] as JSObject;
+        final options = container.callMethod<JSObject>('getOptions'.toJS);
+        final beforeAddRecordingEvent =
+            options['beforeAddRecordingEvent'] as JSFunction;
+        final networkSpan = Completer<Map<dynamic, dynamic>>();
+        options['beforeAddRecordingEvent'] = ((JSAny? event) {
+          final payload = (event.dartify() as Map)['data']?['payload'];
+          if (payload is Map &&
+              payload['op'] == 'resource.fetch' &&
+              !networkSpan.isCompleted) {
+            networkSpan.complete(payload);
+          }
+          return beforeAddRecordingEvent.callAsFunction(null, event);
+        }).toJS;
+
+        // Replay drops events from more than 5 minutes ago.
+        final end = DateTime.now().millisecondsSinceEpoch;
+        final start = end - 250;
+        sut.addReplayBreadcrumb(
+          {
+            'category': 'fetch',
+            'data': {
+              'url': 'https://example.com/api/items',
+              'method': 'POST',
+              'status_code': 201,
+              'response_body_size': 34,
+            },
+          },
+          hint: {
+            'input': [
+              'https://example.com/api/items',
+              {'method': 'POST'},
+            ],
+            'startTimestamp': start,
+            'endTimestamp': end,
+          },
+        );
+
+        final span = await networkSpan.future.timeout(
+          const Duration(seconds: 5),
+        );
+        expect(span['description'], 'https://example.com/api/items');
+        expect(span['startTimestamp'], start / 1000);
+        expect(span['endTimestamp'], end / 1000);
+        final data = span['data'] as Map;
+        expect(data['method'], 'POST');
+        expect(data['statusCode'], 201);
+        expect((data['response'] as Map)['size'], 34);
+      },
+    );
+
     test('emits replay breadcrumb hook', () async {
       final sut = await fixture.getSut();
       sut.init({'dsn': fakeDsn});
