@@ -525,7 +525,7 @@ mixin SentryFlutter {
   /// Set [SentryProfilingOptions.sessionSampleRate] during Flutter initialization.
   /// If the app initializes Cocoa itself, set `configureProfiling` there to
   /// enable session sampling. Without it, Cocoa records every manual start.
-  /// On other platforms this completes without starting a profiler.
+  /// This has no effect in trace mode or on unsupported platforms.
   @experimental
   static Future<void> startProfiler() async {
     if (_native case final SentryNativeProfiler profiler) {
@@ -535,7 +535,7 @@ mixin SentryFlutter {
 
   /// Requests that Cocoa stop recording after the current profile chunk.
   /// The returned future completes when Cocoa handles the request.
-  /// On other platforms this completes without taking any action.
+  /// This has no effect in trace mode or on unsupported platforms.
   @experimental
   static Future<void> stopProfiler() async {
     if (_native case final SentryNativeProfiler profiler) {

@@ -732,6 +732,115 @@ void main() {
       fixture.options.profilerIdProvider = () => activeId;
     });
 
+    test('profiles synchronous work before lookup and releases on throw', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      activeId = null;
+      final events = <String>[];
+      fixture.options.startProfileRoot = () {
+        events.add('start');
+        activeId = id;
+        return () => events.add('end');
+      };
+      expect(
+        () => hub.startSpanSync<void>('root', (root) {
+          expect(root.attributes['sentry.profiler_id']?.value, id);
+          hub.startSpanSync('child', (child) {
+            expect(child.attributes['sentry.profiler_id']?.value, id);
+            events.add('work');
+          });
+          throw StateError('work failed');
+        }),
+        throwsStateError,
+      );
+      expect(events, ['start', 'work', 'end']);
+    });
+
+    test('a root started before setup cannot stop a later recording', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      fixture.options.profilerIdProvider = null;
+      final early = hub.startInactiveSpan('during setup');
+
+      activeId = null;
+      fixture.options.profilerIdProvider = () => activeId;
+      fixture.options.startProfileRoot = () {
+        activeId = id;
+        return () => activeId = null;
+      };
+      final later = hub.startInactiveSpan('after setup');
+      early.end();
+      expect(early.attributes, isNot(contains('sentry.profiler_id')));
+      expect(later.attributes['sentry.profiler_id']?.value, id);
+      expect(activeId, id);
+      later.end();
+      expect(activeId, isNull);
+    });
+
+    test('pairs idle and inactive roots once each', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      var active = 0;
+      fixture.options.startProfileRoot = () {
+        active++;
+        return () => active--;
+      };
+      final first = hub.startInactiveSpan('first');
+      final second = hub.startIdleSpan('second');
+      expect(active, 2);
+      first.end();
+      first.end();
+      expect(active, 1);
+      second.end();
+      expect(active, 0);
+    });
+
+    test('links the initiating transaction and waits for children', () async {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      activeId = null;
+      fixture.options.startProfileRoot = () {
+        activeId = id;
+        return () => activeId = null;
+      };
+      final root = hub.startTransaction('work', 'task', waitForChildren: true);
+      final child = root.startChild('child');
+      await root.finish();
+      expect(activeId, id);
+      await child.finish();
+      await pumpEventQueue();
+      expect(activeId, isNull);
+      expect(
+        fixture.client.captureTransactionCalls.single.transaction
+            .toJson()['contexts']['profile'],
+        {'profiler_id': id},
+      );
+    });
+
+    for (final lifecycle in SentryTraceLifecycle.values) {
+      test('ignores unsampled and backdated roots in $lifecycle', () async {
+        final hub = fixture.getSut(
+          traceLifecycle: lifecycle,
+          tracesSampleRate: 0,
+        );
+        var starts = 0;
+        fixture.options.startProfileRoot = () {
+          starts++;
+          return () {};
+        };
+        Future<void> record([DateTime? start]) async {
+          if (lifecycle == SentryTraceLifecycle.stream) {
+            hub.startInactiveSpan('work', startTimestamp: start).end();
+          } else {
+            await hub
+                .startTransaction('work', 'task', startTimestamp: start)
+                .finish();
+          }
+        }
+
+        await record();
+        fixture.options.tracesSampleRate = 1;
+        await record(DateTime.utc(2020));
+        expect(starts, 0);
+      });
+    }
+
     test('keeps the profile context from transaction start', () async {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
       final transaction = hub.startTransaction('recorded', 'task');

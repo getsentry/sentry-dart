@@ -111,7 +111,7 @@ This includes all of Flutters internal access of `AssetBundle`s, like `Image.ass
 
 ##### Continuous profiling on iOS and macOS (experimental)
 
-Set a session sample rate during initialization, then call the profiler around the work you want to record:
+Manual recording is the default. Set a session sample rate during initialization, then call the profiler around the work you want to record.
 
 ```dart
 await SentryFlutter.init((options) {
@@ -133,7 +133,26 @@ With tracing enabled, Dart transactions and streamed spans that start while Coco
 
 To capture startup work, also set `options.profiling.profileAppStarts = true`. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. If Flutter initializes Cocoa with profiling disabled on the next launch, it requests a stop for any recording already in progress. Cocoa finishes the current profile chunk before stopping.
 
-Upload the Flutter split debug symbols for your release build to see Dart function names and source lines. This experimental API currently supports manual recording on iOS and macOS.
+To record automatically while sampled Dart roots are active, enable trace mode when Flutter initializes Cocoa.
+
+```dart
+await SentryFlutter.init((options) {
+  options.dsn = 'YOUR_DSN';
+  options.tracesSampleRate = 1.0;
+  options.profiling.sessionSampleRate = 0.1;
+  options.profiling.lifecycle = SentryProfileLifecycle.trace;
+});
+
+Sentry.startSpanSync('parse dashboard', (_) => parseDashboard());
+```
+
+Await `SentryFlutter.init` before starting work you want to profile. Roots that start before profiler setup completes won't trigger a recording.
+
+In a sampled session, the first sampled root starts recording before its callback runs. Overlapping roots share the recording. When the last root finishes, Cocoa stops at the end of the current chunk. This works with streamed spans and transactions. Children and roots with explicit start timestamps don't trigger recording. Trace mode ignores manual controls and `profileAppStarts`.
+
+Trace mode has no recording timeout. Prefer `startSpan` or `startSpanSync` for scoped work. If you use `startInactiveSpan`, call `end()` in a `finally` block. Finish transactions and any children they wait for. An unfinished root can keep recording and consuming profile quota for the rest of the session.
+
+Upload the Flutter split debug symbols for your release build to see Dart function names and source lines.
 
 ##### Tracking HTTP events
 

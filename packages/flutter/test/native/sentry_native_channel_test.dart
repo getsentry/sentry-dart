@@ -866,6 +866,78 @@ void main() {
       verifyNoMoreInteractions(channel);
     });
 
+    test('warns once when trace profiling has no tracing configured', () async {
+      final logger = MockLogger()..captureInternalLogs();
+      addTearDown(
+        // ignore: invalid_use_of_internal_member
+        () => SentryInternalLogger.configure(isEnabled: false),
+      );
+      final options = defaultTestOptions()
+        ..platform = MockPlatform.macOS()
+        ..methodChannel = channel
+        ..tracesSampleRate = null;
+      options.profiling
+        ..sessionSampleRate = 1
+        ..lifecycle = SentryProfileLifecycle.trace;
+      sut = createBinding(options);
+      when(channel.invokeMethod('initNativeSdk', any)).thenAnswer((_) async {});
+      when(channel.invokeMethod<void>('stopProfiler')).thenAnswer((_) async {});
+      await NativeSdkIntegration(sut)(MockHub(), options);
+      await (sut as SentryNativeProfiler).initProfiling();
+      expect(
+        logger.items.where(
+          (item) =>
+              item.level == SentryLevel.warning &&
+              item.message.contains('tracesSampleRate'),
+        ),
+        hasLength(1),
+      );
+      verifyNever(channel.invokeMethod<int>('getProfilerIdGetterAddress'));
+    });
+
+    test('trace profiling reserves start and stop for Dart roots', () async {
+      final logger = MockLogger()..captureInternalLogs();
+      addTearDown(
+        // ignore: invalid_use_of_internal_member
+        () => SentryInternalLogger.configure(isEnabled: false),
+      );
+      final options = defaultTestOptions()
+        ..platform = MockPlatform.iOS()
+        ..methodChannel = channel
+        ..tracesSampleRate = 1;
+      options.profiling
+        ..sessionSampleRate = 0.5
+        ..profileAppStarts = true
+        ..lifecycle = SentryProfileLifecycle.trace;
+      sut = createBinding(options);
+      final args = await callInitAndCaptureArgs(options);
+      expect(args['profiling'], {
+        'sessionSampleRate': 0.5,
+        'profileAppStarts': false,
+      });
+      final previous = SentryFlutter.native;
+      addTearDown(() => SentryFlutter.native = previous);
+      SentryFlutter.native = sut;
+      await SentryFlutter.startProfiler();
+      await SentryFlutter.stopProfiler();
+      verifyNever(channel.invokeMethod<void>('startProfiler'));
+      verifyNever(channel.invokeMethod<void>('stopProfiler'));
+
+      when(channel.invokeMethod<void>('stopProfiler')).thenAnswer((_) async {});
+      when(
+        channel.invokeMethod<int>('getProfilerIdGetterAddress'),
+      ).thenAnswer((_) async => null);
+      await (sut as SentryNativeProfiler).initProfiling();
+      expect(
+        logger.items.where(
+          (item) =>
+              item.level == SentryLevel.warning &&
+              item.message.contains('profileAppStarts'),
+        ),
+        hasLength(1),
+      );
+    });
+
     test('forwards profiling and app start settings on macOS', () async {
       final options = defaultTestOptions()
         ..platform = MockPlatform.macOS()

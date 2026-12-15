@@ -4026,6 +4026,54 @@
         ]
       },
       {
+        "name": "SentryProfileLifecycle",
+        "isDeprecated": false,
+        "isExperimental": true,
+        "isSealed": false,
+        "isRequired": false,
+        "typeParameterNames": [],
+        "superTypeNames": [
+          "Enum",
+          "Object"
+        ],
+        "executableDeclarations": [],
+        "fieldDeclarations": [
+          {
+            "typeName": "SentryProfileLifecycle",
+            "name": "manual",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "SentryProfileLifecycle",
+            "name": "trace",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          },
+          {
+            "typeName": "List<SentryProfileLifecycle>",
+            "name": "values",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": true,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": false
+          }
+        ],
+        "entryPoints": [
+          "sentry_flutter.dart"
+        ]
+      },
+      {
         "name": "SentryProfilingOptions",
         "isDeprecated": false,
         "isExperimental": true,
@@ -4049,6 +4097,16 @@
           }
         ],
         "fieldDeclarations": [
+          {
+            "typeName": "SentryProfileLifecycle",
+            "name": "lifecycle",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
           {
             "typeName": "bool",
             "name": "profileAppStarts",

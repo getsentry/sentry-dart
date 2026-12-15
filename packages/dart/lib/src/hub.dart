@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 
 import '../sentry.dart';
 import 'client_reports/discard_reason.dart';
+import 'sentry_options.dart' show EndProfileRoot;
 import 'telemetry/span/instrumentation/span_links.dart';
 import 'telemetry/span/transaction/sentry_tracer.dart';
 import 'telemetry/span/sampling/sentry_traces_sampler.dart';
@@ -962,10 +963,11 @@ class Hub {
       final samplingDecision = _sampleForRootSpan(name, attributes);
       if (samplingDecision == null) return NoOpSentrySpanV2.instance;
 
+      final endProfiling = _startProfileRoot(startTimestamp);
       span = RecordingSentrySpanV2.root(
         traceId: scope.propagationContext.traceId,
         name: name,
-        onSpanEnd: captureSpan,
+        onSpanEnd: _captureSpanAndEndProfiling(endProfiling),
         clock: options.clock,
         dscCreator: _dscCreator,
         samplingDecision: samplingDecision,
@@ -1024,10 +1026,11 @@ class Hub {
     final samplingDecision = _sampleForRootSpan(name, attributes);
     if (samplingDecision == null) return NoOpSentrySpanV2.instance;
 
+    final endProfiling = _startProfileRoot(startTimestamp);
     final span = IdleRecordingSentrySpanV2(
       traceId: scope.propagationContext.traceId,
       name: name,
-      onSpanEnd: captureSpan,
+      onSpanEnd: _captureSpanAndEndProfiling(endProfiling),
       clock: options.clock,
       dscCreator: _dscCreator,
       samplingDecision: samplingDecision,
@@ -1049,6 +1052,19 @@ class Hub {
     _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
+  }
+
+  /// Must run before [_onRecordingSpanStarted] reads the profiler ID.
+  /// Roots with an explicit start time began before profiling could start.
+  EndProfileRoot? _startProfileRoot(DateTime? startTimestamp) =>
+      startTimestamp == null ? _options.startProfileRoot?.call() : null;
+
+  OnSpanEndCallback _captureSpanAndEndProfiling(EndProfileRoot? endProfiling) {
+    if (endProfiling == null) return captureSpan;
+    return (span) {
+      endProfiling();
+      return captureSpan(span);
+    };
   }
 
   void _onRecordingSpanStarted(

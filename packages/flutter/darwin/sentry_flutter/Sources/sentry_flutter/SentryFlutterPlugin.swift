@@ -65,6 +65,14 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
         ?? iso8601Formatter.date(from: iso8601String) // Parse date with low precision formatter for backward compatible
     }
 
+    // Avoid Cocoa's idle-stop warning during setup and in sampled-out sessions.
+    // Cocoa rechecks the running state under its own lock.
+    private static let stopProfilerIfRunning: @convention(c) () -> Void = {
+        if SentrySDK.internal.profiling.currentProfilerId != nil {
+            SentrySDK.stopProfiler()
+        }
+    }
+
     // swiftlint:disable:next cyclomatic_complexity
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method as String {
@@ -147,14 +155,23 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
             }
             result(unsafeBitCast(copyId, to: Int.self))
 
+        case "getProfilerControlAddresses":
+            // Dart owns the root lifetimes. A method call per root could arrive
+            // after startSpanSync has already finished the work.
+            let start: @convention(c) () -> Void = {
+                SentrySDK.startProfiler()
+            }
+            result([
+                "start": unsafeBitCast(start, to: Int.self),
+                "stop": unsafeBitCast(Self.stopProfilerIfRunning, to: Int.self)
+            ])
+
         case "startProfiler":
             SentrySDK.startProfiler()
             result(nil)
 
         case "stopProfiler":
-            if SentrySDK.internal.profiling.currentProfilerId != nil {
-                SentrySDK.stopProfiler()
-            }
+            Self.stopProfilerIfRunning()
             result(nil)
 
         case "pauseAppHangTracking":

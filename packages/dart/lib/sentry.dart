@@ -39,7 +39,7 @@ export 'src/sentry_client.dart';
 export 'src/sdk_lifecycle_hooks.dart';
 export 'src/envelope/sentry_envelope.dart';
 export 'src/envelope/sentry_envelope_item.dart';
-export 'src/sentry_options.dart';
+export 'src/sentry_options.dart' hide EndProfileRoot, StartProfileRoot;
 export 'src/telemetry/span/sentry_trace_lifecycle.dart';
 export 'src/telemetry/span/streaming/sentry_span_v2.dart';
 // ignore: invalid_export_of_internal_element
