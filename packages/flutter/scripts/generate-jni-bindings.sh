@@ -28,6 +28,7 @@ fi
 cd "$(dirname "$0")/../"
 
 binding_path="lib/src/native/java/binding.dart"
+test_binding_path="example/integration_test/android_test_binding.dart"
 
 # Build the example app so the Android library jars (including this plugin's
 # classes) are compiled and available on jnigen's gradle classpath.
@@ -47,8 +48,12 @@ cd -
 # otherwise emit with a getter/setter nullability mismatch. See tool/jnigen.dart.
 dart run tool/jnigen.dart
 
+# Regenerate the example app's test-only bindings. These are kept out of the
+# SDK's bindings so they don't add consumer keep rules. See tool/jnigen_test.dart.
+dart run tool/jnigen_test.dart
+
 # Format the generated code so that it passes CI linters.
-dart format "$binding_path"
+dart format "$binding_path" "$test_binding_path"
 
 # Regenerate proguard rules so they stay in sync with the JNI class list.
 ./scripts/generate-sentry-java-proguard.sh
