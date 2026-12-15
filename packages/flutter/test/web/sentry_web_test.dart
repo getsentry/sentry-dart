@@ -1100,6 +1100,11 @@ void main() {
       });
 
       group('replay network requests', () {
+        setUp(() {
+          options.replay.enableWebReplay = true;
+          options.replay.onErrorSampleRate = 1.0;
+        });
+
         (Map<String, dynamic>, Map<String, dynamic>) replayRequestFor(
           Breadcrumb breadcrumb,
         ) {
@@ -1165,7 +1170,43 @@ void main() {
         });
 
         test('skips HTTP breadcrumbs without a URL', () {
-          sut.addBreadcrumb(Breadcrumb(category: 'http', data: {'url': ''}));
+          sut.addBreadcrumb(
+            Breadcrumb(category: 'http', data: {'url': '', 'method': 'GET'}),
+          );
+
+          verifyNever(
+            mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),
+          );
+        });
+
+        test('skips HTTP breadcrumbs without a method', () {
+          sut.addBreadcrumb(
+            Breadcrumb(
+              category: 'http',
+              data: {'url': 'https://example.com/api/items'},
+            ),
+          );
+          sut.addBreadcrumb(
+            Breadcrumb(
+              category: 'http',
+              data: {'url': 'https://example.com/api/items', 'method': ''},
+            ),
+          );
+
+          verifyNever(
+            mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),
+          );
+        });
+
+        test('skips HTTP breadcrumbs when replay is not supported', () {
+          options.replay.enableWebReplay = false;
+
+          sut.addBreadcrumb(
+            Breadcrumb.http(
+              url: Uri.parse('https://example.com/api/items'),
+              method: 'GET',
+            ),
+          );
 
           verifyNever(
             mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),

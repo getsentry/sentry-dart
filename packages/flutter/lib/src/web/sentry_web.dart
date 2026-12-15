@@ -196,7 +196,9 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
       });
     }
 
-    final replayRequest = _replayNetworkRequest(breadcrumb);
+    final replayRequest = supportsReplay
+        ? _replayNetworkRequest(breadcrumb)
+        : null;
     if (replayRequest != null) {
       final (requestBreadcrumb, hint) = replayRequest;
       tryCatchSync('addReplayNetworkRequest', () {
@@ -632,11 +634,17 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
   ) {
     final data = breadcrumb.data;
     final url = data?['url'];
-    if (breadcrumb.category != 'http' || url is! String || url.isEmpty) {
+    final method = data?['method'];
+    // A manual `http` breadcrumb, such as one for a cache hit, may have no
+    // method because no request was made.
+    if (breadcrumb.category != 'http' ||
+        url is! String ||
+        url.isEmpty ||
+        method is! String ||
+        method.isEmpty) {
       return null;
     }
 
-    final method = data?['method'];
     final end =
         data?['end_timestamp'] ?? breadcrumb.timestamp.millisecondsSinceEpoch;
     final start = data?['start_timestamp'] ?? end;
@@ -645,7 +653,7 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
         'category': 'fetch',
         'data': {
           'url': url,
-          'method': ?method,
+          'method': method,
           'status_code': ?data?['status_code'],
           'request_body_size': ?data?['request_body_size'],
           'response_body_size': ?data?['response_body_size'],
@@ -656,7 +664,7 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
         // details, which it only captures for its own networkDetailAllowUrls.
         'input': [
           url,
-          {'method': ?method},
+          {'method': method},
         ],
         'startTimestamp': start,
         'endTimestamp': end,
