@@ -6,6 +6,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sentry_flutter/src/version.dart';
 import 'package:sentry_flutter/src/web/script_loader/sentry_script_loader.dart';
 import 'package:sentry_flutter/src/web/sentry_js_binding.dart';
 import 'package:sentry_flutter/src/web/sentry_js_bundle.dart';
@@ -55,6 +56,54 @@ void main() {
       expect(sdk, isNotNull);
       expect(sdk!['name'], 'sentry.javascript.browser.flutter');
       expect(firstValue?['value'], contains(expectedMessage));
+    });
+
+    test('attributes replay envelopes to the Flutter SDK', () async {
+      final sut = await fixture.getSut(withReplay: true);
+      final envelopes = _stubBaseTransport();
+      sut.init({
+        'dsn': fakeDsn,
+        'replaysSessionSampleRate': 1.0,
+        'integrations': [SentryJsIntegrationName.replay],
+      });
+      addTearDown(sut.close);
+
+      final replayEnvelope = envelopes.next(_hasItem('replay_event'));
+      await sut.flushReplay();
+      final envelope = await replayEnvelope;
+
+      final header = envelope[0] as Map<dynamic, dynamic>;
+      final replayEvent = _itemPayload(envelope, 'replay_event');
+      final expectedSdk = {
+        'name': 'sentry.dart.flutter',
+        'version': sdkVersion,
+      };
+      expect(header['sdk'], expectedSdk);
+      expect(replayEvent['sdk'], containsPair('name', 'sentry.dart.flutter'));
+      expect(replayEvent['sdk'], containsPair('version', sdkVersion));
+    });
+
+    test('keeps the JS SDK in JS error envelopes', () async {
+      final sut = await fixture.getSut();
+      final envelopes = _stubBaseTransport();
+      sut.init({'dsn': fakeDsn});
+      addTearDown(sut.close);
+
+      final errorEnvelope = envelopes.next(_hasItem('event'));
+      await _captureNativeJsError('native js envelope error');
+      final envelope = await errorEnvelope;
+
+      final header = envelope[0] as Map<dynamic, dynamic>;
+      final event = _itemPayload(envelope, 'event');
+      expect(header['sdk'], {
+        'name': 'sentry.javascript.browser',
+        'version': jsSdkVersion,
+      });
+      expect(
+        event['sdk'],
+        containsPair('name', 'sentry.javascript.browser.flutter'),
+      );
+      expect(event['sdk'], containsPair('version', jsSdkVersion));
     });
 
     test('httpContext integration adds the User-Agent to JS events', () async {
@@ -363,3 +412,62 @@ Future<Map<dynamic, dynamic>> _captureNativeJsError(String expectedMessage) {
 
 @JS('Sentry.getReplay')
 external JSObject? _getReplayIntegration();
+
+/// Replaces the JS SDK's fetch transport with one that records the
+/// envelopes it's given instead of sending them.
+_SentEnvelopes _stubBaseTransport() {
+  final sentry = _globalThis['Sentry'] as JSObject;
+  final original = sentry['makeFetchTransport'];
+  addTearDown(() => sentry['makeFetchTransport'] = original);
+
+  final envelopes = _SentEnvelopes();
+  sentry['makeFetchTransport'] = ((JSAny? _) {
+    final transport = JSObject();
+    transport['send'] = ((JSAny? envelope) {
+      envelopes.add(envelope.dartify() as List<dynamic>);
+      return Future<JSAny?>.value({'statusCode': 200}.jsify()).toJS;
+    }).toJS;
+    transport['flush'] = (([JSAny? _]) {
+      return Future<JSAny?>.value(true.toJS).toJS;
+    }).toJS;
+    return transport;
+  }).toJS;
+  return envelopes;
+}
+
+class _SentEnvelopes {
+  final _sent = <List<dynamic>>[];
+  final _waiting = <(bool Function(List<dynamic>), Completer<List<dynamic>>)>[];
+
+  void add(List<dynamic> envelope) {
+    _sent.add(envelope);
+    for (final (where, completer) in _waiting) {
+      if (!completer.isCompleted && where(envelope)) {
+        completer.complete(envelope);
+      }
+    }
+  }
+
+  /// The first envelope, sent before or after this call, that matches
+  /// [where].
+  Future<List<dynamic>> next(bool Function(List<dynamic>) where) {
+    final completer = Completer<List<dynamic>>();
+    final sent = _sent.where(where);
+    if (sent.isNotEmpty) {
+      completer.complete(sent.first);
+    } else {
+      _waiting.add((where, completer));
+    }
+    return completer.future.timeout(const Duration(seconds: 10));
+  }
+}
+
+bool Function(List<dynamic>) _hasItem(String type) =>
+    (envelope) => _items(envelope).any((item) => item[0]['type'] == type);
+
+Map<dynamic, dynamic> _itemPayload(List<dynamic> envelope, String type) =>
+    _items(envelope).firstWhere((item) => item[0]['type'] == type)[1]
+        as Map<dynamic, dynamic>;
+
+Iterable<List<dynamic>> _items(List<dynamic> envelope) =>
+    (envelope[1] as List<dynamic>).cast<List<dynamic>>();
