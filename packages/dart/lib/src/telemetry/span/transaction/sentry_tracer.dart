@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 
 import '../../../../sentry.dart';
-import '../../../sentry_options.dart' show EndProfileRoot;
 import 'sentry_tracer_finish_status.dart';
 import '../sampling/sample_rate_format.dart';
 import '../../../utils/internal_logger.dart';
@@ -17,9 +16,9 @@ class SentryTracer extends ISentrySpan {
   late String name;
 
   late final SentrySpan _rootSpan;
-  String? _profilerId;
+  late final String? _profilerId;
   String? get profilerId => _profilerId;
-  EndProfileRoot? _endProfiling;
+  SentryProfiler? _profiler;
   final List<SentrySpan> _children = [];
   final Map<String, dynamic> _extra = {};
 
@@ -63,12 +62,11 @@ class SentryTracer extends ISentrySpan {
     Duration? autoFinishAfter,
     bool trimEnd = false,
     OnTransactionFinish? onFinish,
-  }) {
-    if (startTimestamp == null &&
-        transactionContext.samplingDecision?.sampled == true) {
-      _endProfiling = _hub.options.startProfileRoot?.call();
-      _profilerId = _hub.options.profilerIdProvider?.call();
-    }
+  }) : _profiler =
+           startTimestamp == null &&
+               transactionContext.samplingDecision?.sampled == true
+           ? _hub.options.profiler
+           : null {
     _rootSpan = SentrySpan(
       this,
       transactionContext,
@@ -77,6 +75,7 @@ class SentryTracer extends ISentrySpan {
       startTimestamp: startTimestamp,
       isRootSpan: true,
     );
+    _profilerId = _profiler?.onRootSpanStart(_rootSpan.context.spanId);
     _waitForChildren = waitForChildren;
     _autoFinishAfter = autoFinishAfter;
 
@@ -149,9 +148,8 @@ class SentryTracer extends ISentrySpan {
       }
       await _rootSpan.finish(endTimestamp: _rootEndTimestamp, hint: hint);
     } finally {
-      final end = _endProfiling;
-      _endProfiling = null;
-      end?.call();
+      _profiler?.onRootSpanEnd(_rootSpan.context.spanId);
+      _profiler = null;
     }
 
     // remove from scope

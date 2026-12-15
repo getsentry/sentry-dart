@@ -150,6 +150,8 @@ Await `SentryFlutter.init` before starting work you want to profile. Roots that 
 
 In a sampled session, the first sampled root starts recording before its callback runs. Overlapping roots share the recording. When the last root finishes, Cocoa stops at the end of the current chunk. This works with streamed spans and transactions. Children and roots with explicit start timestamps don't trigger recording. Trace mode ignores manual controls and `profileAppStarts`.
 
+On iOS, Cocoa can stop recording when the app becomes inactive. After the app resumes, the next sampled root starts a new recording. Roots that were open before the interruption don't keep the new recording alive.
+
 Trace mode has no recording timeout. Prefer `startSpan` or `startSpanSync` for scoped work. If you use `startInactiveSpan`, call `end()` in a `finally` block. Finish transactions and any children they wait for. An unfinished root can keep recording and consuming profile quota for the rest of the session.
 
 Upload the Flutter split debug symbols for your release build to see Dart function names and source lines.

@@ -6,7 +6,6 @@ import 'package:meta/meta.dart';
 
 import '../sentry.dart';
 import 'client_reports/discard_reason.dart';
-import 'sentry_options.dart' show EndProfileRoot;
 import 'telemetry/span/instrumentation/span_links.dart';
 import 'telemetry/span/transaction/sentry_tracer.dart';
 import 'telemetry/span/sampling/sentry_traces_sampler.dart';
@@ -544,6 +543,8 @@ class Hub {
       _idleSpan?.end();
       _idleSpan = null;
 
+      _options.profiler = null;
+
       // close integrations
       for (final integration in _options.integrations) {
         final close = integration.close();
@@ -963,11 +964,10 @@ class Hub {
       final samplingDecision = _sampleForRootSpan(name, attributes);
       if (samplingDecision == null) return NoOpSentrySpanV2.instance;
 
-      final endProfiling = _startProfileRoot(startTimestamp);
       span = RecordingSentrySpanV2.root(
         traceId: scope.propagationContext.traceId,
         name: name,
-        onSpanEnd: _captureSpanAndEndProfiling(endProfiling),
+        onSpanEnd: captureSpan,
         clock: options.clock,
         dscCreator: _dscCreator,
         samplingDecision: samplingDecision,
@@ -1026,11 +1026,10 @@ class Hub {
     final samplingDecision = _sampleForRootSpan(name, attributes);
     if (samplingDecision == null) return NoOpSentrySpanV2.instance;
 
-    final endProfiling = _startProfileRoot(startTimestamp);
     final span = IdleRecordingSentrySpanV2(
       traceId: scope.propagationContext.traceId,
       name: name,
-      onSpanEnd: _captureSpanAndEndProfiling(endProfiling),
+      onSpanEnd: captureSpan,
       clock: options.clock,
       dscCreator: _dscCreator,
       samplingDecision: samplingDecision,
@@ -1054,27 +1053,16 @@ class Hub {
     return span;
   }
 
-  /// Must run before [_onRecordingSpanStarted] reads the profiler ID.
-  /// Roots with an explicit start time began before profiling could start.
-  EndProfileRoot? _startProfileRoot(DateTime? startTimestamp) =>
-      startTimestamp == null ? _options.startProfileRoot?.call() : null;
-
-  OnSpanEndCallback _captureSpanAndEndProfiling(EndProfileRoot? endProfiling) {
-    if (endProfiling == null) return captureSpan;
-    return (span) {
-      endProfiling();
-      return captureSpan(span);
-    };
-  }
-
   void _onRecordingSpanStarted(
     RecordingSentrySpanV2 span,
     DateTime? startTimestamp,
   ) {
-    // The native getter only knows which profile is recording now.
-    final profilerId = startTimestamp == null
-        ? _options.profilerIdProvider?.call()
-        : null;
+    // Explicit timestamps may refer to work before this recording.
+    final profilerId = startTimestamp != null
+        ? null
+        : span.parentSpan == null
+        ? _options.profiler?.onRootSpanStart(span.spanId)
+        : _options.profiler?.currentProfilerId;
     if (profilerId != null) {
       span.setAttribute(
         SemanticAttributesConstants.sentryProfilerId,
@@ -1092,6 +1080,9 @@ class Hub {
       return;
     }
 
+    if (span is RecordingSentrySpanV2 && span.parentSpan == null) {
+      _options.profiler?.onRootSpanEnd(span.spanId);
+    }
     _options.lifecycleRegistry.dispatchCallback(OnSpanEndV2(span));
 
     switch (span) {

@@ -24,13 +24,11 @@ void main() {
       (tester) async {
         final server = await _EnvelopeServer.start();
         addTearDown(server.close);
-        late SentryFlutterOptions configured;
         await restoreFlutterOnErrorAfter(() async {
           await SentryFlutter.init((options) {
-            configured = options;
             options.dsn = server.dsn;
             // Auto-instrumentation must not start a recording before this root.
-            const roots = {'synchronous work', 'second root'};
+            const roots = {'synchronous work', 'second root', 'overlap'};
             options.tracesSampler = (context) =>
                 roots.contains(context.spanContext.name) ? 1.0 : 0.0;
             options.profiling.sessionSampleRate = 1;
@@ -38,7 +36,7 @@ void main() {
           });
         });
 
-        expect(configured.profilerIdProvider!(), isNull);
+        expect(Sentry.currentHub.options.profiler!.currentProfilerId, isNull);
         late final String profilerId;
         Sentry.startSpanSync('synchronous work', (root) {
           final id = root.attributes['sentry.profiler_id']?.value;
@@ -54,6 +52,9 @@ void main() {
         final second = Sentry.startInactiveSpan('second root');
         try {
           expect(second.attributes['sentry.profiler_id']?.value, profilerId);
+          final overlap = Sentry.startInactiveSpan('overlap', parentSpan: null);
+          expect(overlap.attributes['sentry.profiler_id']?.value, profilerId);
+          overlap.end();
           await server
               .profileChunk(profilerId)
               .timeout(const Duration(seconds: 90));
@@ -61,7 +62,10 @@ void main() {
           // the same recording to stay active after the upload.
           for (var i = 0; i < 5; i++) {
             await Future<void>.delayed(const Duration(milliseconds: 100));
-            expect(configured.profilerIdProvider!(), profilerId);
+            expect(
+              Sentry.currentHub.options.profiler!.currentProfilerId,
+              profilerId,
+            );
           }
         } finally {
           second.end();

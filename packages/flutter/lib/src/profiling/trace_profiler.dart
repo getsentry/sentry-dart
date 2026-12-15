@@ -1,27 +1,56 @@
+// ignore_for_file: invalid_use_of_internal_member
+
 import 'package:meta/meta.dart';
 
-/// Shares Cocoa's manual profiler across concurrent sampled Dart roots.
+import '../../sentry_flutter.dart';
+import 'native_profiler.dart';
+
+/// Shares a single native recording across overlapping sampled Dart roots.
 @internal
-final class TraceProfiler {
-  final void Function() _start;
-  final void Function() _stop;
-  int _activeRoots = 0;
+final class TraceProfiler implements SentryProfiler {
+  final NativeProfiler _native;
+  final _activeRoots = <SpanId>{};
+  bool _closed = false;
 
-  TraceProfiler({required this._start, required this._stop});
+  TraceProfiler(this._native);
 
-  void Function() startRoot() {
-    // A new start cancels Cocoa's pending stop, even in the same chunk.
-    if (_activeRoots++ == 0) _start();
-    var ended = false;
-    return () {
-      if (ended || _activeRoots == 0) return;
-      ended = true;
-      if (--_activeRoots == 0) _stop();
-    };
+  @override
+  String? get currentProfilerId => _closed ? null : _native.currentProfilerId;
+
+  @override
+  String? onRootSpanStart(SpanId spanId) {
+    if (_closed) return null;
+    if (_activeRoots.isNotEmpty) {
+      final id = currentProfilerId;
+      if (id != null) {
+        _activeRoots.add(spanId);
+        return id;
+      }
+      // iOS can end the recording when the app resigns active. Roots from
+      // that recording must not keep a new recording alive after resume.
+      _activeRoots.clear();
+    }
+
+    // Always start on the first root, even when an ID is still visible.
+    // This cancels Cocoa's pending stop at the end of the current chunk.
+    _native.start();
+    final id = currentProfilerId;
+    if (id != null) _activeRoots.add(spanId);
+    return id;
+  }
+
+  @override
+  void onRootSpanEnd(SpanId spanId) {
+    if (_activeRoots.remove(spanId) && _activeRoots.isEmpty) {
+      _native.stop();
+    }
   }
 
   void close() {
-    if (_activeRoots > 0) _stop();
-    _activeRoots = 0;
+    _closed = true;
+    if (_activeRoots.isNotEmpty) {
+      _activeRoots.clear();
+      _native.stop();
+    }
   }
 }

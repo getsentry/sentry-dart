@@ -34,6 +34,7 @@ import 'sessions/web_session_integration.dart';
 import 'native/factory.dart';
 import 'native/native_scope_observer.dart';
 import 'native/sentry_native_binding.dart';
+import 'profiling/profiling_setup.dart';
 import 'replay/replay_integration.dart';
 import 'replay/network_details_capture.dart';
 import 'replay/replay_api.dart';
@@ -528,8 +529,8 @@ mixin SentryFlutter {
   /// This has no effect in trace mode or on unsupported platforms.
   @experimental
   static Future<void> startProfiler() async {
-    if (_native case final SentryNativeProfiler profiler) {
-      await profiler.startProfiler();
+    if (Sentry.currentHub.options.profiler case final ManualProfiler profiler) {
+      profiler.start();
     }
   }
 
@@ -538,8 +539,8 @@ mixin SentryFlutter {
   /// This has no effect in trace mode or on unsupported platforms.
   @experimental
   static Future<void> stopProfiler() async {
-    if (_native case final SentryNativeProfiler profiler) {
-      await profiler.stopProfiler();
+    if (Sentry.currentHub.options.profiler case final ManualProfiler profiler) {
+      profiler.stop();
     }
   }
 

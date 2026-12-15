@@ -397,13 +397,10 @@ class SentryOptions {
   /// to be sent to Sentry.
   TracesSamplerCallback? tracesSampler;
 
-  /// Reads the active continuous profiler ID from a hybrid SDK at span start.
+  /// Synchronous profiler hooks for root spans. Clones and [HubAdapter]
+  /// share these options, so they share the profiler too.
   @internal
-  String? Function()? profilerIdProvider;
-
-  /// Starts profiling for a sampled root before its profiler ID is read.
-  @internal
-  StartProfileRoot? startProfileRoot;
+  SentryProfiler? profiler;
 
   /// Send statistics to sentry when the client drops events.
   bool sendClientReports = true;
@@ -739,14 +736,6 @@ typedef BeforeSendSpanCallback =
 
 /// Used to provide timestamp for logging.
 typedef ClockProvider = DateTime Function();
-
-/// Releases the profiling root returned by [StartProfileRoot].
-@internal
-typedef EndProfileRoot = void Function();
-
-/// Starts profiling for a sampled root and returns its [EndProfileRoot].
-@internal
-typedef StartProfileRoot = EndProfileRoot Function();
 
 typedef TracesSamplerCallback =
     double? Function(SentrySamplingContext samplingContext);

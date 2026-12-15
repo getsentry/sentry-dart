@@ -25,6 +25,9 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         pluginRegistrationTime = Int64(Date().timeIntervalSince1970 * 1000)
+        // Dart finds this class by name only. Referencing it here keeps the
+        // linker from dropping it from statically linked release builds.
+        _ = SentryFlutterProfiler.self
 
 #if os(iOS)
         let channel = FlutterMethodChannel(name: "sentry_flutter", binaryMessenger: registrar.messenger())
@@ -63,14 +66,6 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
     private func dateFrom(iso8601String: String) -> Date? {
       return iso8601FormatterWithMillisecondPrecision.date(from: iso8601String)
         ?? iso8601Formatter.date(from: iso8601String) // Parse date with low precision formatter for backward compatible
-    }
-
-    // Avoid Cocoa's idle-stop warning during setup and in sampled-out sessions.
-    // Cocoa rechecks the running state under its own lock.
-    private static let stopProfilerIfRunning: @convention(c) () -> Void = {
-        if SentrySDK.internal.profiling.currentProfilerId != nil {
-            SentrySDK.stopProfiler()
-        }
     }
 
     // swiftlint:disable:next cyclomatic_complexity
@@ -145,34 +140,6 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
 
         case "displayRefreshRate":
             displayRefreshRate(result)
-
-        case "getProfilerIdGetterAddress":
-            // Dart calls this getter synchronously at span start. Passing its address
-            // avoids looking up a symbol by name in statically linked release builds.
-            let copyId: @convention(c) () -> UnsafeMutablePointer<CChar>? = {
-                guard let id = SentrySDK.internal.profiling.currentProfilerId else { return nil }
-                return strdup(id)
-            }
-            result(unsafeBitCast(copyId, to: Int.self))
-
-        case "getProfilerControlAddresses":
-            // Dart owns the root lifetimes. A method call per root could arrive
-            // after startSpanSync has already finished the work.
-            let start: @convention(c) () -> Void = {
-                SentrySDK.startProfiler()
-            }
-            result([
-                "start": unsafeBitCast(start, to: Int.self),
-                "stop": unsafeBitCast(Self.stopProfilerIfRunning, to: Int.self)
-            ])
-
-        case "startProfiler":
-            SentrySDK.startProfiler()
-            result(nil)
-
-        case "stopProfiler":
-            Self.stopProfilerIfRunning()
-            result(nil)
 
         case "pauseAppHangTracking":
             pauseAppHangTracking(result)
