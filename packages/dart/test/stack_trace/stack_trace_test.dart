@@ -519,6 +519,72 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       }
     }
 
+    for (final isWeb in [false, true]) {
+      final platform = isWeb ? 'web' : 'native';
+      for (final (format, stack) in [
+        ('Firefox', 'first@app.js:1:2\n${'()@' * 500}\nlast@app.js:3:4'),
+        (
+          'V8',
+          'Error\n    at first (app.js:1:2)\n'
+              '    at ${'a (' * 500}b\n    at last (app.js:3:4)',
+        ),
+      ]) {
+        test('leaves oversized $format frames unparsed on $platform', () {
+          fixture.options.platform = MockPlatform(isWeb: isWeb);
+          final frames = fixture.getSut().parse(stack).frames;
+
+          expect(frames.map((f) => (f.fileName, f.lineNo, f.colNo)), [
+            ('app.js', 3, 4),
+            ('unparsed', null, null),
+            ('app.js', 1, 2),
+          ]);
+          expect(frames[1].function, contains('oversized'));
+        });
+      }
+    }
+
+    test('keeps an oversized first V8 frame without exposing private data', () {
+      final stack =
+          'Error: private message\n'
+          '    at ${'a' * 1024} (https://example.com/app.js?token=private:1:2)\n'
+          '    at last (app.js:3:4)';
+      final trace = fixture.getSut().parse(stack);
+
+      expect(trace.frames.map((f) => (f.fileName, f.lineNo)), [
+        ('app.js', 3),
+        ('unparsed', null),
+      ]);
+      expect(trace.toJson().toString(), isNot(contains('private')));
+    });
+
+    test(
+      'leaves an oversized anonymous V8 frame without a header unparsed',
+      () {
+        final stack =
+            '    at https://example.com/app.js?token=${'a' * 1024}:1:2';
+        final frame = fixture.getSut().parse(stack).frames.single;
+
+        expect(frame.fileName, 'unparsed');
+        expect(frame.function, isNot(contains('token=')));
+      },
+    );
+
+    test('leaves oversized frames after a web async gap unparsed', () {
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final stack =
+          '#0 first (app.dart:1:2)\n<asynchronous suspension>\n'
+          '#1 ${'a (' * 500}b\n#2 last (app.dart:3:4)';
+      final frames = fixture.getSut().parse(stack).frames;
+
+      expect(frames.map((f) => (f.fileName ?? f.absPath, f.lineNo, f.colNo)), [
+        ('app.dart', 3, 4),
+        ('unparsed', null, null),
+        ('<asynchronous suspension>', null, null),
+        ('app.dart', 1, 2),
+      ]);
+      expect(frames[1].function, contains('oversized'));
+    });
+
     test('preserves a stack captured by the browser runtime', () {
       fixture.options.platform = MockPlatform(isWeb: true);
       final sut = fixture.getSut();

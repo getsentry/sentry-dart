@@ -13,6 +13,10 @@ import '../utils/internal_logger.dart';
 class SentryStackTraceFactory {
   final SentryOptions _options;
 
+  // Bound backtracking in package:stack_trace's per-frame regexes (#4188).
+  static const _maxFrameLength = 1024;
+  static const _oversizedFrame = '<oversized>';
+
   // Consume each whitespace run once, including blank lines before a header.
   static final _lineStart = RegExp(r'^\s*(\S)?', multiLine: true);
   static final _webFriendlyFrame = RegExp(
@@ -130,6 +134,23 @@ class SentryStackTraceFactory {
         }
       }
     }
+    if (raw.length > _maxFrameLength) {
+      final lines = raw.split('\n');
+      if (lines.any((line) => line.length > _maxFrameLength)) {
+        // Keep long Dart identifiers on the native parsers. Leading spaces
+        // distinguish an anonymous V8 frame from a friendly Dart frame.
+        if (!_options.platform.isWeb && !_possibleBrowserMarker.hasMatch(raw)) {
+          final dartLines = raw.trimRight().split('\n');
+          if (dartLines.every(_numberedFrameRegex.hasMatch)) {
+            return [_parseVmTrace(dartLines)];
+          }
+          if (dartLines.every(_friendlyFrameRegex.hasMatch)) {
+            return [_parseFriendlyTrace(dartLines)];
+          }
+        }
+        raw = lines.map(_limitFrame).join('\n');
+      }
+    }
     if (_options.platform.isWeb) return _parseWebTraces(raw);
 
     final text = raw.replaceAll('\r\n', '\n');
@@ -184,6 +205,14 @@ class SentryStackTraceFactory {
     return [_parseVmTrace(lines)];
   }
 
+  String _limitFrame(String line) {
+    if (line.length <= _maxFrameLength) return line;
+    // Preserve header detection without exposing raw paths or URLs.
+    if (hasV8Frame(line)) return '    at $_oversizedFrame';
+    if (line.startsWith('\tat ')) return '\tat $_oversizedFrame';
+    return _oversizedFrame;
+  }
+
   List<Trace> _parseWebTraces(String text) {
     // Chain.parse handles explicit async gaps before it probes browser formats.
     // Use the original text so CRLF and blank frames keep their web semantics.
@@ -212,6 +241,17 @@ class SentryStackTraceFactory {
   Frame _parseFriendlyFrame(String line) {
     // Mixed stacks need both parsers so neither format exposes a raw file URI.
     if (_numberedFrameRegex.hasMatch(line)) return parseVmFrame(line);
+    if (line.length > _maxFrameLength) {
+      // For a long identifier, parse just the location and start of the member.
+      if (line.lastIndexOf(' ') >= _maxFrameLength - 1) {
+        return UnparsedFrame(_oversizedFrame);
+      }
+      final prefix = line.substring(0, _maxFrameLength);
+      final parsed = Frame.parseFriendly(prefix);
+      if (parsed is UnparsedFrame) return UnparsedFrame(_oversizedFrame);
+      final member = line.substring(prefix.length - parsed.member!.length);
+      return Frame(parsed.uri, parsed.line, parsed.column, member);
+    }
     if (!_lineTerminatorRegex.hasMatch(line)) return Frame.parseFriendly(line);
 
     // A tab keeps the separator one code unit wide and cannot introduce a
