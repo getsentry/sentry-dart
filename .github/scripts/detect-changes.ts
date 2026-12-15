@@ -4,7 +4,7 @@ import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
-import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { platformOutputs, sdkChannels, selectJobs } from './ci-platforms.ts';
 
 interface MelosPackage {
   name: string;
@@ -58,5 +58,6 @@ if (import.meta.main) {
   } else {
     outputs = platformOutputs(pathSelection);
   }
+  outputs.channels = JSON.stringify(sdkChannels(EVENT));
   for (const [key, value] of Object.entries(outputs)) appendFileSync(GITHUB_OUTPUT, `${key}=${value}\n`);
 }

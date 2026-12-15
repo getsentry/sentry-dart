@@ -204,8 +204,15 @@ class WebSentryJsBinding implements SentryJsBinding {
   }
 
   @override
-  void addReplayBreadcrumb(Map<String, dynamic> breadcrumb) {
-    _client?.emit('beforeAddBreadcrumb'.toJS, breadcrumb.jsify());
+  void addReplayBreadcrumb(
+    Map<String, dynamic> breadcrumb, {
+    Map<String, dynamic>? hint,
+  }) {
+    _client?.emit(
+      'beforeAddBreadcrumb'.toJS,
+      breadcrumb.jsify(),
+      hint?.jsify(),
+    );
   }
 
   @override

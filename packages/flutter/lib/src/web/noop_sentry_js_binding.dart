@@ -26,7 +26,10 @@ class NoOpSentryJsBinding implements SentryJsBinding {
   void addBreadcrumb(Map<String, dynamic> breadcrumb) {}
 
   @override
-  void addReplayBreadcrumb(Map<String, dynamic> breadcrumb) {}
+  void addReplayBreadcrumb(
+    Map<String, dynamic> breadcrumb, {
+    Map<String, dynamic>? hint,
+  }) {}
 
   @override
   void clearBreadcrumbs() {}
