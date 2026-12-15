@@ -395,6 +395,22 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       },
     );
 
+    test('keeps the first of multiple V8 frames after a CRLF gap', () {
+      const stack =
+          'package:app/foo.dart 1:2  foo\r\n'
+          '===== asynchronous gap ===========================\r\n'
+          '    at load (file:///private-directory/main.js:3:4)\r\n'
+          '    at run (file:///private-directory/main.js:5:6)';
+      final frames = Fixture().getSut().parse(stack).frames;
+
+      expect(frames.map((f) => (f.function ?? f.absPath, f.lineNo, f.colNo)), [
+        ('run', 5, 6),
+        ('load', 3, 4),
+        ('<asynchronous suspension>', null, null),
+        ('foo', 1, 2),
+      ]);
+    });
+
     test('preserves friendly source locations and async gaps with CRLF', () {
       final trace = StackTrace.fromString(
         'package:app/main.dart 10:2  first\r\n'

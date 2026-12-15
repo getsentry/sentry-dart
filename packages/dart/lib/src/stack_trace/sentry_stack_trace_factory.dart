@@ -156,7 +156,10 @@ class SentryStackTraceFactory {
       return text.split(_friendlyGap).map((segment) {
         if (checkBrowserFrames) {
           // V8 and JavaScriptCore use leading whitespace to identify frames.
-          final browserTrace = tryParseBrowserStackTrace(segment.trimRight());
+          final browserTrace = tryParseBrowserStackTrace(
+            segment.trimRight(),
+            isAsyncSegment: true,
+          );
           if (browserTrace != null) return browserTrace;
         }
         return _parseFriendlyTrace(segment.trim().split('\n'));

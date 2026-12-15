@@ -14,10 +14,11 @@ final _evalPosition = RegExp(r' (?:Function|eval):\d+:\d+');
 /// Dispatches to the same browser parsers as [Trace.parse] without running
 /// its backtracking Firefox/Safari format detector on arbitrary stack strings.
 @internal
-Trace? tryParseBrowserStackTrace(String text) {
+Trace? tryParseBrowserStackTrace(String text, {bool isAsyncSegment = false}) {
   if (_v8Frame.hasMatch(text)) {
-    final trace = Trace.parseV8(text);
-    // Before stack_trace 1.12.2, a lone V8 frame needed an error header.
+    // Before stack_trace 1.12.2, parseV8 skipped the first line as a header.
+    // A split segment can start directly with a frame, so give it a blank header.
+    final trace = Trace.parseV8(isAsyncSegment ? '\n$text' : text);
     if (trace.frames.isNotEmpty) return trace;
   }
   if (text.contains('\tat ')) return Trace.parseJSCore(text);
