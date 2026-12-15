@@ -30,6 +30,7 @@ class SentryStackTraceFactory {
   // terminators also accepted as whitespace before the member.
   static final _friendlyFrameRegex = RegExp(
     r'^[^\s<]\S*( \d+(:\d+)?)?[ \t\r\u2028\u2029]+\S+$',
+    multiLine: true,
   );
   static final _possibleBrowserMarker = RegExp(r'[@\t\r\u2028\u2029]');
   static final _lineTerminatorRegex = RegExp(r'[\r\u2028\u2029]');
@@ -153,17 +154,29 @@ class SentryStackTraceFactory {
       // Chain.parse only recognizes LF gaps. A gap found after CRLF
       // normalization can separate a friendly trace from a browser trace.
       final checkBrowserFrames = !raw.contains(_friendlyGap);
-      return text.split(_friendlyGap).map((segment) {
+      final containsV8 = checkBrowserFrames && hasV8Frame(text);
+      final traces = <Trace>[];
+      for (final segment in text.split(_friendlyGap)) {
         if (checkBrowserFrames) {
           // V8 and JavaScriptCore use leading whitespace to identify frames.
           final browserTrace = tryParseBrowserStackTrace(
             segment.trimRight(),
             isAsyncSegment: true,
           );
-          if (browserTrace != null) return browserTrace;
+          if (browserTrace != null) {
+            traces.add(browserTrace);
+            continue;
+          }
         }
-        return _parseFriendlyTrace(segment.trim().split('\n'));
-      }).toList();
+        final skipHeader = containsV8 && traces.isEmpty;
+        final trace = _parseFriendlyTrace(
+          segment.trim().split('\n'),
+          skipHeader: skipHeader,
+        );
+        if (skipHeader && trace.frames.isEmpty) continue;
+        traces.add(trace);
+      }
+      return traces;
     }
     final browserTrace = tryParseBrowserStackTrace(raw);
     if (browserTrace != null) return [browserTrace];
@@ -192,11 +205,25 @@ class SentryStackTraceFactory {
     return Trace(lines.where((line) => line.isNotEmpty).map(parseVmFrame));
   }
 
-  Trace _parseFriendlyTrace(List<String> lines) {
+  Trace _parseFriendlyTrace(List<String> lines, {bool skipHeader = false}) {
     if (lines.length == 1 && lines.single.isEmpty) return Trace(const []);
-    return Trace(
-      lines.where((line) => !line.startsWith('=====')).map(_parseFriendlyFrame),
-    );
+    final frames = lines
+        .where((line) => !line.startsWith('====='))
+        .map(_parseFriendlyFrame);
+    if (!skipHeader) return Trace(frames);
+
+    // V8 skips the entire error message, which can span multiple lines.
+    // Keep only the part starting at a recognizable Dart location.
+    return Trace(frames.skipWhile((frame) => !_hasDartLocation(frame)));
+  }
+
+  bool _hasDartLocation(Frame frame) {
+    // "Error: 404 ..." parses as a line number on an empty path.
+    if (frame.uri.path.isEmpty) return false;
+    return frame.line != null ||
+        frame.isCore ||
+        frame.package != null ||
+        frame.uri.path.endsWith('.dart');
   }
 
   Frame _parseFriendlyFrame(String line) {
@@ -214,8 +241,11 @@ class SentryStackTraceFactory {
     // The first member character may be any non-digit, even a terminator.
     // The remainder must fit on one line. Keep the original member spelling.
     final memberStart = line.length - parsed.member!.length;
-    if (line.indexOf(_lineTerminatorRegex, memberStart + 1) != -1) {
-      return UnparsedFrame(line);
+    final terminator = line.indexOf(_lineTerminatorRegex, memberStart + 1);
+    if (terminator != -1) {
+      // A mixed line ending can leave a trailing CR or Unicode separator.
+      if (terminator < line.trimRight().length) return UnparsedFrame(line);
+      line = line.substring(0, terminator);
     }
     return Frame(
       parsed.uri,

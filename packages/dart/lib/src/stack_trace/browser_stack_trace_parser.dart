@@ -11,11 +11,14 @@ final _endOfArguments = RegExp('[)]$_memberChars*@');
 final _evalOrigin = RegExp(r'(?:^|\s)[^\s@]*@\S+ line \d+ >');
 final _evalPosition = RegExp(r' (?:Function|eval):\d+:\d+');
 
+@internal
+bool hasV8Frame(String text) => _v8Frame.hasMatch(text);
+
 /// Dispatches to the same browser parsers as [Trace.parse] without running
 /// its backtracking Firefox/Safari format detector on arbitrary stack strings.
 @internal
 Trace? tryParseBrowserStackTrace(String text, {bool isAsyncSegment = false}) {
-  if (_v8Frame.hasMatch(text)) {
+  if (hasV8Frame(text)) {
     // Before stack_trace 1.12.2, parseV8 skipped the first line as a header.
     // A split segment can start directly with a frame, so give it a blank header.
     final trace = Trace.parseV8(isAsyncSegment ? '\n$text' : text);
