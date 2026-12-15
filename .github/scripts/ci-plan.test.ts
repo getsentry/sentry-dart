@@ -122,7 +122,7 @@ test('the dispatcher covers every publishable package and classifies every PR wo
     .filter(path => parse(readFileSync(path, 'utf8')).publish_to !== 'none')
     .map(path => basename(dirname(path)))
     .map(dir => dir === 'sentry_webview_flutter' ? 'webview' : dir);
-  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, 'integration', 'dart_e2e', 'pana', 'preview', 'nightly-alert'].sort());
+  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, 'integration', 'dart_e2e', 'pana', 'preview'].sort());
 
   for (const id of packages) {
     assert.ok(jobs[id].if.includes("'" + id + "'"), id);

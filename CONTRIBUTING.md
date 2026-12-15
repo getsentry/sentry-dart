@@ -139,8 +139,8 @@ The Flutter SDK supports the following platforms:
 * Windows
 
 We test the example app on Windows, macOS, and Linux to ensure cross-platform compatibility. PR and
-push CI runs against Flutter `stable`. A nightly run adds `beta` and opens a `Nightly CI failed` issue
-when it fails. To run beta on a branch, start the CI workflow manually.
+push CI runs against Flutter `stable`. A nightly run adds `beta`. To run beta on a branch, start the
+CI workflow manually.
 
 ### Building the macOS example
 
