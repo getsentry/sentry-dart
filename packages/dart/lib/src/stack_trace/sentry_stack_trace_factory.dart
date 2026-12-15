@@ -20,11 +20,6 @@ class SentryStackTraceFactory {
     multiLine: true,
   );
   static final _numberedFrameRegex = RegExp(r'^#\d+\s');
-  // Trace.toString separates a location without line numbers from its
-  // member with at least two spaces. A single space can be ordinary prose.
-  static final _friendlyDartSource = RegExp(
-    r'^(?:(?:package|dart):\S+|\S+\.dart)(?: \d+(?::\d+)?\s|  |\t)',
-  );
   static final _vmGapRegex = RegExp(
     r'^<asynchronous suspension>\n?$',
     multiLine: true,
@@ -163,11 +158,8 @@ class SentryStackTraceFactory {
       final firstV8 = checkBrowserFrames ? segments.indexWhere(hasV8Frame) : -1;
       final traces = <Trace>[];
       for (final (index, segment) in segments.indexed) {
-        if (index < firstV8) {
-          final trace = Trace(_framesBeforeV8(segment));
-          if (trace.frames.isNotEmpty) traces.add(trace);
-          continue;
-        }
+        // Match Trace.parseV8: everything before the first frame is a header.
+        if (index < firstV8) continue;
         if (checkBrowserFrames) {
           // V8 and JavaScriptCore use leading whitespace to identify frames.
           final browserTrace = tryParseBrowserStackTrace(
@@ -208,28 +200,6 @@ class SentryStackTraceFactory {
     // Match Trace.parseVM's handling of a truncated final ".dart" line.
     if (lines.last.endsWith('.da')) lines.removeLast();
     return Trace(lines.where((line) => line.isNotEmpty).map(parseVmFrame));
-  }
-
-  // V8 normally discards everything before its first frame. Recover only
-  // recognizable locations from earlier segments. A single "Error:" line
-  // would otherwise send the entire segment through the Safari parser.
-  Iterable<Frame> _framesBeforeV8(String segment) sync* {
-    for (final line in segment.split('\n')) {
-      if (line.isEmpty) continue;
-      if (_numberedFrameRegex.hasMatch(line) ||
-          _friendlyDartSource.hasMatch(line)) {
-        final frame = _parseFriendlyFrame(line);
-        if (frame is! UnparsedFrame) yield frame;
-        continue;
-      }
-      final browser = tryParseBrowserStackTrace(line);
-      if (browser == null) continue;
-      for (final frame in browser.frames) {
-        // Without a path the encoder would include the entire URL and query.
-        if (frame.uri.path.isEmpty) continue;
-        if (frame.line != null || frame.uri.hasScheme) yield frame;
-      }
-    }
   }
 
   Trace _parseFriendlyTrace(List<String> lines) {
