@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { platformOutputs, sdkChannels, selectJobs } from './ci-platforms.ts';
 import { classifyPaths } from './detect-changes.ts';
 
 function run(event: string, filters: Record<string, string[]>) {
@@ -135,4 +135,9 @@ test('missing filter output fails instead of skipping jobs', () => {
   const outputs = classifyPaths(['packages/flutter/android/build.gradle']);
   delete outputs.ci_changed;
   assert.throws(() => run('pull_request', outputs), /ci_changed/);
+});
+
+test('beta runs only in nightly and manual runs', () => {
+  for (const event of ['pull_request', 'push']) assert.deepEqual(sdkChannels(event), ['stable'], event);
+  for (const event of ['schedule', 'workflow_dispatch']) assert.deepEqual(sdkChannels(event), ['stable', 'beta'], event);
 });

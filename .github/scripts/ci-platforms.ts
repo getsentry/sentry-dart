@@ -17,6 +17,11 @@ export function fullSelection(): Selection {
   return { shared: true, pana: true, platforms: new Set(PLATFORMS) };
 }
 
+// Beta runs only in nightly and manual runs, so an upstream regression does not block PRs.
+export function sdkChannels(event: string): string[] {
+  return event === 'schedule' || event === 'workflow_dispatch' ? ['stable', 'beta'] : ['stable'];
+}
+
 export function selectJobs(event: string, filters: Record<string, string[]>): Selection {
   if (event !== 'pull_request') return fullSelection();
   function files(name: string) {

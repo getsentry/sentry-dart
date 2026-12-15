@@ -1,6 +1,10 @@
 name: Dart E2E
 on:
   workflow_call:
+    inputs:
+      channels:
+        type: string
+        required: true
     secrets:
       SENTRY_AUTH_TOKEN_E2E:
         required: false
@@ -14,9 +18,9 @@ jobs:
     name: E2E
     # Fork PRs do not receive secrets. Skip the live sentry.io round-trip
     # instead of failing. First-party CI still runs and must have the token.
-    # Allowlist push / same-repo pull_request so other events (e.g.
+    # Allowlist trusted runs and same-repo PRs so other events (e.g.
     # pull_request_target) cannot be treated as first-party.
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: 'ubuntu-latest'
     timeout-minutes: 30
     defaults:
@@ -25,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [stable, beta]
+        sdk: ${{ fromJSON(inputs.channels) }}
     steps:
       - name: Require E2E auth token
         working-directory: ${{ github.workspace }}
