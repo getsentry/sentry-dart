@@ -254,10 +254,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github
 
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CODEOWNERS: .github/CODEOWNERS
         with:
           script: |
             const { reportNightlyFailure } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/report-nightly-failure.ts`);
-            await reportNightlyFailure({ github, context });
+            await reportNightlyFailure({ github, context, codeownersPath: process.env.CODEOWNERS });
