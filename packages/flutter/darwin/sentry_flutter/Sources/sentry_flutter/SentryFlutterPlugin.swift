@@ -27,7 +27,8 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
         pluginRegistrationTime = Int64(Date().timeIntervalSince1970 * 1000)
         // Dart finds this class by name only. Referencing it here keeps the
         // linker from dropping it from statically linked release builds.
-        _ = SentryFlutterProfiler.self
+        // A bare `.self` is optimized away, so pass it to an ObjC call.
+        _ = NSStringFromClass(SentryFlutterProfiler.self)
 
 #if os(iOS)
         let channel = FlutterMethodChannel(name: "sentry_flutter", binaryMessenger: registrar.messenger())
