@@ -20,6 +20,11 @@ class SentryStackTraceFactory {
     multiLine: true,
   );
   static final _numberedFrameRegex = RegExp(r'^#\d+\s');
+  // Trace.toString separates a location without line numbers from its
+  // member with at least two spaces. A single space can be ordinary prose.
+  static final _friendlyDartSource = RegExp(
+    r'^(?:(?:package|dart):\S+|\S+\.dart)(?: \d+(?::\d+)?\s|  |\t)',
+  );
   static final _vmGapRegex = RegExp(
     r'^<asynchronous suspension>\n?$',
     multiLine: true,
@@ -154,9 +159,15 @@ class SentryStackTraceFactory {
       // Chain.parse only recognizes LF gaps. A gap found after CRLF
       // normalization can separate a friendly trace from a browser trace.
       final checkBrowserFrames = !raw.contains(_friendlyGap);
-      final containsV8 = checkBrowserFrames && hasV8Frame(text);
+      final segments = text.split(_friendlyGap);
+      final firstV8 = checkBrowserFrames ? segments.indexWhere(hasV8Frame) : -1;
       final traces = <Trace>[];
-      for (final segment in text.split(_friendlyGap)) {
+      for (final (index, segment) in segments.indexed) {
+        if (index < firstV8) {
+          final trace = Trace(_framesBeforeV8(segment));
+          if (trace.frames.isNotEmpty) traces.add(trace);
+          continue;
+        }
         if (checkBrowserFrames) {
           // V8 and JavaScriptCore use leading whitespace to identify frames.
           final browserTrace = tryParseBrowserStackTrace(
@@ -168,13 +179,7 @@ class SentryStackTraceFactory {
             continue;
           }
         }
-        final skipHeader = containsV8 && traces.isEmpty;
-        final trace = _parseFriendlyTrace(
-          segment.trim().split('\n'),
-          skipHeader: skipHeader,
-        );
-        if (skipHeader && trace.frames.isEmpty) continue;
-        traces.add(trace);
+        traces.add(_parseFriendlyTrace(segment.trim().split('\n')));
       }
       return traces;
     }
@@ -205,25 +210,33 @@ class SentryStackTraceFactory {
     return Trace(lines.where((line) => line.isNotEmpty).map(parseVmFrame));
   }
 
-  Trace _parseFriendlyTrace(List<String> lines, {bool skipHeader = false}) {
-    if (lines.length == 1 && lines.single.isEmpty) return Trace(const []);
-    final frames = lines
-        .where((line) => !line.startsWith('====='))
-        .map(_parseFriendlyFrame);
-    if (!skipHeader) return Trace(frames);
-
-    // V8 skips the entire error message, which can span multiple lines.
-    // Keep only the part starting at a recognizable Dart location.
-    return Trace(frames.skipWhile((frame) => !_hasDartLocation(frame)));
+  // V8 normally discards everything before its first frame. Recover only
+  // recognizable locations from earlier segments. A single "Error:" line
+  // would otherwise send the entire segment through the Safari parser.
+  Iterable<Frame> _framesBeforeV8(String segment) sync* {
+    for (final line in segment.split('\n')) {
+      if (line.isEmpty) continue;
+      if (_numberedFrameRegex.hasMatch(line) ||
+          _friendlyDartSource.hasMatch(line)) {
+        final frame = _parseFriendlyFrame(line);
+        if (frame is! UnparsedFrame) yield frame;
+        continue;
+      }
+      final browser = tryParseBrowserStackTrace(line);
+      if (browser == null) continue;
+      for (final frame in browser.frames) {
+        // Without a path the encoder would include the entire URL and query.
+        if (frame.uri.path.isEmpty) continue;
+        if (frame.line != null || frame.uri.hasScheme) yield frame;
+      }
+    }
   }
 
-  bool _hasDartLocation(Frame frame) {
-    // "Error: 404 ..." parses as a line number on an empty path.
-    if (frame.uri.path.isEmpty) return false;
-    return frame.line != null ||
-        frame.isCore ||
-        frame.package != null ||
-        frame.uri.path.endsWith('.dart');
+  Trace _parseFriendlyTrace(List<String> lines) {
+    if (lines.length == 1 && lines.single.isEmpty) return Trace(const []);
+    return Trace(
+      lines.where((line) => !line.startsWith('=====')).map(_parseFriendlyFrame),
+    );
   }
 
   Frame _parseFriendlyFrame(String line) {

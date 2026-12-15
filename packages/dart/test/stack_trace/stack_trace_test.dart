@@ -417,6 +417,73 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ]);
     });
 
+    for (final (kind, header) in [
+      ('multiline', 'Error:\r\nCannot open /private-directory/data.txt'),
+      ('HTTP', 'HTTP 404 for https://example.org/foo?token=private-value'),
+      ('URL-only', 'https://example.org?token=private-value:1:2'),
+      ('file error', 'app.dart failed to open /private-directory/data.txt'),
+    ]) {
+      test('drops the $kind header before a Dart frame and a CRLF gap', () {
+        final stack =
+            '$header\r\n'
+            'file:///private-directory/app.dart 10:2  main\r\n'
+            '===== asynchronous gap ===========================\r\n'
+            '    at load (https://example.org/app.js:3:4)';
+        final trace = fixture.getSut().parse(StackTrace.fromString(stack));
+
+        expect(trace.toJson().toString(), isNot(contains('private-')));
+        expect(trace.frames.map((f) => (f.function ?? f.absPath, f.fileName)), [
+          ('load', 'app.js'),
+          ('<asynchronous suspension>', null),
+          ('main', 'app.dart'),
+        ]);
+      });
+    }
+
+    for (final (browser, frame, member) in [
+      ('Firefox', 'run@https://example.org/run.js:1:2', 'run'),
+      ('Safari', 'https://example.org/run.js:1:2', '<fn>'),
+      ('JavaScriptCore', '\tat run (https://example.org/run.js:1:2)', 'run'),
+    ]) {
+      test('drops the header before a $browser frame and a CRLF gap', () {
+        final stack =
+            'Error: Cannot open /private-directory/data.txt\r\n'
+            '$frame\r\n'
+            '===== asynchronous gap ===========================\r\n'
+            '    at load (https://example.org/app.js:3:4)';
+        final trace = fixture.getSut().parse(StackTrace.fromString(stack));
+
+        expect(trace.toJson().toString(), isNot(contains('private-directory')));
+        expect(trace.frames.map((f) => (f.function ?? f.absPath, f.lineNo)), [
+          ('load', 3),
+          ('<asynchronous suspension>', null),
+          (member, 1),
+        ]);
+      });
+    }
+
+    test('strips headers from each segment before the first V8 frame', () {
+      const stack =
+          'package:app/first.dart 1:2  first\r\n'
+          '===== asynchronous gap ===========================\r\n'
+          'Error: Cannot open /private-directory/data.txt\r\n'
+          'file:///private-directory/app.dart 10:2  main\r\n'
+          'run@https://example.org/run.js:2:3\r\n'
+          '===== asynchronous gap ===========================\r\n'
+          '    at load (https://example.org/app.js:3:4)';
+      final trace = fixture.getSut().parse(stack);
+
+      expect(trace.toJson().toString(), isNot(contains('private-directory')));
+      expect(trace.frames.map((f) => f.function ?? f.absPath), [
+        'load',
+        '<asynchronous suspension>',
+        'run',
+        'main',
+        '<asynchronous suspension>',
+        'first',
+      ]);
+    });
+
     test('ignores a header-only segment before a CRLF gap and V8 frame', () {
       const stack =
           'Error: 404 Failed to load data\r\n'
