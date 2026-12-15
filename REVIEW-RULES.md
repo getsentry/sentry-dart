@@ -12,6 +12,14 @@ Its other sections are written for Warden's per-file run. Do not follow them her
 
 `sdk-rules.md` says to flag a public API break without a deprecation. In this repo a break is intentional, so not a finding, when the PR title has `!`, the body has `BREAKING CHANGE`, or the base is a major-version branch.
 
+## Code and test guidelines
+
+Read `.agents/skills/code-guidelines/SKILL.md` and `.agents/skills/test-guidelines/SKILL.md`. Each rule in them is a check on the changed code and tests, with these exceptions:
+
+- Skip the steps that describe how to work, such as "Test-First Loop". A review cannot check them.
+- Test naming and layout are for the light pass, not `m`: the "File Structure", "Test Naming", and "Depth Rules" sections, and `getSut()` vs a fixture field.
+- A test rule that can hide a bug, such as one under "Assertions" or "Async", is a Test finding at `m`.
+
 ## Known false positives
 
 Read `.agents/skills/review/references/known-false-positives.md` before step 4. Drop a candidate that matches an entry while the entry's **Valid while:** condition holds, and follow that file for stale entries.
@@ -22,12 +30,14 @@ These sections of the root `AGENTS.md` are checks: the "Public API reports" and 
 
 ## Light pass
 
-None. This repo reports no `l` findings.
+At most 3 findings, each `l` and optional, each with proof:
+
+- A test naming or layout rule from `test-guidelines` (see "Code and test guidelines").
+- A smell from `.agents/skills/review/references/smell-baseline.md`, only where neither guideline covers the code. Name it as a possible smell, such as "possible Feature Envy", and give the lines that show it.
 
 ## Skip
 
 - What `dart format`, `dart analyze`, the lints, and CI enforce. That includes the PR title format, the api.json report check, and the ProGuard keep block, which CI keeps in sync with `tool/jnigen.dart`.
-- Naming, file layout, and test naming or structure.
 - Security issues and GitHub Actions security. Other review bots check them.
 - Generated files: `lib/src/native/java/binding.dart`, `lib/src/native/c/binding.dart`, `packages/*/api/*.api.json`, and lockfiles. A hand edit to a generated file is still a finding.
 - Markdown files, except the review files that step 2 reads.
