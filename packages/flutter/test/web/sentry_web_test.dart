@@ -1094,7 +1094,100 @@ void main() {
         sut.addBreadcrumb(Breadcrumb(category: 'http'));
 
         verify(mockBinding.addBreadcrumb(any)).called(2);
-        verifyNever(mockBinding.addReplayBreadcrumb(any));
+        verifyNever(
+          mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),
+        );
+      });
+
+      group('replay network requests', () {
+        (Map<String, dynamic>, Map<String, dynamic>) replayRequestFor(
+          Breadcrumb breadcrumb,
+        ) {
+          sut.addBreadcrumb(breadcrumb);
+          final captured = verify(
+            mockBinding.addReplayBreadcrumb(
+              captureAny,
+              hint: captureAnyNamed('hint'),
+            ),
+          ).captured;
+          return (
+            captured[0] as Map<String, dynamic>,
+            captured[1] as Map<String, dynamic>,
+          );
+        }
+
+        test('hands HTTP breadcrumbs to the replay as fetch requests', () {
+          final end = DateTime.utc(2026, 1, 1, 12);
+          final (breadcrumb, hint) = replayRequestFor(
+            Breadcrumb.http(
+              url: Uri.parse('https://example.com/api/items'),
+              method: 'POST',
+              statusCode: 201,
+              requestDuration: const Duration(milliseconds: 250),
+              requestBodySize: 12,
+              responseBodySize: 34,
+              timestamp: end,
+            ),
+          );
+
+          expect(breadcrumb, {
+            'category': 'fetch',
+            'data': {
+              'url': 'https://example.com/api/items',
+              'method': 'POST',
+              'status_code': 201,
+              'request_body_size': 12,
+              'response_body_size': 34,
+            },
+          });
+          expect(hint, {
+            'input': [
+              'https://example.com/api/items',
+              {'method': 'POST'},
+            ],
+            'startTimestamp': end.millisecondsSinceEpoch - 250,
+            'endTimestamp': end.millisecondsSinceEpoch,
+          });
+        });
+
+        test('times a request without a duration at its timestamp', () {
+          final timestamp = DateTime.utc(2026, 1, 1, 12);
+          final (_, hint) = replayRequestFor(
+            Breadcrumb.http(
+              url: Uri.parse('https://example.com/api/items'),
+              method: 'GET',
+              timestamp: timestamp,
+            ),
+          );
+
+          expect(hint['startTimestamp'], timestamp.millisecondsSinceEpoch);
+          expect(hint['endTimestamp'], timestamp.millisecondsSinceEpoch);
+        });
+
+        test('skips HTTP breadcrumbs without a URL', () {
+          sut.addBreadcrumb(Breadcrumb(category: 'http', data: {'url': ''}));
+
+          verifyNever(
+            mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),
+          );
+        });
+
+        test('does not throw when the JS binding throws', () {
+          options.automatedTestMode = false;
+          when(
+            mockBinding.addReplayBreadcrumb(any, hint: anyNamed('hint')),
+          ).thenThrow(Exception('js failure'));
+
+          expect(
+            () => sut.addBreadcrumb(
+              Breadcrumb.http(
+                url: Uri.parse('https://example.com/api/items'),
+                method: 'GET',
+              ),
+            ),
+            returnsNormally,
+          );
+        });
       });
 
       test('scope methods do not throw when the JS binding throws', () {

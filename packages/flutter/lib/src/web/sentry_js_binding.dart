@@ -16,7 +16,14 @@ abstract class SentryJsBinding {
   );
   void setUser(Map<String, dynamic>? user);
   void addBreadcrumb(Map<String, dynamic> breadcrumb);
-  void addReplayBreadcrumb(Map<String, dynamic> breadcrumb);
+
+  /// Hands [breadcrumb] to the JS Replay only, through the client's
+  /// `beforeAddBreadcrumb` hook, without adding it to the JS scope. [hint] is
+  /// the hook's breadcrumb hint.
+  void addReplayBreadcrumb(
+    Map<String, dynamic> breadcrumb, {
+    Map<String, dynamic>? hint,
+  });
   void clearBreadcrumbs();
   void setContext(String key, Object? value);
   void removeContext(String key);
