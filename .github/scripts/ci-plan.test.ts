@@ -108,6 +108,12 @@ test('a README in another package adds pana without selecting its tests or depen
   assert.deepEqual(dioPlan.blocking, [...baseline, 'dio', 'flutter', 'minimum']);
 });
 
+test('the detector emits beta only for nightly and manual runs', t => {
+  const channels = (event: string) => JSON.parse(runDetector(t, ['packages/dio/lib/src/client.dart'], [], event).channels);
+  for (const event of ['pull_request', 'push']) assert.deepEqual(channels(event), ['stable'], event);
+  for (const event of ['schedule', 'workflow_dispatch']) assert.deepEqual(channels(event), ['stable', 'beta'], event);
+});
+
 test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
   const files = ['packages/flutter/example/android/app/build.gradle'];
   const packages = [{ name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] }];
