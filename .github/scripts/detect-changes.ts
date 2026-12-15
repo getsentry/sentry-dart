@@ -1,15 +1,31 @@
-import { appendFileSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, globSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
-import { buildPlan } from './ci-plan.ts';
+import { buildPlan, readPubspec } from './ci-plan.ts';
 import { platformOutputs, sdkChannels, selectJobs } from './ci-platforms.ts';
 
 interface MelosPackage {
   name: string;
   location: string;
   dependents: string[];
+}
+
+// Mirrors `melos list --long`: the packages that melos.yaml globs, each with
+// the workspace packages that list it in dependencies or dev_dependencies.
+export function workspacePackages(): MelosPackage[] {
+  const { packages: patterns, ignore = [] }: { packages: string[]; ignore?: string[] } = parse(readFileSync('melos.yaml', 'utf8'));
+  const ignored = ignore.map(pattern => new Minimatch(pattern, { dot: true }));
+  const specs = patterns.flatMap(pattern => globSync(pattern + '/pubspec.yaml')).map(dirname)
+    .filter(location => !ignored.some(glob => glob.match(location)))
+    .map(location => {
+      const spec = readPubspec(location);
+      return { name: spec.name, location, uses: Object.keys({ ...spec.dependencies, ...spec.dev_dependencies }) };
+    });
+  return specs.map(({ name, location }) => ({
+    name, location, dependents: specs.filter(spec => spec.uses.includes(name)).map(spec => spec.name),
+  }));
 }
 
 function affectedPackageNames(code: string[], packages: MelosPackage[]): Set<string> {
@@ -41,7 +57,8 @@ if (import.meta.main) {
   const { EVENT, RUNNER_TEMP, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, PACKAGE_PLAN } = process.env;
   if (!EVENT || !RUNNER_TEMP || !GITHUB_OUTPUT || !GITHUB_STEP_SUMMARY) throw new Error('Missing CI environment');
   const push = EVENT !== 'pull_request';
-  const filters = push ? {} : classifyPaths(readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean));
+  const paths = push ? [] : readFileSync(join(RUNNER_TEMP, 'ci-paths'), 'utf8').split('\0').filter(Boolean);
+  const filters = push ? {} : classifyPaths(paths);
   const pathSelection = selectJobs(EVENT, filters);
   let outputs: Record<string, string>;
 
@@ -49,9 +66,9 @@ if (import.meta.main) {
     const files = filters.ci_changed ?? [];
     const ignored = new Set(filters.ci_ignored);
     const code = files.filter(path => !ignored.has(path));
-    const packages = JSON.parse(readFileSync(join(RUNNER_TEMP, 'packages.json'), 'utf8'));
-    const affected = affectedPackageNames(code, packages);
-    const removedManifest = !push && statSync(join(RUNNER_TEMP, 'removed-manifests')).size > 0;
+    const affected = affectedPackageNames(code, workspacePackages());
+    // The diff lists deleted files, so a missing manifest means the PR removed a package.
+    const removedManifest = paths.some(path => path.endsWith('pubspec.yaml') && !existsSync(path));
     const { plan, selection } = buildPlan(files, code, affected, pathSelection, { push, removedManifest });
     outputs = { ...platformOutputs(selection), plan: JSON.stringify(plan) };
     appendFileSync(GITHUB_STEP_SUMMARY, ['### CI preview selection', '', '```json', JSON.stringify(plan, null, 2), '```', ''].join('\n'));

@@ -7,8 +7,8 @@ import { test } from 'node:test';
 import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
-import { selectJobs } from './ci-platforms.ts';
-import { classifyPaths } from './detect-changes.ts';
+import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { classifyPaths, workspacePackages } from './detect-changes.ts';
 
 const baseline = ['changes', 'validation', 'analyze'];
 function plan(files: string[], affected: string[] = [], options: { push?: boolean; removedManifest?: boolean } = {}) {
@@ -74,12 +74,10 @@ test('core Dart changes skip only native fetch from the full plan', () => {
   assert.deepEqual(plan([...paths, 'packages/flutter/scripts/update-native.sh'], ['sentry', 'sentry_flutter']), full);
 });
 
-function runDetector(t: import('node:test').TestContext, files: string[], packages: object[], event = 'pull_request') {
+function runDetector(t: import('node:test').TestContext, files: string[], event = 'pull_request') {
   const dir = mkdtempSync(join(tmpdir(), 'ci-plan-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'ci-paths'), files.join('\0') + '\0');
-  writeFileSync(join(dir, 'packages.json'), JSON.stringify(packages));
-  writeFileSync(join(dir, 'removed-manifests'), '');
 
   const output = join(dir, 'output');
   execFileSync(process.execPath, ['.github/scripts/detect-changes.ts'], {
@@ -93,31 +91,44 @@ function runDetector(t: import('node:test').TestContext, files: string[], packag
 }
 
 test('a README in another package adds pana without selecting its tests or dependents', t => {
-  const packages = [
-    { name: 'sentry_dio', location: 'packages/dio', dependents: ['sentry_flutter_example'] },
-    { name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] },
-    { name: 'sentry_grpc', location: 'packages/grpc', dependents: ['sentry_grpc_example'] },
-    { name: 'sentry_grpc_example', location: 'packages/grpc/example', dependents: [] },
-  ];
   const files = ['packages/grpc/lib/src/client.dart', 'packages/dio/README.md'];
-  const result = JSON.parse(runDetector(t, files, packages).plan);
+  const result = JSON.parse(runDetector(t, files).plan);
   assert.deepEqual(result.blocking, [...baseline, 'grpc']);
   assert.deepEqual(result.pana.map((entry: { package: string }) => entry.package), ['packages/dio', 'packages/grpc']);
   const dioCode = ['packages/dio/lib/src/client.dart', 'packages/grpc/README.md'];
-  const dioPlan = JSON.parse(runDetector(t, dioCode, packages).plan);
+  const dioPlan = JSON.parse(runDetector(t, dioCode).plan);
   assert.deepEqual(dioPlan.blocking, [...baseline, 'dio', 'flutter', 'minimum']);
 });
 
 test('the detector emits beta only for nightly and manual runs', t => {
-  const channels = (event: string) => JSON.parse(runDetector(t, ['packages/dio/lib/src/client.dart'], [], event).channels);
+  const channels = (event: string) => JSON.parse(runDetector(t, ['packages/dio/lib/src/client.dart'], event).channels);
   for (const event of ['pull_request', 'push']) assert.deepEqual(channels(event), ['stable'], event);
   for (const event of ['schedule', 'workflow_dispatch']) assert.deepEqual(channels(event), ['stable', 'beta'], event);
 });
 
-test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
+test('a removed package manifest selects full push coverage', t => {
+  const push = JSON.parse(runDetector(t, [], 'push').plan);
+  assert.deepEqual(JSON.parse(runDetector(t, ['packages/removed/pubspec.yaml']).plan), push);
+  assert.notDeepEqual(JSON.parse(runDetector(t, ['packages/dio/pubspec.yaml']).plan), push);
+});
+
+test('the workspace graph follows dependencies and dev_dependencies of every Melos package', () => {
+  const packages = new Map(workspacePackages().map(pkg => [pkg.name, pkg]));
+  assert.equal(packages.get('sentry_flutter_example')?.location, 'packages/flutter/example');
+  assert.equal(packages.get('sentry_grpc_example_grpc5')?.location, 'packages/grpc/example/grpc5');
+  assert.ok(packages.get('sentry')?.dependents.includes('sentry_flutter_example'));
+  assert.ok(packages.get('sentry_dio')?.dependents.includes('sentry_flutter_example'));
+  // sentry lists _sentry_testing only as a dev dependency.
+  assert.ok(packages.get('_sentry_testing')?.dependents.includes('sentry'));
+});
+
+test('an Android example fallback emits the same job plan and platform outputs as a push', () => {
+  // The graph lacks sentry_flutter, as after a package move.
   const files = ['packages/flutter/example/android/app/build.gradle'];
-  const packages = [{ name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] }];
-  assert.deepEqual(runDetector(t, files, packages), runDetector(t, files, packages, 'push'));
+  const fallback = buildPlan(files, files, new Set(['sentry_flutter_example']), selectJobs('pull_request', classifyPaths(files)));
+  const push = buildPlan([], [], new Set(), selectJobs('push', {}), { push: true });
+  assert.deepEqual(fallback.plan, push.plan);
+  assert.deepEqual(platformOutputs(fallback.selection), platformOutputs(push.selection));
 });
 
 test('the dispatcher covers every publishable package and classifies every PR workflow', () => {

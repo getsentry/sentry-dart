@@ -14,7 +14,7 @@ interface Pubspec {
   dependency_overrides?: Record<string, Dependency>;
 }
 
-function readPubspec(directory: string): Pubspec {
+export function readPubspec(directory: string): Pubspec {
   const spec = parse(readFileSync(join(directory, 'pubspec.yaml'), 'utf8'));
   if (!spec || typeof spec.name !== 'string' || !spec.name) {
     throw new Error(`Missing package name in ${directory}/pubspec.yaml`);

@@ -76,32 +76,6 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: git diff --name-only --no-renames -z "$BASE...$HEAD" > "$RUNNER_TEMP/ci-paths"
 
-      - name: Read development Flutter version
-        if: inputs.package-plan
-        id: toolchain
-        run: echo "flutter=$(jq -er .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
-
-      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
-        if: inputs.package-plan
-        with:
-          flutter-version: ${{ steps.toolchain.outputs.flutter }}
-
-      - name: Read the Melos package graph
-        if: inputs.package-plan
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          export MELOS_SDK_PATH="$FLUTTER_ROOT"
-          dart pub get
-          removed="$RUNNER_TEMP/removed-manifests"
-          : > "$removed"
-          if [[ "$EVENT" == pull_request ]]; then
-            git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
-          fi
-          dart run melos list --json --long --relative > "$RUNNER_TEMP/packages.json"
-
       - name: Select CI jobs
         id: select
         env:
