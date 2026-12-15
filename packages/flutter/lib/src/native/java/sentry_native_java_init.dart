@@ -375,6 +375,11 @@ void configureAndroidOptions({
     beforeSendReplay.use((cb) {
       androidOptions.beforeSendReplay = cb;
     });
-    sessionReplay.sdkVersion = sdkVersion;
+    // Replays are recorded by the Flutter SDK, so attribute them to it
+    // rather than to the Android SDK, as iOS and Web do.
+    sessionReplay.sdkVersion = native.SdkVersion(
+      options.sdk.name.toJString()..releasedBy(arena),
+      options.sdk.version.toJString()..releasedBy(arena),
+    )..releasedBy(arena);
   });
 }
