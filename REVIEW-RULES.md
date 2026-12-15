@@ -18,7 +18,7 @@ Read `.agents/skills/code-guidelines/SKILL.md` and `.agents/skills/test-guidelin
 
 - Skip the steps that describe how to work, such as "Test-First Loop". A review cannot check them.
 - Test naming and layout are for the light pass, not `m`: the "File Structure", "Test Naming", and "Depth Rules" sections, and `getSut()` vs a fixture field.
-- A test rule that can hide a bug, such as one under "Assertions" or "Async", is a Test finding at `m`.
+- A test rule that can hide a bug, such as one under "Assertions" or "Async", is a Rule finding at `m`, not a Test finding: a test that fails without the change can still be flaky or wrong.
 
 ## Known false positives
 
