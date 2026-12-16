@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { platformOutputs, selectJobs } from './ci-platforms.ts';
@@ -68,6 +71,23 @@ test('CI workflows include every change-detecting workflow and its nested workfl
   for (const path of ['.github/workflows/release.yml', '.github/workflows/testflight.yml']) {
     assert.ok(!used.has(path), path);
   }
+});
+
+test('a missing local workflow fails instead of skipping jobs', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'detect-changes-'));
+  const cwd = process.cwd();
+  t.after(() => {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  writeFileSync(join(dir, '.github/workflows/ci.yml'), [
+    'jobs:',
+    '  changes:',
+    '    uses: ./.github/workflows/detect-changes.yml',
+  ].join('\n'));
+  process.chdir(dir);
+  assert.throws(() => ciWorkflowFiles(), /detect-changes\.yml/);
 });
 
 // getsentry/sentry-dart#4321
