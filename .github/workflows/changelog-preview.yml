@@ -1,9 +1,6 @@
 name: Changelog Preview
 on:
-  # Fork PRs only get a write token on pull_request_target, which the preview
-  # comment needs. Safe: the Craft workflow checks out the PR without
-  # credentials and only reads git metadata and .craft.yml, never PR code.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types:
       - opened
       - synchronize
@@ -18,4 +15,7 @@ permissions:
 
 jobs:
   changelog-preview:
+    # Fork PRs get a read-only token here, so the preview can't post. Skip
+    # them instead of failing.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     uses: getsentry/craft/.github/workflows/changelog-preview.yml@354e856e32aa8e93553639cd4cc532cdaa03a6cb # 3.18.1
