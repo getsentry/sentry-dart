@@ -603,7 +603,9 @@ void main() {
     test(
       'emits recorded framework and raster intervals as sibling spans',
       () async {
-        final threadInfo = ThreadInfoIntegration(RootIsolateHelper());
+        final threadInfo = ThreadInfoIntegration(
+          isolateHelper: RootIsolateHelper(),
+        );
         threadInfo.call(fixture.hub, fixture.options);
         addTearDown(threadInfo.close);
         final sut = fixture.getSut()!;

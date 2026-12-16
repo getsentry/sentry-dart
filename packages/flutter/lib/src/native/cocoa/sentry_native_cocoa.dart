@@ -6,6 +6,7 @@ import 'package:meta/meta.dart';
 
 import '../../../sentry_flutter.dart';
 import '../../replay/replay_config.dart';
+import '../../utils/internal_logger.dart';
 import '../sentry_native_channel.dart';
 import '../sentry_native_binding.dart';
 import 'cocoa_replay_recorder.dart';
@@ -140,6 +141,36 @@ class SentryNativeCocoa extends SentryNativeChannel
   Future<void> stopProfiler() async {
     if (!_closed) {
       await channel.invokeMethod<void>('stopProfiler');
+    }
+  }
+
+  @override
+  String? currentThreadId() {
+    final thread = _machThreadSelf?.call() ?? 0;
+    // 0 is MACH_PORT_NULL, so there is no valid thread port.
+    return thread == 0 ? null : thread.toString();
+  }
+
+  // Cocoa's profiler and spans record Mach thread ports.
+  late final int Function()? _machThreadSelf = _lookupMachThreadSelf();
+
+  static int Function()? _lookupMachThreadSelf() {
+    try {
+      final process = DynamicLibrary.process();
+      final pthreadSelf = process
+          .lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>(
+            'pthread_self',
+            isLeaf: true,
+          );
+      final machThread = process
+          .lookupFunction<
+            Uint32 Function(Pointer<Void>),
+            int Function(Pointer<Void>)
+          >('pthread_mach_thread_np', isLeaf: true);
+      return () => machThread(pthreadSelf());
+    } catch (e) {
+      internalLogger.warning('Failed to look up the native thread ID: $e');
+      return null;
     }
   }
 

@@ -13,6 +13,9 @@ abstract interface class SentryNativeProfiler {
   Future<void> initProfiling();
   Future<void> startProfiler();
   Future<void> stopProfiler();
+
+  /// The calling native thread's ID as the profiler records it, or null.
+  String? currentThreadId();
 }
 
 /// Provide typed methods to access native layer.

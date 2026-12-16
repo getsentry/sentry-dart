@@ -53,6 +53,84 @@ void main() {
       expect(threadNameCall.value, equals('main'));
     });
 
+    test('sets native thread ID when in root isolate', () async {
+      fixture.mockHelper.setIsRootIsolate(true);
+
+      final hub = fixture.createHub();
+      final integration = fixture.getSut(nativeThreadId: () => '259');
+      final span = fixture.createMockSpan();
+
+      integration.call(hub, fixture.options);
+      await fixture.options.lifecycleRegistry.dispatchCallback(
+        OnSpanStart(span),
+      );
+
+      expect(span.data[SemanticAttributesConstants.threadId], equals('259'));
+      expect(span.data[SemanticAttributesConstants.threadName], equals('main'));
+    });
+
+    test('resolves the native thread ID once', () async {
+      fixture.mockHelper.setIsRootIsolate(true);
+      var lookups = 0;
+
+      final hub = fixture.createHub();
+      final integration = fixture.getSut(
+        nativeThreadId: () {
+          lookups++;
+          return '259';
+        },
+      );
+
+      integration.call(hub, fixture.options);
+      for (var i = 0; i < 2; i++) {
+        await fixture.options.lifecycleRegistry.dispatchCallback(
+          OnSpanStart(fixture.createMockSpan()),
+        );
+      }
+
+      expect(lookups, equals(1));
+    });
+
+    test(
+      'sets main thread hash when native thread ID is unavailable',
+      () async {
+        fixture.mockHelper.setIsRootIsolate(true);
+
+        final hub = fixture.createHub();
+        final integration = fixture.getSut(nativeThreadId: () => null);
+        final span = fixture.createMockSpan();
+
+        integration.call(hub, fixture.options);
+        await fixture.options.lifecycleRegistry.dispatchCallback(
+          OnSpanStart(span),
+        );
+
+        expect(
+          span.data[SemanticAttributesConstants.threadId],
+          equals('main'.hashCode.toString()),
+        );
+      },
+    );
+
+    test('ignores native thread ID outside the root isolate', () async {
+      fixture.mockHelper.setIsRootIsolate(false);
+      fixture.mockHelper.setIsolateName('worker-thread');
+
+      final hub = fixture.createHub();
+      final integration = fixture.getSut(nativeThreadId: () => '259');
+      final span = fixture.createMockSpan();
+
+      integration.call(hub, fixture.options);
+      await fixture.options.lifecycleRegistry.dispatchCallback(
+        OnSpanStart(span),
+      );
+
+      expect(
+        span.data[SemanticAttributesConstants.threadId],
+        equals('worker-thread'.hashCode.toString()),
+      );
+    });
+
     test('adds thread information when isolate has name', () async {
       fixture.mockHelper.setIsRootIsolate(false);
       fixture.mockHelper.setIsolateName('worker-thread');
@@ -347,6 +425,24 @@ void main() {
         );
       });
 
+      test('sets native thread ID when in root isolate', () async {
+        fixture.mockHelper.setIsRootIsolate(true);
+
+        final hub = Hub(fixture.options);
+        final integration = fixture.getSut(nativeThreadId: () => '259');
+        integration.call(hub, fixture.options);
+
+        final span = fixture.startStreamingSpan(hub);
+        await fixture.options.lifecycleRegistry.dispatchCallback(
+          OnSpanStartV2(span),
+        );
+
+        expect(
+          span.attributes[SemanticAttributesConstants.threadId]?.value,
+          equals('259'),
+        );
+      });
+
       test('adds thread information when isolate has name', () async {
         fixture.mockHelper.setIsRootIsolate(false);
         fixture.mockHelper.setIsolateName('worker-thread');
@@ -569,8 +665,11 @@ class _Fixture {
     mockHelper.setIsolateName(null);
   }
 
-  ThreadInfoIntegration getSut() {
-    return ThreadInfoIntegration(mockHelper);
+  ThreadInfoIntegration getSut({String? Function()? nativeThreadId}) {
+    return ThreadInfoIntegration(
+      isolateHelper: mockHelper,
+      nativeThreadId: nativeThreadId,
+    );
   }
 
   _MockSpan createMockSpan() {

@@ -16,10 +16,16 @@ class ThreadInfoIntegration implements Integration<SentryFlutterOptions> {
   static const integrationName = 'ThreadInfo';
 
   final IsolateHelper _isolateHelper;
+  final String? Function()? _nativeThreadId;
   Hub? _hub;
 
-  ThreadInfoIntegration([IsolateHelper? isolateHelper])
+  ThreadInfoIntegration({IsolateHelper? isolateHelper, this._nativeThreadId})
     : _isolateHelper = isolateHelper ?? IsolateHelper();
+
+  // The root isolate stays on one native thread, so resolve its ID once. A
+  // native ID lets the span match its thread in a native profile.
+  late final String _rootIsolateThreadId =
+      _nativeThreadId?.call() ?? 'main'.hashCode.toString();
 
   @override
   void call(Hub hub, SentryFlutterOptions options) {
@@ -77,10 +83,7 @@ class ThreadInfoIntegration implements Integration<SentryFlutterOptions> {
   Future<void> _addThreadInfoToSpan(OnSpanStart event) async {
     final span = event.span;
     if (_isolateHelper.isRootIsolate()) {
-      span.setData(
-        SemanticAttributesConstants.threadId,
-        'main'.hashCode.toString(),
-      );
+      span.setData(SemanticAttributesConstants.threadId, _rootIsolateThreadId);
       span.setData(SemanticAttributesConstants.threadName, 'main');
       return;
     }
@@ -116,7 +119,7 @@ class ThreadInfoIntegration implements Integration<SentryFlutterOptions> {
     if (_isolateHelper.isRootIsolate()) {
       span.setAttribute(
         SemanticAttributesConstants.threadId,
-        SentryAttribute.string('main'.hashCode.toString()),
+        SentryAttribute.string(_rootIsolateThreadId),
       );
       span.setAttribute(
         SemanticAttributesConstants.threadName,

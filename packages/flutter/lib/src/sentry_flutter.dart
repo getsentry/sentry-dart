@@ -274,7 +274,14 @@ mixin SentryFlutter {
     }
 
     if (!platform.isWeb) {
-      integrations.add(ThreadInfoIntegration());
+      integrations.add(
+        ThreadInfoIntegration(
+          nativeThreadId: switch (native) {
+            final SentryNativeProfiler profiler => profiler.currentThreadId,
+            _ => null,
+          },
+        ),
+      );
     }
     return integrations;
   }
