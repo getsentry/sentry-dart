@@ -82,7 +82,7 @@ kind = "docs"
 
 [[kind]]
 paths = [
-  "scripts/**", "packages/*/tool/**", "packages/flutter/scripts/**", "melos.yaml",
+  "scripts/**", "packages/*/tool/**", "packages/flutter/scripts/**", "pubspec.yaml",
   "**/.pubignore", "**/.metadata", "**/PATENTS", "packages/flutter/ffi-native.yaml",
   "packages/flutter/sentry-native/*.cmake", "packages/flutter/linux/CMakeLists.txt",
   "packages/flutter/windows/CMakeLists.txt", "packages/flutter/android/*.gradle",

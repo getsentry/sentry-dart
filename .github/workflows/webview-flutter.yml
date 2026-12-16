@@ -15,6 +15,10 @@ jobs:
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
         with:
           flutter-version: '3.44.0'
+      # Dev dependencies of other workspace members need a newer SDK than the
+      # minimum supported one, so resolve the plugin outside of the workspace.
+      - name: Resolve the plugin on its own
+        run: ruby .github/scripts/pub-get-standalone.rb packages/sentry_webview_flutter
       - name: Test the plugin
         working-directory: packages/sentry_webview_flutter
         run: flutter test
