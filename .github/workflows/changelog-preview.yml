@@ -1,6 +1,9 @@
 name: Changelog Preview
 on:
-  pull_request:
+  # Fork PRs only get a write token on pull_request_target, which the preview
+  # comment needs. Safe: the Craft workflow checks out the PR without
+  # credentials and only reads git metadata and .craft.yml, never PR code.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
     types:
       - opened
       - synchronize
@@ -9,7 +12,7 @@ on:
       - labeled
       - unlabeled
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
   statuses: write
 
