@@ -83,9 +83,8 @@ echo "               $($DART --version 2>&1)"
 # here would sweep in deliberately held-back hunks of a partially staged file.
 STAGED_DART=$(git diff --cached --name-only --diff-filter=d -- '*.dart')
 if [ -n "$STAGED_DART" ]; then
-  echo "Resolving affected package dependencies before formatting..."
-  if ! run_without_git_env melos $MELOS_SDK exec $SCOPE --fail-fast --no-flutter --dir-exists=lib -- dart pub get --offline ||
-     ! run_without_git_env melos $MELOS_SDK exec $SCOPE --fail-fast --flutter --dir-exists=lib -- flutter pub get --offline; then
+  echo "Resolving workspace dependencies before formatting..."
+  if ! run_without_git_env "$SDK/bin/flutter" pub get --offline; then
     echo "Dependency resolution failed. Run 'melos bootstrap' before committing." >&2
     exit 1
   fi

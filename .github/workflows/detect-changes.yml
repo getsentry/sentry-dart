@@ -86,6 +86,11 @@ jobs:
         with:
           flutter-version: ${{ steps.toolchain.outputs.flutter }}
 
+      - uses: bluefireteam/melos-action@b79b63bcd183f823740a7976cbdb4b0fc95a0eb8 # v3.10.0
+        if: inputs.package-plan
+        with:
+          run-bootstrap: false
+
       - name: Read the Melos package graph
         if: inputs.package-plan
         env:
@@ -94,13 +99,12 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           export MELOS_SDK_PATH="$FLUTTER_ROOT"
-          dart pub get
           removed="$RUNNER_TEMP/removed-manifests"
           : > "$removed"
           if [[ "$EVENT" == pull_request ]]; then
             git diff --name-only --no-renames --diff-filter=D -z "$BASE...$HEAD" -- '*pubspec.yaml' > "$removed"
           fi
-          dart run melos list --json --long --relative > "$RUNNER_TEMP/packages.json"
+          melos list --json --long --relative > "$RUNNER_TEMP/packages.json"
 
       - name: Select CI jobs
         id: select

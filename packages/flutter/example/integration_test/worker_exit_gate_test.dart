@@ -1,5 +1,7 @@
 // ignore_for_file: depend_on_referenced_packages, invalid_use_of_internal_member
 @TestOn('vm')
+library;
+
 import 'dart:io';
 import 'dart:ui';
 

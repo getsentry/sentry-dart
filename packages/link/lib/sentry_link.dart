@@ -1,4 +1,4 @@
-library sentry_link;
+library;
 
 export 'src/extractors.dart' show GqlExctractors, LinkExceptionExtractor;
 export 'src/sentry_request_serializer.dart';

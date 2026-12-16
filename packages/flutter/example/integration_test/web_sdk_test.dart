@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_internal_member, avoid_web_libraries_in_flutter
 
 @TestOn('browser')
-library flutter_test;
+library;
 
 import 'dart:async';
 import 'dart:convert';
