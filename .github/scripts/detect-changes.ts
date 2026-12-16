@@ -1,4 +1,4 @@
-import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
@@ -38,21 +38,26 @@ interface Workflow {
   runs?: Job;
 }
 
+const YAML = /\.ya?ml$/;
+
 // Local workflow and action files that run in a workflow consuming this change detection, such as
 // ci.yml and size-analysis.yml, directly or through another local workflow or action.
 // Workflows are listed by file and actions by directory, since an action runs any file next to it.
 export function ciWorkflowFiles(): Set<string> {
   const read = (file: string): Workflow => parse(readFileSync(file, 'utf8'));
   const used = new Set(readdirSync('.github/workflows')
-    .filter(name => name.endsWith('.yml'))
+    .filter(name => YAML.test(name))
     .map(name => `.github/workflows/${name}`)
     .filter(path => Object.values(read(path).jobs ?? {}).some(job => job.uses === './.github/workflows/detect-changes.yml')));
   for (const path of used) {
-    const spec = read(path.endsWith('.yml') ? path : `${path}/action.yml`);
+    const file = path.startsWith('.github/workflows/')
+      ? path
+      : [`${path}/action.yml`, `${path}/action.yaml`].find(existsSync) ?? `${path}/action.yml`;
+    const spec = read(file);
     const jobs = Object.values(spec.jobs ?? {});
     const steps = [...jobs, ...jobs.flatMap(job => job.steps ?? []), ...(spec.runs?.steps ?? [])];
     for (const { uses } of steps) {
-      if (uses?.startsWith('./')) used.add(uses.slice(2));
+      if (uses?.startsWith('./')) used.add(uses.slice(2).replace(/\/+$/, ''));
     }
   }
   return used;
@@ -69,9 +74,8 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
   // Workflows and actions that no change-detecting workflow runs, such as release.yml, cannot affect its jobs.
   const used = ciWorkflowFiles();
   const unused = paths.filter(path => {
-    const action = /^\.github\/actions\/[^/]+/.exec(path)?.[0];
-    if (action) return !used.has(action);
-    return /^\.github\/workflows\/[^/]+\.yml$/.test(path) && !used.has(path);
+    if (path.startsWith('.github/actions/')) return ![...used].some(dir => path.startsWith(dir + '/'));
+    return /^\.github\/workflows\/[^/]+$/.test(path) && YAML.test(path) && !used.has(path);
   });
   if (filters.ci_ignored) filters.ci_ignored = [...new Set([...filters.ci_ignored, ...unused])];
   return filters;

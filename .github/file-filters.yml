@@ -12,8 +12,8 @@ high_risk_code: &high_risk_code
 # --- Platform filters for CI job selection ---
 # Used by .github/workflows/detect-changes.yml. A changed file that matches no
 # platform filter and is not in `ci_ignored` runs every platform's jobs.
-# Workflows and actions that ci.yml never runs are ignored too; see
-# .github/scripts/detect-changes.ts.
+# Workflows and actions that no workflow calling detect-changes.yml runs are
+# ignored too; see .github/scripts/detect-changes.ts.
 
 ci_changed:
   - "**"

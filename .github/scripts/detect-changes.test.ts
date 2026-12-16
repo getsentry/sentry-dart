@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import { platformOutputs, selectJobs } from './ci-platforms.ts';
@@ -73,21 +73,45 @@ test('CI workflows include every change-detecting workflow and its nested workfl
   }
 });
 
-test('a missing local workflow fails instead of skipping jobs', t => {
+// Runs the test in a scratch repository with the real path filters and the given files.
+function scratchRepo(t: import('node:test').TestContext, files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), 'detect-changes-'));
   const cwd = process.cwd();
+  const filters = readFileSync('.github/file-filters.yml', 'utf8');
   t.after(() => {
     process.chdir(cwd);
     rmSync(dir, { recursive: true, force: true });
   });
-  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-  writeFileSync(join(dir, '.github/workflows/ci.yml'), [
-    'jobs:',
-    '  changes:',
-    '    uses: ./.github/workflows/detect-changes.yml',
-  ].join('\n'));
+  for (const [path, content] of Object.entries({ '.github/file-filters.yml': filters, ...files })) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), content);
+  }
   process.chdir(dir);
+}
+
+function workflowUsing(...uses: string[]) {
+  return ['jobs:', '  changes:', '    uses: ./.github/workflows/detect-changes.yml',
+    '  build:', '    runs-on: ubuntu-latest', '    steps:', ...uses.map(path => `      - uses: ${path}`)].join('\n');
+}
+
+test('a missing local workflow fails instead of skipping jobs', t => {
+  scratchRepo(t, { '.github/workflows/ci.yml': workflowUsing() });
   assert.throws(() => ciWorkflowFiles(), /detect-changes\.yml/);
+});
+
+test('nested actions and .yaml files are matched by their full path', t => {
+  const action = 'runs:\n  using: composite\n  steps: []\n';
+  scratchRepo(t, {
+    '.github/workflows/ci.yaml': workflowUsing('./.github/actions/mobile/build/'),
+    '.github/workflows/detect-changes.yml': 'jobs: {}\n',
+    '.github/workflows/release.yaml': 'jobs: {}\n',
+    '.github/actions/mobile/build/action.yaml': action,
+    '.github/actions/mobile/build/run.sh': '',
+    '.github/actions/mobile/lint/action.yml': action,
+  });
+  const files = ['.github/actions/mobile/build/run.sh', '.github/actions/mobile/lint/action.yml',
+    '.github/workflows/ci.yaml', '.github/workflows/release.yaml'];
+  assert.deepEqual(classifyPaths(files).ci_ignored, ['.github/actions/mobile/lint/action.yml', '.github/workflows/release.yaml']);
 });
 
 // getsentry/sentry-dart#4321
