@@ -1,5 +1,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
+import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import '../../sentry_flutter.dart';
@@ -63,7 +64,16 @@ final class ProfilingSetup {
       return null;
     }
     options.sdk.addFeature(SentryFeatures.continuousProfilingTraceLifecycle);
-    return TraceProfiler(_native);
+    // Cocoa stops when iOS resigns active, but a manual start can restart it
+    // in the background. Check Flutter's current state on each new root.
+    return TraceProfiler(
+      _native,
+      canStart: options.platform.isIOS
+          ? () =>
+                options.bindingUtils.instance?.lifecycleState ==
+                AppLifecycleState.resumed
+          : null,
+    );
   }
 
   void close() {

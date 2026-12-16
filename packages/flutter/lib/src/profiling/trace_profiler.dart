@@ -9,17 +9,18 @@ import 'native_profiler.dart';
 @internal
 final class TraceProfiler implements SentryProfiler {
   final NativeProfiler _native;
+  final bool Function()? _canStart;
   final _activeRoots = <SpanId>{};
   bool _closed = false;
 
-  TraceProfiler(this._native);
+  TraceProfiler(this._native, {this._canStart});
 
   @override
   String? get currentProfilerId => _closed ? null : _native.currentProfilerId;
 
   @override
   String? onRootSpanStart(SpanId spanId) {
-    if (_closed) return null;
+    if (_closed || _canStart?.call() == false) return null;
     if (_activeRoots.isNotEmpty) {
       final id = currentProfilerId;
       if (id != null) {

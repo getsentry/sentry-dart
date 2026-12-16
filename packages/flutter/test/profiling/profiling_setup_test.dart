@@ -1,6 +1,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sentry/src/platform/mock_platform.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sentry_flutter/src/profiling/profiling_setup.dart';
 
@@ -24,6 +26,62 @@ void main() {
         ..lifecycle = SentryProfileLifecycle.trace;
       fixture.getSut();
       expect(fixture.lifecycleFeatures, ['continuousProfilingTraceLifecycle']);
+    });
+
+    testWidgets('skips iOS roots until the app resumes', (tester) async {
+      fixture.options.platform = MockPlatform.iOS();
+      fixture.options.profiling
+        ..lifecycle = SentryProfileLifecycle.trace
+        ..sessionSampleRate = 1;
+      final setup = fixture.getSut();
+      addTearDown(setup.close);
+      final profiler = fixture.options.profiler!;
+      final changeState = tester.binding.handleAppLifecycleStateChanged;
+      changeState(AppLifecycleState.resumed);
+      final interrupted = SpanId.newId();
+      expect(profiler.onRootSpanStart(interrupted), 'recording');
+
+      // Cocoa stops the recording when iOS resigns active.
+      fixture.native.currentProfilerId = null;
+      fixture.native.calls.clear();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+      ]) {
+        changeState(state);
+        final skipped = SpanId.newId();
+        expect(profiler.onRootSpanStart(skipped), isNull, reason: state.name);
+        profiler.onRootSpanEnd(skipped);
+      }
+      changeState(AppLifecycleState.resumed);
+      expect(fixture.native.calls, isEmpty);
+
+      final resumed = SpanId.newId();
+      expect(profiler.onRootSpanStart(resumed), 'recording');
+      profiler.onRootSpanEnd(interrupted);
+      expect(fixture.native.calls, ['start']);
+      profiler.onRootSpanEnd(resumed);
+      expect(fixture.native.calls, ['start', 'stop']);
+    });
+
+    testWidgets('allows macOS roots while the window is inactive', (
+      tester,
+    ) async {
+      fixture.options.platform = MockPlatform.macOS();
+      fixture.options.profiling
+        ..lifecycle = SentryProfileLifecycle.trace
+        ..sessionSampleRate = 1;
+      final setup = fixture.getSut();
+      addTearDown(setup.close);
+      final profiler = fixture.options.profiler!;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      final root = SpanId.newId();
+      expect(profiler.onRootSpanStart(root), 'recording');
+      profiler.onRootSpanEnd(root);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     });
 
     test('stops launch profiling when Flutter opts out', () {
