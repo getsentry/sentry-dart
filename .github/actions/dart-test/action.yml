@@ -26,7 +26,7 @@ runs:
     # members of the pub workspace, so resolve the package on its own.
     - name: Resolve dependencies
       shell: bash
-      run: bash .github/scripts/pub-get-standalone.sh "$DIRECTORY" $OVERRIDES
+      run: ruby .github/scripts/pub-get-standalone.rb "$DIRECTORY" $OVERRIDES
       env:
         DIRECTORY: ${{ inputs.directory }}
         OVERRIDES: ${{ inputs.overrides }}

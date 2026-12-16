@@ -18,7 +18,7 @@ jobs:
       # Dev dependencies of other workspace members need a newer SDK than the
       # minimum supported one, so resolve the plugin outside of the workspace.
       - name: Resolve the plugin on its own
-        run: bash .github/scripts/pub-get-standalone.sh packages/sentry_webview_flutter
+        run: ruby .github/scripts/pub-get-standalone.rb packages/sentry_webview_flutter
       - name: Test the plugin
         working-directory: packages/sentry_webview_flutter
         run: flutter test
