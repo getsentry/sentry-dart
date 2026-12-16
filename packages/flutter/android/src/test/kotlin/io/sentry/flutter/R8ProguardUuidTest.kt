@@ -75,6 +75,26 @@ class R8ProguardUuidTest {
   }
 
   @Test
+  fun `derives the source bundle ID of a map ID`() {
+    // Must match jvmSourceBundleIdFromMapId in sentry_dart_plugin.
+    assertEquals("f702ceeb-7534-3c3d-b3e8-2e73adb06104", R8ProguardUuid.bundleIdFromMapId(appMapId))
+    assertEquals(
+      R8ProguardUuid.bundleIdFromMapId(appMapId),
+      R8ProguardUuid.bundleIdFromMapId(appMapId.uppercase()),
+    )
+  }
+
+  @Test
+  fun `adds the source bundle IDs to the options`() {
+    val options = SentryOptions()
+    val bundleId = R8ProguardUuid.bundleIdFromMapId(appMapId)
+
+    R8ProguardUuid.applyBundleIds(options, listOf(bundleId))
+
+    assertEquals(setOf(bundleId), options.bundleIds)
+  }
+
+  @Test
   fun `reads only the dex backend map ID from a stored DEX`() {
     val apk = apk(dex(appStrings(marker("dex", appMapId))), stored = true)
 
