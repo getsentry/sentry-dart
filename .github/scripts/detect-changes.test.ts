@@ -58,25 +58,31 @@ test('CI change runs everything', () => {
   assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
 });
 
-test('CI workflows include nested reusable workflows and actions', () => {
+test('CI workflows include every change-detecting workflow and its nested workflows and actions', () => {
   const used = ciWorkflowFiles();
   for (const path of ['.github/workflows/ci.yml', '.github/workflows/detect-changes.yml',
-    '.github/workflows/analyze-package.yml', '.github/actions/dart-test', '.github/actions/flutter-test']) {
+    '.github/workflows/analyze-package.yml', '.github/actions/dart-test', '.github/actions/flutter-test',
+    '.github/workflows/size-analysis.yml', '.github/actions/size-analysis-setup']) {
     assert.ok(used.has(path), path);
   }
-  for (const path of ['.github/workflows/release.yml', '.github/workflows/testflight.yml', '.github/actions/size-analysis-setup']) {
+  for (const path of ['.github/workflows/release.yml', '.github/workflows/testflight.yml']) {
     assert.ok(!used.has(path), path);
   }
 });
 
 // getsentry/sentry-dart#4321
 test('workflow that CI never runs runs nothing', () => {
-  const files = ['.github/workflows/release.yml', '.github/actions/size-analysis-setup/action.yml'];
+  const files = ['.github/workflows/release.yml', '.github/workflows/testflight.yml'];
   assert.deepEqual(run('pull_request', classifyPaths(files)), NOTHING);
 });
 
 test('composite action used by CI runs everything', () => {
   const files = ['.github/actions/dart-test/action.yml'];
+  assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
+});
+
+test('Size Analysis setup change runs every platform', () => {
+  const files = ['.github/actions/size-analysis-setup/action.yml'];
   assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
 });
 

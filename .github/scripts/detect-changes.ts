@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
@@ -33,13 +33,22 @@ interface Job extends Step {
   steps?: Step[];
 }
 
-// Local workflow and action files that CI runs, directly or through another local workflow or action.
+interface Workflow {
+  jobs?: Record<string, Job>;
+  runs?: Job;
+}
+
+// Local workflow and action files that run in a workflow consuming this change detection, such as
+// ci.yml and size-analysis.yml, directly or through another local workflow or action.
 // Workflows are listed by file and actions by directory, since an action runs any file next to it.
 export function ciWorkflowFiles(): Set<string> {
-  const used = new Set(['.github/workflows/ci.yml']);
+  const read = (file: string): Workflow => parse(readFileSync(file, 'utf8'));
+  const used = new Set(readdirSync('.github/workflows')
+    .filter(name => name.endsWith('.yml'))
+    .map(name => `.github/workflows/${name}`)
+    .filter(path => Object.values(read(path).jobs ?? {}).some(job => job.uses === './.github/workflows/detect-changes.yml')));
   for (const path of used) {
-    const file = path.endsWith('.yml') ? path : `${path}/action.yml`;
-    const spec: { jobs?: Record<string, Job>; runs?: Job } = parse(readFileSync(file, 'utf8'));
+    const spec = read(path.endsWith('.yml') ? path : `${path}/action.yml`);
     const jobs = Object.values(spec.jobs ?? {});
     const steps = [...jobs, ...jobs.flatMap(job => job.steps ?? []), ...(spec.runs?.steps ?? [])];
     for (const { uses } of steps) {
@@ -57,7 +66,7 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
     const globs = patterns.map(pattern => new Minimatch(pattern, { dot: true }));
     filters[name] = paths.filter(path => globs.some(glob => glob.match(path)));
   }
-  // Workflows and actions that CI never runs, such as release.yml, cannot affect a PR job.
+  // Workflows and actions that no change-detecting workflow runs, such as release.yml, cannot affect its jobs.
   const used = ciWorkflowFiles();
   const unused = paths.filter(path => {
     const action = /^\.github\/actions\/[^/]+/.exec(path)?.[0];
