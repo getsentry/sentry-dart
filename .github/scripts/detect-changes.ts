@@ -1,10 +1,10 @@
-import { appendFileSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { Minimatch } from 'minimatch';
 import { parse } from 'yaml';
 
 import { buildPlan } from './ci-plan.ts';
-import { platformOutputs, selectJobs } from './ci-platforms.ts';
+import { platformOutputs, sdkChannels, selectJobs } from './ci-platforms.ts';
 
 interface MelosPackage {
   name: string;
@@ -26,6 +26,43 @@ function affectedPackageNames(code: string[], packages: MelosPackage[]): Set<str
   return affected;
 }
 
+interface Step {
+  uses?: string;
+}
+interface Job extends Step {
+  steps?: Step[];
+}
+
+interface Workflow {
+  jobs?: Record<string, Job>;
+  runs?: Job;
+}
+
+const YAML = /\.ya?ml$/;
+
+// Local workflow and action files that run in a workflow consuming this change detection, such as
+// ci.yml and size-analysis.yml, directly or through another local workflow or action.
+// Workflows are listed by file and actions by directory, since an action runs any file next to it.
+export function ciWorkflowFiles(): Set<string> {
+  const read = (file: string): Workflow => parse(readFileSync(file, 'utf8'));
+  const used = new Set(readdirSync('.github/workflows')
+    .filter(name => YAML.test(name))
+    .map(name => `.github/workflows/${name}`)
+    .filter(path => Object.values(read(path).jobs ?? {}).some(job => job.uses === './.github/workflows/detect-changes.yml')));
+  for (const path of used) {
+    const file = path.startsWith('.github/workflows/')
+      ? path
+      : [`${path}/action.yml`, `${path}/action.yaml`].find(existsSync) ?? `${path}/action.yml`;
+    const spec = read(file);
+    const jobs = Object.values(spec.jobs ?? {});
+    const steps = [...jobs, ...jobs.flatMap(job => job.steps ?? []), ...(spec.runs?.steps ?? [])];
+    for (const { uses } of steps) {
+      if (uses?.startsWith('./')) used.add(uses.slice(2).replace(/\/+$/, ''));
+    }
+  }
+  return used;
+}
+
 export function classifyPaths(paths: string[]): Record<string, string[]> {
   const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
   const filters: Record<string, string[]> = {};
@@ -34,6 +71,13 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
     const globs = patterns.map(pattern => new Minimatch(pattern, { dot: true }));
     filters[name] = paths.filter(path => globs.some(glob => glob.match(path)));
   }
+  // Workflows and actions that no change-detecting workflow runs, such as release.yml, cannot affect its jobs.
+  const used = ciWorkflowFiles();
+  const unused = paths.filter(path => {
+    if (path.startsWith('.github/actions/')) return ![...used].some(dir => path.startsWith(dir + '/'));
+    return /^\.github\/workflows\/[^/]+$/.test(path) && YAML.test(path) && !used.has(path);
+  });
+  if (filters.ci_ignored) filters.ci_ignored = [...new Set([...filters.ci_ignored, ...unused])];
   return filters;
 }
 
@@ -58,5 +102,6 @@ if (import.meta.main) {
   } else {
     outputs = platformOutputs(pathSelection);
   }
+  outputs.channels = JSON.stringify(sdkChannels(EVENT));
   for (const [key, value] of Object.entries(outputs)) appendFileSync(GITHUB_OUTPUT, `${key}=${value}\n`);
 }

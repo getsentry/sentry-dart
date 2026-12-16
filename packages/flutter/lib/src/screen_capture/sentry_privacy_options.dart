@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import '../../sentry_flutter.dart';
-import 'masking_config.dart';
-import 'widget_filter.dart';
+import '../assets/sentry_asset_bundle.dart';
 import '../utils/internal_logger.dart';
+import 'masking_config.dart';
 
 /// Configuration of the privacy feature.
 class SentryPrivacyOptions {
@@ -200,9 +200,16 @@ class SentryPrivacyOptions {
 }
 
 SentryMaskingDecision _maskImagesExceptAssets(Element element, Image widget) {
-  final image = widget.image;
-  if (image is AssetBundleImageProvider) {
-    if (WidgetFilter.isBuiltInAssetImage(image, rootBundle)) {
+  if (widget.image
+      case AssetImage(:final bundle) || ExactAssetImage(:final bundle)) {
+    // Read the inherited bundle without subscribing to changes during capture.
+    final effectiveBundle =
+        bundle ??
+        element.getInheritedWidgetOfExactType<DefaultAssetBundle>()?.bundle ??
+        rootBundle;
+    if (effectiveBundle == rootBundle ||
+        (effectiveBundle is SentryAssetBundle &&
+            effectiveBundle.bundle == rootBundle)) {
       return SentryMaskingDecision.continueProcessing;
     }
   }

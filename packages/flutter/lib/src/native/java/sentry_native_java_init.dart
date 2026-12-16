@@ -71,15 +71,14 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
     native.$SentryOptions$BeforeSendReplayCallback(
       execute: (sentryReplayEvent, hint) {
         try {
+          // sentry-java adds the options event to segment 0 only.
+          if (sentryReplayEvent.segmentId != 0) return sentryReplayEvent;
           using((arena) {
             final replayRecording = hint.replayRecording?..releasedBy(arena);
-            final data = replayRecording?.payload?.use((payload) {
-              final events = payload.asDart();
-              return events.isEmpty ? null : events.first;
-            })?..releasedBy(arena);
-            if (data?.isA(native.RRWebOptionsEvent.type) ?? false) {
-              final optionsEvent = data!.as(native.RRWebOptionsEvent.type)
-                ..releasedBy(arena);
+            final optionsEvent = replayRecording?.payload?.use(
+              _findOptionsEvent,
+            )?..releasedBy(arena);
+            if (optionsEvent != null) {
               final payload = optionsEvent.optionsPayload..releasedBy(arena);
               // jni 1.0.0 exposes Dart `Map` semantics via `asDart()`; the
               // `JMap` extension type no longer has `keys`/`addAll` directly.
@@ -109,6 +108,24 @@ native.SentryOptions$BeforeSendReplayCallback createBeforeSendReplayCallback(
       },
     ),
   );
+}
+
+/// Returns the rrweb options event of a replay recording, or null.
+///
+/// sentry-java sorts the segment's events by timestamp, so the options event
+/// is not the first one; the meta and video events come before it.
+native.RRWebOptionsEvent? _findOptionsEvent(JList<native.RRWebEvent?> payload) {
+  // Indexed access avoids allocating a Java iterator.
+  final size = payload.size();
+  for (var i = 0; i < size; i++) {
+    final event = payload.get(i);
+    if (event == null) continue;
+    if (event.isA(native.RRWebOptionsEvent.type)) {
+      return event.as(native.RRWebOptionsEvent.type, releaseOriginal: true);
+    }
+    event.release();
+  }
+  return null;
 }
 
 /// Builds replay recorder callbacks that bridge between native replay lifecycle
@@ -358,6 +375,11 @@ void configureAndroidOptions({
     beforeSendReplay.use((cb) {
       androidOptions.beforeSendReplay = cb;
     });
-    sessionReplay.sdkVersion = sdkVersion;
+    // Replays are recorded by the Flutter SDK, so attribute them to it
+    // rather than to the Android SDK, as iOS and Web do.
+    sessionReplay.sdkVersion = native.SdkVersion(
+      options.sdk.name.toJString()..releasedBy(arena),
+      options.sdk.version.toJString()..releasedBy(arena),
+    )..releasedBy(arena);
   });
 }

@@ -2935,11 +2935,13 @@ class MockSentryJsBinding extends _i1.Mock implements _i22.SentryJsBinding {
   );
 
   @override
-  void addReplayBreadcrumb(Map<String, dynamic>? breadcrumb) =>
-      super.noSuchMethod(
-        Invocation.method(#addReplayBreadcrumb, [breadcrumb]),
-        returnValueForMissingStub: null,
-      );
+  void addReplayBreadcrumb(
+    Map<String, dynamic>? breadcrumb, {
+    Map<String, dynamic>? hint,
+  }) => super.noSuchMethod(
+    Invocation.method(#addReplayBreadcrumb, [breadcrumb], {#hint: hint}),
+    returnValueForMissingStub: null,
+  );
 
   @override
   void clearBreadcrumbs() => super.noSuchMethod(

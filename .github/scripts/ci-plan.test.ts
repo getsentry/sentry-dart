@@ -29,6 +29,15 @@ test('root README selects the baseline jobs', () => {
   assert.deepEqual(plan(['README.md']), { blocking: baseline, pana: [], integration: false, dart_e2e: false });
 });
 
+test('workflows that CI never runs select the baseline jobs', () => {
+  const files = ['.github/workflows/release.yml', '.github/workflows/changelog-preview.yml'];
+  assert.deepEqual(plan(files), { blocking: baseline, pana: [], integration: false, dart_e2e: false });
+});
+
+test('a workflow that CI runs keeps full coverage', () => {
+  assert.deepEqual(plan(['.github/workflows/webview-flutter.yml']), plan([], [], { push: true }));
+});
+
 test('root apps can run without a Melos package', () => {
   assert.deepEqual(plan(['min_version_test/pubspec.yaml']).blocking, [...baseline, 'minimum']);
   const e2e = plan(['e2e_test/bin/main.dart']);
@@ -108,6 +117,12 @@ test('a README in another package adds pana without selecting its tests or depen
   assert.deepEqual(dioPlan.blocking, [...baseline, 'dio', 'flutter', 'minimum']);
 });
 
+test('the detector emits beta only for nightly and manual runs', t => {
+  const channels = (event: string) => JSON.parse(runDetector(t, ['packages/dio/lib/src/client.dart'], [], event).channels);
+  for (const event of ['pull_request', 'push']) assert.deepEqual(channels(event), ['stable'], event);
+  for (const event of ['schedule', 'workflow_dispatch']) assert.deepEqual(channels(event), ['stable', 'beta'], event);
+});
+
 test('an Android example fallback emits the same job plan and platform outputs as a push', t => {
   const files = ['packages/flutter/example/android/app/build.gradle'];
   const packages = [{ name: 'sentry_flutter_example', location: 'packages/flutter/example', dependents: [] }];
@@ -122,18 +137,17 @@ test('the dispatcher covers every publishable package and classifies every PR wo
     .filter(path => parse(readFileSync(path, 'utf8')).publish_to !== 'none')
     .map(path => basename(dirname(path)))
     .map(dir => dir === 'sentry_webview_flutter' ? 'webview' : dir);
-  const beta = packages.filter(id => id !== 'webview').map(id => id + '_beta');
-  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, ...beta, 'integration', 'dart_e2e', 'pana', 'preview'].sort());
+  assert.deepEqual(Object.keys(jobs).sort(), [...blocking, 'integration', 'dart_e2e', 'pana', 'preview'].sort());
 
   for (const id of packages) {
     assert.ok(jobs[id].if.includes("'" + id + "'"), id);
     const file = id === 'webview' ? 'webview-flutter' : id;
     assert.equal(jobs[id].uses, `./.github/workflows/${file}.yml`);
     if (id === 'webview') continue;
-    assert.equal(jobs[id].with.channel, 'stable');
-    assert.equal(jobs[id + '_beta'].uses, jobs[id].uses);
-    assert.equal(jobs[id + '_beta'].with.channel, 'beta');
+    assert.equal(jobs[id].strategy.matrix.channel, '${{ fromJSON(needs.changes.outputs.channels) }}', id);
+    assert.equal(jobs[id].with.channel, '${{ matrix.channel }}', id);
   }
+  for (const id of ['integration', 'dart_e2e']) assert.equal(jobs[id].with.channels, '${{ needs.changes.outputs.channels }}');
   const standalone = readdirSync('.github/workflows').filter(name => name.endsWith('.yml'))
     .map(name => name.slice(0, -4)).filter(name => {
       const events = workflow(name).on;

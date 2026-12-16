@@ -4,6 +4,7 @@ import 'dart:js_interop_unsafe';
 
 import 'package:meta/meta.dart';
 
+import '../version.dart';
 import 'replay/real_web_replay_canvas_bridge.dart';
 import 'replay/replay_click_filter.dart';
 import 'replay/web_replay_canvas_bridge.dart';
@@ -34,6 +35,7 @@ class WebSentryJsBinding implements SentryJsBinding {
     _setIntegrations(options, 'integrations');
     final jsOptions = options.jsify() as JSObject;
     jsOptions['beforeSend'] = _beforeSend.toJS;
+    jsOptions['transport'] = _makeTransport.toJS;
     _init(jsOptions);
     _client = SentryJsClient();
     _options = _client?.getOptions();
@@ -42,6 +44,50 @@ class WebSentryJsBinding implements SentryJsBinding {
   static _JsErrorEvent? _beforeSend(_JsErrorEvent event, JSAny? _) {
     (event.sdk ??= _JsSdkInfo()).name = jsSdkName.toJS;
     return event;
+  }
+
+  // Replay builds its events and envelopes from the client's SDK metadata
+  // and hands them straight to the transport, bypassing `beforeSend`, so
+  // they can only be attributed to the Flutter SDK there.
+  static JSObject _makeTransport(JSObject options) {
+    final transport = _makeFetchTransport(options);
+    final send = transport['send'] as JSFunction;
+    transport['send'] = ((JSAny? envelope) {
+      _attributeReplayToFlutterSdk(envelope);
+      return send.callAsFunction(transport, envelope);
+    }).toJS;
+    return transport;
+  }
+
+  static void _attributeReplayToFlutterSdk(JSAny? envelope) {
+    try {
+      final [header, items] = (envelope as JSArray<JSAny?>).toDart;
+      final replayEvents = (items as JSArray<JSAny?>).toDart
+          .map((item) => (item as JSArray<JSAny?>).toDart)
+          .where(
+            (item) => (item[0] as JSObject)['type'].dartify() == 'replay_event',
+          )
+          .map((item) => item[1] as JSObject)
+          .toList();
+      if (replayEvents.isEmpty) return;
+
+      for (final event in replayEvents) {
+        final sdk = event['sdk'] as JSObject? ?? JSObject();
+        sdk['name'] = sdkName.toJS;
+        sdk['version'] = sdkVersion.toJS;
+        event['sdk'] = sdk;
+      }
+      (header as JSObject)['sdk'] = {
+        'name': sdkName,
+        'version': sdkVersion,
+      }.jsify();
+    } catch (error, stackTrace) {
+      internalLogger.error(
+        'JS SDK integration: failed to attribute the replay to the Flutter SDK',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
@@ -158,8 +204,15 @@ class WebSentryJsBinding implements SentryJsBinding {
   }
 
   @override
-  void addReplayBreadcrumb(Map<String, dynamic> breadcrumb) {
-    _client?.emit('beforeAddBreadcrumb'.toJS, breadcrumb.jsify());
+  void addReplayBreadcrumb(
+    Map<String, dynamic> breadcrumb, {
+    Map<String, dynamic>? hint,
+  }) {
+    _client?.emit(
+      'beforeAddBreadcrumb'.toJS,
+      breadcrumb.jsify(),
+      hint?.jsify(),
+    );
   }
 
   @override
@@ -355,6 +408,9 @@ external void _init(JSAny? options);
 
 @JS('Sentry.close')
 external void _close();
+
+@JS('Sentry.makeFetchTransport')
+external JSObject _makeFetchTransport(JSObject options);
 
 @JS('Sentry.setUser')
 external void _setUser(JSAny? user);

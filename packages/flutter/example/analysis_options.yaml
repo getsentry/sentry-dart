@@ -14,6 +14,7 @@ analyzer:
     # ignore sentry/path on pubspec as we change it on deployment
     invalid_dependency: ignore
   exclude:
+    - integration_test/android_test_binding.dart
     - build/**
     - android/**
     - ios/**

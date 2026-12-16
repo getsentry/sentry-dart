@@ -195,6 +195,16 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
         _binding.addReplayBreadcrumb(replayBreadcrumb);
       });
     }
+
+    final replayRequest = supportsReplay
+        ? _replayNetworkRequest(breadcrumb)
+        : null;
+    if (replayRequest != null) {
+      final (requestBreadcrumb, hint) = replayRequest;
+      tryCatchSync('addReplayNetworkRequest', () {
+        _binding.addReplayBreadcrumb(requestBreadcrumb, hint: hint);
+      });
+    }
   }
 
   @override
@@ -609,6 +619,57 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
     }
 
     return null;
+  }
+
+  // The JS Replay's Network tab only lists requests that reach the
+  // `beforeAddBreadcrumb` hook as a `fetch` or `xhr` breadcrumb with a hint,
+  // and skips the browser's performance entries for them
+  // (@sentry-internal/replay 11.27.0). The JS SDK isn't set up to record
+  // requests itself, so this returns a `fetch` breadcrumb and hint for each
+  // request a Dart HTTP integration records. JS Replay's normalizeBreadcrumb
+  // drops `fetch` breadcrumbs, so the request isn't duplicated on the replay
+  // timeline, where the `http` breadcrumb already shows it.
+  (Map<String, dynamic>, Map<String, dynamic>)? _replayNetworkRequest(
+    Breadcrumb breadcrumb,
+  ) {
+    final data = breadcrumb.data;
+    final url = data?['url'];
+    final method = data?['method'];
+    // A manual `http` breadcrumb, such as one for a cache hit, may have no
+    // method because no request was made.
+    if (breadcrumb.category != 'http' ||
+        url is! String ||
+        url.isEmpty ||
+        method is! String ||
+        method.isEmpty) {
+      return null;
+    }
+
+    final end =
+        data?['end_timestamp'] ?? breadcrumb.timestamp.millisecondsSinceEpoch;
+    final start = data?['start_timestamp'] ?? end;
+    return (
+      {
+        'category': 'fetch',
+        'data': {
+          'url': url,
+          'method': method,
+          'status_code': ?data?['status_code'],
+          'request_body_size': ?data?['request_body_size'],
+          'response_body_size': ?data?['response_body_size'],
+        },
+      },
+      {
+        // The fetch() arguments. JS Replay only reads them for request
+        // details, which it only captures for its own networkDetailAllowUrls.
+        'input': [
+          url,
+          {'method': method},
+        ],
+        'startTimestamp': start,
+        'endTimestamp': end,
+      },
+    );
   }
 
   // Names where the user interacted, for replay breadcrumbs that have no
