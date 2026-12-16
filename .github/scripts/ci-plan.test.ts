@@ -29,6 +29,15 @@ test('root README selects the baseline jobs', () => {
   assert.deepEqual(plan(['README.md']), { blocking: baseline, pana: [], integration: false, dart_e2e: false });
 });
 
+test('workflows that CI never runs select the baseline jobs', () => {
+  const files = ['.github/workflows/release.yml', '.github/workflows/changelog-preview.yml'];
+  assert.deepEqual(plan(files), { blocking: baseline, pana: [], integration: false, dart_e2e: false });
+});
+
+test('a workflow that CI runs keeps full coverage', () => {
+  assert.deepEqual(plan(['.github/workflows/webview-flutter.yml']), plan([], [], { push: true }));
+});
+
 test('root apps can run without a Melos package', () => {
   assert.deepEqual(plan(['min_version_test/pubspec.yaml']).blocking, [...baseline, 'minimum']);
   const e2e = plan(['e2e_test/bin/main.dart']);
