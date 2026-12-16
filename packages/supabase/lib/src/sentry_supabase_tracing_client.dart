@@ -90,10 +90,10 @@ class SentrySupabaseTracingClient extends BaseClient {
       description: 'from(${supabaseRequest.table})',
       origin: SentryTraceOrigins.autoDbSupabase,
       data: {
-        if (dbSchema != null) ProposedSemanticAttributes.dbSchema: dbSchema,
+        ProposedSemanticAttributes.dbSchema: ?dbSchema,
         SemanticAttributesConstants.dbCollectionName: supabaseRequest.table,
         ProposedSemanticAttributes.dbUrl: supabaseRequest.request.url.origin,
-        if (dbSdk != null) ProposedSemanticAttributes.dbSdk: dbSdk,
+        ProposedSemanticAttributes.dbSdk: ?dbSdk,
         if (supabaseRequest.body != null && _hub.options.sendDefaultPii)
           ProposedSemanticAttributes.dbBody: supabaseRequest.body,
         SemanticAttributesConstants.dbOperationName:

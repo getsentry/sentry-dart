@@ -18,14 +18,6 @@ Dart CLI example demonstrating `SentryGrpcInterceptor` with grpc 5.x.
 | RandomError | `GRPCBin/RandomError` | Randomly fails; tests error span + capture |
 | WithHeaders | `GRPCBin/DummyUnary` + metadata | Verifies header capture in span data |
 
-## Differences from grpc4
-
-| | grpc4 | grpc5 |
-|-|-------|-------|
-| grpc version | 4.x | 5.x |
-| Proto encoding | Inline byte helpers | Typed `DummyMessage` class |
-| WithHeaders call | No | Yes |
-
 ## Run
 
 ```sh

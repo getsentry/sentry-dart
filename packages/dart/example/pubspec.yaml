@@ -4,6 +4,8 @@ version: 1.0.0
 
 publish_to: none
 
+resolution: workspace
+
 environment:
   sdk: '>=3.12.0 <4.0.0'
 
@@ -12,4 +14,4 @@ dependencies:
     path: ..
 
 dev_dependencies:
-  lints: ^2.0.0
+  lints: '>=2.0.0'

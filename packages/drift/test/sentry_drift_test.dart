@@ -11,16 +11,12 @@ import 'package:sentry_drift/src/constants.dart' as drift_constants;
 import 'package:sentry_drift/src/sentry_query_interceptor.dart';
 import 'package:sentry_drift/src/sentry_span_helper.dart';
 import 'package:sentry_drift/src/version.dart';
-import 'package:sqlite3/open.dart';
 
 import 'mocks/mocks.mocks.dart';
 import 'test_database.dart';
 import 'utils.dart';
-import 'utils/windows_helper.dart';
 
 void main() {
-  open.overrideFor(OperatingSystem.windows, openOnWindows);
-
   final expectedInsertStatement =
       'INSERT INTO "todo_items" ("title", "body") VALUES (?, ?)';
   final expectedUpdateStatement =

@@ -40,12 +40,19 @@ restore() {
   if [ -d packages/sentry_flutter ]; then
     mv packages/sentry_flutter packages/flutter
   fi
+  if [ -f pubspec.yaml.bak ]; then
+    mv pubspec.yaml.bak pubspec.yaml
+    # Re-resolve so the workspace package config points at packages/flutter.
+    $flutter_cmd pub get >/dev/null || true
+  fi
 }
 
 # Install the trap only after the rename succeeds so restore never runs against
-# a directory it didn't create.
+# a directory it didn't create. The pub workspace in the root pubspec.yaml lists
+# the package directories, so point it at the renamed directory too.
 mv packages/flutter packages/sentry_flutter
 trap restore EXIT
+sed -E -i.bak 's#^(  - packages/)flutter(/|$)#\1sentry_flutter\2#' pubspec.yaml
 (
   cd packages/sentry_flutter/example
   $flutter_cmd pub get
