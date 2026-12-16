@@ -2,8 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:meta/meta.dart';
 
-import '../../sentry_flutter.dart';
-import '../assets/sentry_asset_bundle.dart';
 import '../utils/internal_logger.dart';
 import 'masking_config.dart';
 
@@ -270,25 +268,6 @@ class WidgetFilter {
       return !widget.offstage;
     }
     return true;
-  }
-
-  @internal
-  @pragma('vm:prefer-inline')
-  static bool isBuiltInAssetImage(
-    AssetBundleImageProvider image,
-    AssetBundle rootAssetBundle,
-  ) {
-    late final AssetBundle? bundle;
-    if (image is AssetImage) {
-      bundle = image.bundle;
-    } else if (image is ExactAssetImage) {
-      bundle = image.bundle;
-    } else {
-      return false;
-    }
-    return (bundle == null ||
-        bundle == rootAssetBundle ||
-        (bundle is SentryAssetBundle && bundle.bundle == rootAssetBundle));
   }
 
   @pragma('vm:prefer-inline')

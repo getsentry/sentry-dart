@@ -53,6 +53,11 @@ for change or questions you need to address, and an approval means the PR can be
 Only the reviewer who left an `h` comment resolves it. You can resolve `m` and `l` comments
 yourself once you've addressed them.
 
+AI reviewers, such as Warden and Junior, also leave findings as review threads. Before you resolve
+one, reply in the thread with whether the finding is real, a false positive, or partially correct,
+and a short reason. We re-read these replies to improve our review skills, so don't resolve an AI
+finding without one.
+
 After you address feedback, re-request a review on GitHub. This moves the PR back to waiting for
 review, so the reviewer knows it's ready for another look.
 
