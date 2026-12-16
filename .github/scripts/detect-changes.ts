@@ -26,6 +26,29 @@ function affectedPackageNames(code: string[], packages: MelosPackage[]): Set<str
   return affected;
 }
 
+interface Step {
+  uses?: string;
+}
+interface Job extends Step {
+  steps?: Step[];
+}
+
+// Local workflow and action files that CI runs, directly or through another local workflow or action.
+// Workflows are listed by file and actions by directory, since an action runs any file next to it.
+export function ciWorkflowFiles(): Set<string> {
+  const used = new Set(['.github/workflows/ci.yml']);
+  for (const path of used) {
+    const file = path.endsWith('.yml') ? path : `${path}/action.yml`;
+    const spec: { jobs?: Record<string, Job>; runs?: Job } = parse(readFileSync(file, 'utf8'));
+    const jobs = Object.values(spec.jobs ?? {});
+    const steps = [...jobs, ...jobs.flatMap(job => job.steps ?? []), ...(spec.runs?.steps ?? [])];
+    for (const { uses } of steps) {
+      if (uses?.startsWith('./')) used.add(uses.slice(2));
+    }
+  }
+  return used;
+}
+
 export function classifyPaths(paths: string[]): Record<string, string[]> {
   const rules: Record<string, string[]> = parse(readFileSync('.github/file-filters.yml', 'utf8'));
   const filters: Record<string, string[]> = {};
@@ -34,6 +57,14 @@ export function classifyPaths(paths: string[]): Record<string, string[]> {
     const globs = patterns.map(pattern => new Minimatch(pattern, { dot: true }));
     filters[name] = paths.filter(path => globs.some(glob => glob.match(path)));
   }
+  // Workflows and actions that CI never runs, such as release.yml, cannot affect a PR job.
+  const used = ciWorkflowFiles();
+  const unused = paths.filter(path => {
+    const action = /^\.github\/actions\/[^/]+/.exec(path)?.[0];
+    if (action) return !used.has(action);
+    return /^\.github\/workflows\/[^/]+\.yml$/.test(path) && !used.has(path);
+  });
+  if (filters.ci_ignored) filters.ci_ignored = [...new Set([...filters.ci_ignored, ...unused])];
   return filters;
 }
 
