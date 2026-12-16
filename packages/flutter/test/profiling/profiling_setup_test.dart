@@ -28,7 +28,36 @@ void main() {
       expect(fixture.lifecycleFeatures, ['continuousProfilingTraceLifecycle']);
     });
 
-    testWidgets('skips iOS roots until the app resumes', (tester) async {
+    testWidgets('joins a live iOS recording while Flutter is paused', (
+      tester,
+    ) async {
+      fixture.options.platform = MockPlatform.iOS();
+      fixture.options.profiling
+        ..lifecycle = SentryProfileLifecycle.trace
+        ..sessionSampleRate = 1;
+      final setup = fixture.getSut();
+      addTearDown(setup.close);
+      fixture.native.calls.clear();
+      final profiler = fixture.options.profiler!;
+      final changeState = tester.binding.handleAppLifecycleStateChanged;
+      changeState(AppLifecycleState.resumed);
+      final first = SpanId.newId();
+      expect(profiler.onRootSpanStart(first), 'recording');
+
+      // A full-screen native modal hides Flutter while iOS stays active.
+      changeState(AppLifecycleState.paused);
+      addTearDown(() => changeState(AppLifecycleState.resumed));
+      final second = SpanId.newId();
+      expect(profiler.onRootSpanStart(second), 'recording');
+      profiler.onRootSpanEnd(first);
+      expect(fixture.native.calls, ['start']);
+      profiler.onRootSpanEnd(second);
+      expect(fixture.native.calls, ['start', 'stop']);
+    });
+
+    testWidgets('waits for iOS to resume after Cocoa stops recording', (
+      tester,
+    ) async {
       fixture.options.platform = MockPlatform.iOS();
       fixture.options.profiling
         ..lifecycle = SentryProfileLifecycle.trace

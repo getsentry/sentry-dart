@@ -20,7 +20,7 @@ final class TraceProfiler implements SentryProfiler {
 
   @override
   String? onRootSpanStart(SpanId spanId) {
-    if (_closed || _canStart?.call() == false) return null;
+    if (_closed) return null;
     if (_activeRoots.isNotEmpty) {
       final id = currentProfilerId;
       if (id != null) {
@@ -31,6 +31,8 @@ final class TraceProfiler implements SentryProfiler {
       // that recording must not keep a new recording alive after resume.
       _activeRoots.clear();
     }
+
+    if (_canStart?.call() == false) return null;
 
     // Always start on the first root, even when an ID is still visible.
     // This cancels Cocoa's pending stop at the end of the current chunk.
