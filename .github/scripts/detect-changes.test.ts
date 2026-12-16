@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import { platformOutputs, selectJobs } from './ci-platforms.ts';
-import { classifyPaths } from './detect-changes.ts';
+import { ciWorkflowFiles, classifyPaths } from './detect-changes.ts';
 
 function run(event: string, filters: Record<string, string[]>) {
   return platformOutputs(selectJobs(event, filters));
@@ -55,6 +58,75 @@ test('Dart change runs everything', () => {
 
 test('CI change runs everything', () => {
   const files = ['.github/workflows/flutter.yml'];
+  assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
+});
+
+test('CI workflows include every change-detecting workflow and its nested workflows and actions', () => {
+  const used = ciWorkflowFiles();
+  for (const path of ['.github/workflows/ci.yml', '.github/workflows/detect-changes.yml',
+    '.github/workflows/analyze-package.yml', '.github/actions/dart-test', '.github/actions/flutter-test',
+    '.github/workflows/size-analysis.yml', '.github/actions/size-analysis-setup']) {
+    assert.ok(used.has(path), path);
+  }
+  for (const path of ['.github/workflows/release.yml', '.github/workflows/testflight.yml']) {
+    assert.ok(!used.has(path), path);
+  }
+});
+
+// Runs the test in a scratch repository with the real path filters and the given files.
+function scratchRepo(t: import('node:test').TestContext, files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), 'detect-changes-'));
+  const cwd = process.cwd();
+  const filters = readFileSync('.github/file-filters.yml', 'utf8');
+  t.after(() => {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  for (const [path, content] of Object.entries({ '.github/file-filters.yml': filters, ...files })) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), content);
+  }
+  process.chdir(dir);
+}
+
+function workflowUsing(...uses: string[]) {
+  return ['jobs:', '  changes:', '    uses: ./.github/workflows/detect-changes.yml',
+    '  build:', '    runs-on: ubuntu-latest', '    steps:', ...uses.map(path => `      - uses: ${path}`)].join('\n');
+}
+
+test('a missing local workflow fails instead of skipping jobs', t => {
+  scratchRepo(t, { '.github/workflows/ci.yml': workflowUsing() });
+  assert.throws(() => ciWorkflowFiles(), /detect-changes\.yml/);
+});
+
+test('nested actions and .yaml files are matched by their full path', t => {
+  const action = 'runs:\n  using: composite\n  steps: []\n';
+  scratchRepo(t, {
+    '.github/workflows/ci.yaml': workflowUsing('./.github/actions/mobile/build/'),
+    '.github/workflows/detect-changes.yml': 'jobs: {}\n',
+    '.github/workflows/release.yaml': 'jobs: {}\n',
+    '.github/actions/mobile/build/action.yaml': action,
+    '.github/actions/mobile/build/run.sh': '',
+    '.github/actions/mobile/lint/action.yml': action,
+  });
+  const files = ['.github/actions/mobile/build/run.sh', '.github/actions/mobile/lint/action.yml',
+    '.github/workflows/ci.yaml', '.github/workflows/release.yaml'];
+  assert.deepEqual(classifyPaths(files).ci_ignored, ['.github/actions/mobile/lint/action.yml', '.github/workflows/release.yaml']);
+});
+
+// getsentry/sentry-dart#4321
+test('workflow that CI never runs runs nothing', () => {
+  const files = ['.github/workflows/release.yml', '.github/workflows/testflight.yml'];
+  assert.deepEqual(run('pull_request', classifyPaths(files)), NOTHING);
+});
+
+test('composite action used by CI runs everything', () => {
+  const files = ['.github/actions/dart-test/action.yml'];
+  assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
+});
+
+test('Size Analysis setup change runs every platform', () => {
+  const files = ['.github/actions/size-analysis-setup/action.yml'];
   assert.deepEqual(run('pull_request', classifyPaths(files)), EVERYTHING);
 });
 

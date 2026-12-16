@@ -19,7 +19,6 @@ import 'test_widget.dart';
 // We'll keep these tests although they're not unit-tests anymore.
 void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final rootBundle = TestAssetBundle();
   final otherBundle = TestAssetBundle();
   final capturedLogs = <MockLogItem>[];
   final colorScheme = WidgetFilterColorScheme(
@@ -149,48 +148,69 @@ void main() async {
       expect(sut.items.length, 3);
     });
 
-    // Note: we cannot currently test actual asset images without either:
-    // - introducing assets to the package because those wouldn't get tree-shaken in final user apps (https://github.com/flutter/flutter/issues/64106)
-    // - using a mock asset bundle implementation, because the image widget loads AssetManifest.bin first and we don't have a way to mock that (https://github.com/flutter/flutter/issues/126860)
-    // Therefore we only check the function that actually decides whether the image is a built-in asset image.
-    for (var newAssetImage in [AssetImage.new, ExactAssetImage.new]) {
-      testWidgets(
-        'recognizes ${newAssetImage('').runtimeType} from the root bundle',
-        (tester) async {
-          expect(
-            WidgetFilter.isBuiltInAssetImage(newAssetImage(''), rootBundle),
-            isTrue,
-          );
-          expect(
-            WidgetFilter.isBuiltInAssetImage(
-              newAssetImage('', bundle: rootBundle),
-              rootBundle,
-            ),
-            isTrue,
-          );
-          expect(
-            WidgetFilter.isBuiltInAssetImage(
-              newAssetImage('', bundle: otherBundle),
-              rootBundle,
-            ),
-            isFalse,
-          );
-          expect(
-            WidgetFilter.isBuiltInAssetImage(
-              newAssetImage('', bundle: SentryAssetBundle(bundle: rootBundle)),
-              rootBundle,
-            ),
-            isTrue,
-          );
-          expect(
-            WidgetFilter.isBuiltInAssetImage(
-              newAssetImage('', bundle: SentryAssetBundle(bundle: otherBundle)),
-              rootBundle,
-            ),
-            isFalse,
-          );
-        },
-      );
+    for (final newAssetImage in [AssetImage.new, ExactAssetImage.new]) {
+      group('${newAssetImage('icon.png').runtimeType}', () {
+        void testBundle(
+          String description, {
+          AssetBundle? explicit,
+          AssetBundle? inherited,
+          required bool masked,
+        }) {
+          testWidgets(description, (tester) async {
+            final sut = createSut(redactImages: true);
+            final image = Image(
+              image: newAssetImage('icon.png', bundle: explicit),
+              width: 24,
+              height: 24,
+              errorBuilder: (_, _, _) => const SizedBox.square(dimension: 24),
+            );
+            final element = await pumpTestElement(
+              tester,
+              children: [
+                if (inherited != null)
+                  DefaultAssetBundle(bundle: inherited, child: image)
+                else
+                  image,
+              ],
+            );
+            sut.obscure(
+              context: element,
+              root: element.renderObject as RenderRepaintBoundary,
+              colorScheme: colorScheme,
+            );
+            expect(sut.items, masked ? hasLength(1) : isEmpty);
+          });
+        }
+
+        testBundle('uses the root bundle by default', masked: false);
+        testBundle(
+          'masks an inherited custom bundle',
+          inherited: otherBundle,
+          masked: true,
+        );
+        testBundle(
+          'prefers an explicit root bundle',
+          explicit: rootBundle,
+          inherited: otherBundle,
+          masked: false,
+        );
+        testBundle(
+          'prefers an explicit custom bundle',
+          explicit: otherBundle,
+          inherited: rootBundle,
+          masked: true,
+        );
+        testBundle(
+          'recognizes a wrapped root bundle',
+          inherited: SentryAssetBundle(),
+          masked: false,
+        );
+        testBundle(
+          'masks a wrapped custom bundle',
+          inherited: SentryAssetBundle(bundle: otherBundle),
+          masked: true,
+        );
+      });
     }
 
     testWidgets('does not redact text when disabled', (tester) async {
