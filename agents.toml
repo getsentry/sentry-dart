@@ -89,6 +89,10 @@ name = "review"
 source = "path:.agents/skills/review"
 
 [[skills]]
+name = "sdk-pr-review"
+source = "path:.agents/skills/sdk-pr-review"
+
+[[skills]]
 name = "test-guidelines"
 source = "path:.agents/skills/test-guidelines"
 
