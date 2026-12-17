@@ -60,6 +60,11 @@ class Hub {
     _throwableToSpan = _WeakMap(_options);
   }
 
+  Hub._clone(this._options) {
+    _tracesSampler = SentryTracesSampler(_options);
+    _throwableToSpan = _WeakMap(_options);
+  }
+
   static void _validateOptions(SentryOptions options) {
     if (options.dsn == null) {
       throw ArgumentError('DSN is required.');
@@ -525,7 +530,9 @@ class Hub {
     if (!_isEnabled) {
       internalLogger.warning('Disabled Hub cloned.');
     }
-    final clone = Hub(_options);
+    final clone = Hub._clone(_options);
+    clone._isEnabled = _isEnabled;
+    clone._lastEventId = _lastEventId;
     for (final item in _stack) {
       clone._stack.add(_StackItem(item.client, item.scope.clone()));
     }
