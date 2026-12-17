@@ -74,9 +74,6 @@ internal object R8ProguardUuid {
       logger.log(SentryLevel.DEBUG, "Using the ProGuard UUID of the Sentry Android Gradle Plugin.")
       return
     }
-    // SAGP's bundle IDs are applied after this runs, and only while no bundle
-    // ID is set: adding ours would hide them.
-    val addBundleIds = sagpDebugMeta?.getProperty(SAGP_BUNDLE_IDS).isNullOrBlank()
 
     holder.uuids = emptyList()
     options.addEventProcessor(MultipleProguardImagesProcessor(holder))
@@ -90,8 +87,7 @@ internal object R8ProguardUuid {
       }
     val cache = Cache(File(context.cacheDir, CACHE_FILE_NAME))
     cache.read(releaseKey)?.let {
-      apply(options, holder, it.uuids)
-      if (addBundleIds) applyBundleIds(options, it.bundleIds)
+      apply(options, holder, it, sagpDebugMeta)
       return
     }
 
@@ -106,8 +102,7 @@ internal object R8ProguardUuid {
         // Also caches a miss, so a build without an R8 marker isn't scanned
         // again on every launch.
         cache.write(releaseKey, entry)
-        apply(options, holder, entry.uuids)
-        if (addBundleIds) applyBundleIds(options, entry.bundleIds)
+        apply(options, holder, entry, sagpDebugMeta)
       } catch (e: Exception) {
         logger.log(SentryLevel.WARNING, "Failed to read the R8 map ID.", e)
       }
@@ -168,15 +163,27 @@ internal object R8ProguardUuid {
   }
 
   /**
-   * Adds the IDs of the Java/Kotlin source bundles sentry_dart_plugin uploads
-   * with `upload_sources: true`. The native SDK reports each one as a `jvm`
-   * debug image. A bundle that was never uploaded only costs an unused image.
+   * Applies the ProGuard UUIDs of [entry], and the IDs of the Java/Kotlin
+   * source bundles sentry_dart_plugin uploads with `upload_sources: true`. The
+   * native SDK reports each bundle ID as a `jvm` debug image; a bundle that
+   * was never uploaded only costs an unused image.
+   *
+   * The bundle IDs are skipped when SAGP's [sagpDebugMeta] has its own: the
+   * native SDK applies those after this runs, and only while no bundle ID is
+   * set, so adding ours would hide them.
    */
-  internal fun applyBundleIds(
+  internal fun apply(
     options: SentryOptions,
-    bundleIds: List<String>,
+    holder: UuidHolder,
+    entry: CacheEntry,
+    sagpDebugMeta: Properties?,
   ) {
-    bundleIds.forEach(options::addBundleId)
+    // Before the ProGuard UUID, so an event that gets its image also gets the
+    // source bundle's.
+    if (sagpDebugMeta?.getProperty(SAGP_BUNDLE_IDS).isNullOrBlank()) {
+      entry.bundleIds.forEach(options::addBundleId)
+    }
+    apply(options, holder, entry.uuids)
   }
 
   private fun readSagpDebugMeta(context: Context): Properties? =
@@ -447,9 +454,10 @@ internal object R8ProguardUuid {
 
   /**
    * The debug ID sentry_dart_plugin uploads the Java/Kotlin source bundle
-   * under: `UUID.nameUUIDFromBytes("sentry-jvm-source-bundle:<mapId>")`. Must
-   * match the plugin's `jvmSourceBundleIdFromMapId`. Distinct from
-   * [uuidFromMapId], so the mapping and the bundle never share an ID.
+   * under: the UUIDv3 of `sentry-jvm-source-bundle:<lowercased map ID>`,
+   * `UUID.nameUUIDFromBytes(...)`. Must match the plugin's
+   * `jvmSourceBundleIdFromMapId`. Distinct from [uuidFromMapId], so the
+   * mapping and the bundle never share an ID.
    */
   fun bundleIdFromMapId(mapId: String): String {
     val name = ("$JVM_SOURCE_BUNDLE_PREFIX:" + mapId.lowercase()).toByteArray(Charsets.UTF_8)
@@ -467,7 +475,7 @@ internal object R8ProguardUuid {
    * Line 1: the release key. Line 2: the ProGuard UUIDs, line 3: the source
    * bundle IDs, each comma separated (empty if none).
    */
-  private class Cache(
+  internal class Cache(
     private val file: File,
   ) {
     fun read(releaseKey: String): CacheEntry? =
