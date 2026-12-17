@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### Dart
+
+- Preserve scope and client when cloning a hub ([#4334](https://github.com/getsentry/sentry-dart/pull/4334))
+
 ## 10.7.0
 
 ### Features
