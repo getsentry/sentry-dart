@@ -1263,6 +1263,21 @@ void main() {
 
   // addBreadcrumb
   // clone
+
+  test('applyToEvent merges users without mutating scope user', () async {
+    final sut = fixture.getSut();
+    sut.setUser(SentryUser(id: 'a', email: 'a@example.com'));
+
+    final event = await sut.applyToEvent(
+      SentryEvent(user: SentryUser(id: 'b')),
+      Hint(),
+    );
+
+    expect(event?.user?.id, 'b');
+    expect(event?.user?.email, 'a@example.com');
+    expect(sut.user?.id, 'a');
+    expect(sut.user?.email, 'a@example.com');
+  });
 }
 
 class Fixture {
