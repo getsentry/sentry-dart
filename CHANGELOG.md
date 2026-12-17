@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### Link
+
+- Honor GraphQL breadcrumb flag ([#4348](https://github.com/getsentry/sentry-dart/pull/4348))
+
 ## 10.8.0
 
 ### Features
