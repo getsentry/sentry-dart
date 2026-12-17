@@ -588,6 +588,9 @@ class SentryWeb with SentryNativeSafeInvoker implements SentryNativeBinding {
   List<String> get proguardUuids => const [];
 
   @override
+  List<String> get bundleIds => const [];
+
+  @override
   bool get supportsTraceSync => false;
 
   @override

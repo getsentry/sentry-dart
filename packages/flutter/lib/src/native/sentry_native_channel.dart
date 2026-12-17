@@ -419,6 +419,9 @@ class SentryNativeChannel
   List<String> get proguardUuids => const [];
 
   @override
+  List<String> get bundleIds => const [];
+
+  @override
   FutureOr<void> setReplayConfig(ReplayConfig config) {
     if (options.platform.isAndroid) {
       assert(
