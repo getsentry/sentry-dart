@@ -117,8 +117,9 @@ class FlutterSymbolSource {
     for (var entry in archive.files) {
       // Make sure we don't have any zip-slip issues.
       final entryPath = _pathNormalize(entry.name);
-      if (!_pathNormalize(target.childFile(entryPath).path)
-          .startsWith(target.path)) {
+      final candidate = _pathNormalize(target.childFile(entryPath).path);
+      if (candidate != _pathNormalize(target.path) &&
+          !path.isWithin(_pathNormalize(target.path), candidate)) {
         throw Exception(
             'Invalid ZIP entry path (looks like a zip-slip issue): ${entry.name}');
       }
