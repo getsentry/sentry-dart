@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/getsentry/sentry-release-registry/master/schemas/sdk-metadata.schema.json",
+  "name": "Flutter",
+  "main_docs_url": "https://docs.sentry.io/platforms/flutter/",
+  "api_docs_url": "https://pub.dev/documentation/sentry_flutter/latest/",
+  "platforms": [
+    "flutter"
+  ],
+  "includes": [
+    "sentry.cocoa",
+    "sentry.dart",
+    "sentry.java.android",
+    "sentry.native"
+  ],
+  "categories": [
+    "mobile",
+    "desktop",
+    "web"
+  ],
+  "features": {
+    "crons": {
+      "availability": null,
+      "available-with-version": null
+    },
+    "errors": {
+      "availability": "GA",
+      "available-with-version": "4.0.0"
+    },
+    "performance": {
+      "availability": "GA",
+      "available-with-version": "6.1.0"
+    },
+    "profiling": {
+      "availability": "experimental",
+      "available-with-version": "7.12.0"
+    },
+    "session-replay": {
+      "availability": null,
+      "available-with-version": null
+    }
+  }
+}
