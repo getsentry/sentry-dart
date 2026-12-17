@@ -102,13 +102,13 @@ class SentryFlutterOptions extends SentryOptions {
   int? _maxCacheItems;
 
   /// Defines the maximal amount of offline stored events.
-  /// When `null`, the native SDK's default applies: 100 on Android and 30 on
-  /// iOS and macOS. Negative values are ignored.
+  /// Defaults to the native SDK's default: 100 on Android and 30 on iOS and
+  /// macOS. Negative values are ignored.
   /// Only available on Android, iOS and macOS.
-  int? get maxCacheItems => _maxCacheItems;
+  int get maxCacheItems => _maxCacheItems ?? (platform.isAndroid ? 100 : 30);
 
-  set maxCacheItems(int? value) {
-    if (value == null || value >= 0) {
+  set maxCacheItems(int value) {
+    if (value >= 0) {
       _maxCacheItems = value;
     }
   }

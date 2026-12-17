@@ -243,10 +243,7 @@ void configureAndroidOptions({
     androidOptions.enableUserInteractionBreadcrumbs = enableNativeBreadcrumbs;
 
     androidOptions.maxBreadcrumbs = options.maxBreadcrumbs;
-    final maxCacheItems = options.maxCacheItems;
-    if (maxCacheItems != null) {
-      androidOptions.maxCacheItems = maxCacheItems;
-    }
+    androidOptions.maxCacheItems = options.maxCacheItems;
     if (options.debug) {
       final levelName = options.diagnosticLevel.name.toUpperCase().toJString()
         ..releasedBy(arena);

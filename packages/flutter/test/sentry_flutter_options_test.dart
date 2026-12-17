@@ -12,10 +12,16 @@ void main() {
       expect(options.traceLifecycle, SentryTraceLifecycle.stream);
     });
 
-    test('leaves maxCacheItems to the native SDK by default', () {
-      final options = defaultTestOptions();
+    test('defaults maxCacheItems to 100 on Android', () {
+      final options = defaultTestOptions(platform: MockPlatform.android());
 
-      expect(options.maxCacheItems, isNull);
+      expect(options.maxCacheItems, 100);
+    });
+
+    test('defaults maxCacheItems to 30 on iOS', () {
+      final options = defaultTestOptions(platform: MockPlatform.iOS());
+
+      expect(options.maxCacheItems, 30);
     });
 
     test('ignores a negative maxCacheItems', () {

@@ -74,7 +74,7 @@ class SentryNativeChannel
       'anrEnabled': options.anrEnabled,
       'anrTimeoutIntervalMillis': options.anrTimeoutInterval.inMilliseconds,
       'enableAutoNativeBreadcrumbs': options.enableAutoNativeBreadcrumbs,
-      if (options.maxCacheItems != null) 'maxCacheItems': options.maxCacheItems,
+      'maxCacheItems': options.maxCacheItems,
       'sendDefaultPii': options.sendDefaultPii,
       'enableWatchdogTerminationTracking':
           options.enableWatchdogTerminationTracking,
