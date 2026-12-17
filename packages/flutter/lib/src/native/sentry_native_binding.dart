@@ -75,6 +75,11 @@ abstract class SentryNativeBinding {
   /// Only available on Android.
   List<String> get proguardUuids;
 
+  /// The IDs of the app's Java/Kotlin source bundles, which the native SDK
+  /// attaches to its own events as `jvm` debug images. Only available on
+  /// Android.
+  List<String> get bundleIds;
+
   FutureOr<void> pauseAppHangTracking();
 
   FutureOr<void> resumeAppHangTracking();

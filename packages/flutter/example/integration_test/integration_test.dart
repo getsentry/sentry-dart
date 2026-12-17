@@ -404,6 +404,12 @@ void main() {
     expect(SentryFlutter.native?.proguardUuids, [
       'c3bd4245-1865-372f-9919-87061e189470',
     ]);
+
+    const bundleId = 'f702ceeb-7534-3c3d-b3e8-2e73adb06104';
+    using((arena) {
+      androidOptions.addBundleId(bundleId.toJString()..releasedBy(arena));
+    });
+    expect(SentryFlutter.native?.bundleIds, contains(bundleId));
   }, skip: !Platform.isAndroid);
 
   testWidgets('loads native contexts through loadContexts', (tester) async {
