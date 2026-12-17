@@ -922,6 +922,66 @@ extension SentryAndroidOptions$$Methods on SentryAndroidOptions {
     ).check();
   }
 
+  static final _id_get$isEnableAnrWarningBreadcrumbs = SentryAndroidOptions
+      ._class
+      .instanceMethodId(r'isEnableAnrWarningBreadcrumbs', r'()Z');
+
+  static final _get$isEnableAnrWarningBreadcrumbs =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public boolean isEnableAnrWarningBreadcrumbs()`
+  core$_.bool get isEnableAnrWarningBreadcrumbs {
+    final _$$selfRef = reference;
+    return _get$isEnableAnrWarningBreadcrumbs(
+      _$$selfRef.pointer,
+      _id_get$isEnableAnrWarningBreadcrumbs.pointer,
+    ).boolean;
+  }
+
+  static final _id_set$enableAnrWarningBreadcrumbs = SentryAndroidOptions._class
+      .instanceMethodId(r'setEnableAnrWarningBreadcrumbs', r'(Z)V');
+
+  static final _set$enableAnrWarningBreadcrumbs =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int32,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public void setEnableAnrWarningBreadcrumbs(boolean z)`
+  set enableAnrWarningBreadcrumbs(core$_.bool z) {
+    final _$$selfRef = reference;
+    _set$enableAnrWarningBreadcrumbs(
+      _$$selfRef.pointer,
+      _id_set$enableAnrWarningBreadcrumbs.pointer,
+      z ? 1 : 0,
+    ).check();
+  }
+
   static final _id_get$isEnableSystemEventBreadcrumbs = SentryAndroidOptions
       ._class
       .instanceMethodId(r'isEnableSystemEventBreadcrumbs', r'()Z');
@@ -1651,6 +1711,7 @@ extension SentryAndroidOptions$$Methods on SentryAndroidOptions {
           >();
 
   /// from: `public long getStartupCrashDurationThresholdMillis()`
+  @core$_.Deprecated('This Java method is deprecated.')
   core$_.int get startupCrashDurationThresholdMillis {
     final _$$selfRef = reference;
     return _get$startupCrashDurationThresholdMillis(
@@ -2916,6 +2977,193 @@ extension SentryAndroidOptions$$Methods on SentryAndroidOptions {
     ).boolean;
   }
 
+  static final _id_get$nonFatalAnrSampleRate = SentryAndroidOptions._class
+      .instanceMethodId(r'getNonFatalAnrSampleRate', r'()Ljava/lang/Double;');
+
+  static final _get$nonFatalAnrSampleRate =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.lang.Double getNonFatalAnrSampleRate()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JDouble? get nonFatalAnrSampleRate {
+    final _$$selfRef = reference;
+    return _get$nonFatalAnrSampleRate(
+      _$$selfRef.pointer,
+      _id_get$nonFatalAnrSampleRate.pointer,
+    ).object<jni$_.JDouble?>();
+  }
+
+  static final _id_set$nonFatalAnrSampleRate = SentryAndroidOptions._class
+      .instanceMethodId(r'setNonFatalAnrSampleRate', r'(Ljava/lang/Double;)V');
+
+  static final _set$nonFatalAnrSampleRate =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setNonFatalAnrSampleRate(java.lang.Double double)`
+  set nonFatalAnrSampleRate(jni$_.JDouble? double) {
+    final _$$selfRef = reference;
+    final _$double = double?.reference ?? jni$_.jNullReference;
+    _set$nonFatalAnrSampleRate(
+      _$$selfRef.pointer,
+      _id_set$nonFatalAnrSampleRate.pointer,
+      _$double.pointer,
+    ).check();
+  }
+
+  static final _id_get$nonFatalAnrThresholdMs = SentryAndroidOptions._class
+      .instanceMethodId(r'getNonFatalAnrThresholdMs', r'()J');
+
+  static final _get$nonFatalAnrThresholdMs =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public long getNonFatalAnrThresholdMs()`
+  core$_.int get nonFatalAnrThresholdMs {
+    final _$$selfRef = reference;
+    return _get$nonFatalAnrThresholdMs(
+      _$$selfRef.pointer,
+      _id_get$nonFatalAnrThresholdMs.pointer,
+    ).long;
+  }
+
+  static final _id_set$nonFatalAnrThresholdMs = SentryAndroidOptions._class
+      .instanceMethodId(r'setNonFatalAnrThresholdMs', r'(J)V');
+
+  static final _set$nonFatalAnrThresholdMs =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Int64,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public void setNonFatalAnrThresholdMs(long j)`
+  set nonFatalAnrThresholdMs(core$_.int j) {
+    final _$$selfRef = reference;
+    _set$nonFatalAnrThresholdMs(
+      _$$selfRef.pointer,
+      _id_set$nonFatalAnrThresholdMs.pointer,
+      j,
+    ).check();
+  }
+
+  static final _id_get$hangManager = SentryAndroidOptions._class
+      .instanceMethodId(
+        r'getHangManager',
+        r'()Lio/sentry/android/core/hang/HangManager;',
+      );
+
+  static final _get$hangManager =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public io.sentry.android.core.hang.HangManager getHangManager()`
+  /// The returned object must be released after use, by calling the [release] method.
+  HangManager? get hangManager {
+    final _$$selfRef = reference;
+    return _get$hangManager(
+      _$$selfRef.pointer,
+      _id_get$hangManager.pointer,
+    ).object<HangManager?>();
+  }
+
+  static final _id_set$hangManager = SentryAndroidOptions._class
+      .instanceMethodId(
+        r'setHangManager',
+        r'(Lio/sentry/android/core/hang/HangManager;)V',
+      );
+
+  static final _set$hangManager =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setHangManager(io.sentry.android.core.hang.HangManager hangManager)`
+  set hangManager(HangManager? hangManager) {
+    final _$$selfRef = reference;
+    final _$hangManager = hangManager?.reference ?? jni$_.jNullReference;
+    _set$hangManager(
+      _$$selfRef.pointer,
+      _id_set$hangManager.pointer,
+      _$hangManager.pointer,
+    ).check();
+  }
+
   static final _id_get$isEnableAnrFingerprinting = SentryAndroidOptions._class
       .instanceMethodId(r'isEnableAnrFingerprinting', r'()Z');
 
@@ -3018,203 +3266,6 @@ final class $SentryAndroidOptions$Type$
   String get signature => r'Lio/sentry/android/core/SentryAndroidOptions;';
 }
 
-/// from: `io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration`
-extension type InternalSentrySdk$OptionsAndServicesConfiguration._(
-  jni$_.JObject _$this
-)
-    implements jni$_.JObject {
-  static final _class = jni$_.JClass.forName(
-    r'io/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration',
-  );
-
-  /// The type which includes information such as the signature of this class.
-  static const jni$_.JType<InternalSentrySdk$OptionsAndServicesConfiguration>
-  type = $InternalSentrySdk$OptionsAndServicesConfiguration$Type$();
-
-  /// Maps a specific port to the implemented interface.
-  static final core$_.Map<
-    core$_.int,
-    $InternalSentrySdk$OptionsAndServicesConfiguration
-  >
-  _$impls = {};
-  static jni$_.JObjectPtr _$invoke(
-    core$_.int port,
-    jni$_.JObjectPtr descriptor,
-    jni$_.JObjectPtr args,
-  ) {
-    return _$invokeMethod(
-      port,
-      jni$_.MethodInvocation.fromAddresses(0, descriptor.address, args.address),
-    );
-  }
-
-  static final jni$_.Pointer<
-    jni$_.NativeFunction<
-      jni$_.JObjectPtr Function(jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)
-    >
-  >
-  _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
-
-  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
-    core$_.int $p,
-    jni$_.MethodInvocation $i,
-  ) {
-    try {
-      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
-      final $a = $i.args;
-      if ($d ==
-          r'configure(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V') {
-        _$impls[$p]!.configure(
-          ($a![0] as SentryAndroidOptions),
-          ($a![1] as InternalServices$$HybridSdkServices),
-        );
-        return jni$_.nullptr;
-      }
-    } catch (e) {
-      return jni$_.ProtectedJniExtensions.newDartException(e);
-    }
-    return jni$_.nullptr;
-  }
-
-  static void implementIn(
-    jni$_.JImplementer implementer,
-    $InternalSentrySdk$OptionsAndServicesConfiguration $impl,
-  ) {
-    late final jni$_.RawReceivePort $p;
-    $p = jni$_.RawReceivePort(($m) {
-      if ($m == null) {
-        _$impls.remove($p.sendPort.nativePort);
-        $p.close();
-        return;
-      }
-      final $i = jni$_.MethodInvocation.fromMessage($m);
-      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
-      $i.args?.release();
-      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
-    });
-    implementer.add(
-      r'io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration',
-      $p,
-      _$invokePointer,
-      [
-        if ($impl.configure$async)
-          r'configure(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V',
-      ],
-    );
-    final $a = $p.sendPort.nativePort;
-    _$impls[$a] = $impl;
-  }
-
-  factory InternalSentrySdk$OptionsAndServicesConfiguration.implement(
-    $InternalSentrySdk$OptionsAndServicesConfiguration $impl,
-  ) {
-    final $i = jni$_.JImplementer();
-    implementIn($i, $impl);
-    return $i.implement<InternalSentrySdk$OptionsAndServicesConfiguration>();
-  }
-}
-
-extension InternalSentrySdk$OptionsAndServicesConfiguration$$Methods
-    on InternalSentrySdk$OptionsAndServicesConfiguration {
-  static final _id_configure = InternalSentrySdk$OptionsAndServicesConfiguration
-      ._class
-      .instanceMethodId(
-        r'configure',
-        r'(Lio/sentry/android/core/SentryAndroidOptions;Lio/sentry/internal/InternalServices$HybridSdkServices;)V',
-      );
-
-  static final _configure =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JThrowablePtr Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-                jni$_.VarArgs<
-                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
-                >,
-              )
-            >
-          >('globalEnv_CallVoidMethod')
-          .asFunction<
-            jni$_.JThrowablePtr Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-            )
-          >();
-
-  /// from: `public abstract void configure(io.sentry.android.core.SentryAndroidOptions sentryAndroidOptions, io.sentry.internal.InternalServices$HybridSdkServices hybridSdkServices)`
-  void configure(
-    SentryAndroidOptions sentryAndroidOptions,
-    InternalServices$$HybridSdkServices hybridSdkServices,
-  ) {
-    final _$$selfRef = reference;
-    final _$sentryAndroidOptions = sentryAndroidOptions.reference;
-    final _$hybridSdkServices = hybridSdkServices.reference;
-    _configure(
-      _$$selfRef.pointer,
-      _id_configure.pointer,
-      _$sentryAndroidOptions.pointer,
-      _$hybridSdkServices.pointer,
-    ).check();
-  }
-}
-
-abstract base mixin class $InternalSentrySdk$OptionsAndServicesConfiguration {
-  factory $InternalSentrySdk$OptionsAndServicesConfiguration({
-    required void Function(
-      SentryAndroidOptions sentryAndroidOptions,
-      InternalServices$$HybridSdkServices hybridSdkServices,
-    )
-    configure,
-    core$_.bool configure$async,
-  }) = _$InternalSentrySdk$OptionsAndServicesConfiguration;
-
-  void configure(
-    SentryAndroidOptions sentryAndroidOptions,
-    InternalServices$$HybridSdkServices hybridSdkServices,
-  );
-  core$_.bool get configure$async => false;
-}
-
-final class _$InternalSentrySdk$OptionsAndServicesConfiguration
-    with $InternalSentrySdk$OptionsAndServicesConfiguration {
-  _$InternalSentrySdk$OptionsAndServicesConfiguration({
-    required void Function(
-      SentryAndroidOptions sentryAndroidOptions,
-      InternalServices$$HybridSdkServices hybridSdkServices,
-    )
-    configure,
-    this.configure$async = false,
-  }) : _configure = configure;
-
-  final void Function(
-    SentryAndroidOptions sentryAndroidOptions,
-    InternalServices$$HybridSdkServices hybridSdkServices,
-  )
-  _configure;
-  final core$_.bool configure$async;
-
-  void configure(
-    SentryAndroidOptions sentryAndroidOptions,
-    InternalServices$$HybridSdkServices hybridSdkServices,
-  ) {
-    return _configure(sentryAndroidOptions, hybridSdkServices);
-  }
-}
-
-final class $InternalSentrySdk$OptionsAndServicesConfiguration$Type$
-    extends jni$_.JType<InternalSentrySdk$OptionsAndServicesConfiguration> {
-  @jni$_.internal
-  const $InternalSentrySdk$OptionsAndServicesConfiguration$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature =>
-      r'Lio/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration;';
-}
-
 /// from: `io.sentry.android.core.InternalSentrySdk`
 extension type InternalSentrySdk._(jni$_.JObject _$this)
     implements jni$_.JObject {
@@ -3250,89 +3301,6 @@ extension type InternalSentrySdk._(jni$_.JObject _$this)
       _$$classRef.pointer,
       _id_new$.pointer,
     ).object<InternalSentrySdk>();
-  }
-
-  static final _id_init = _class.staticMethodId(
-    r'init',
-    r'(Landroid/content/Context;Lio/sentry/ILogger;Lio/sentry/android/core/InternalSentrySdk$OptionsAndServicesConfiguration;)V',
-  );
-
-  static final _init =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JThrowablePtr Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-                jni$_.VarArgs<
-                  (
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                  )
-                >,
-              )
-            >
-          >('globalEnv_CallStaticVoidMethod')
-          .asFunction<
-            jni$_.JThrowablePtr Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-            )
-          >();
-
-  /// from: `static public void init(android.content.Context context, io.sentry.ILogger iLogger, io.sentry.android.core.InternalSentrySdk$OptionsAndServicesConfiguration optionsAndServicesConfiguration)`
-  static void init(
-    Context context,
-    ILogger iLogger,
-    InternalSentrySdk$OptionsAndServicesConfiguration
-    optionsAndServicesConfiguration,
-  ) {
-    final _$$classRef = _class.reference;
-    final _$context = context.reference;
-    final _$iLogger = iLogger.reference;
-    final _$optionsAndServicesConfiguration =
-        optionsAndServicesConfiguration.reference;
-    _init(
-      _$$classRef.pointer,
-      _id_init.pointer,
-      _$context.pointer,
-      _$iLogger.pointer,
-      _$optionsAndServicesConfiguration.pointer,
-    ).check();
-  }
-
-  static final _id_get$internalServices = _class.staticMethodId(
-    r'getInternalServices',
-    r'()Lio/sentry/internal/InternalServices;',
-  );
-
-  static final _get$internalServices =
-      jni$_.ProtectedJniExtensions.lookup<
-            jni$_.NativeFunction<
-              jni$_.JniResult Function(
-                jni$_.Pointer<jni$_.Void>,
-                jni$_.JMethodIDPtr,
-              )
-            >
-          >('globalEnv_CallStaticObjectMethod')
-          .asFunction<
-            jni$_.JniResult Function(
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.JMethodIDPtr,
-            )
-          >();
-
-  /// from: `static public io.sentry.internal.InternalServices getInternalServices()`
-  /// The returned object must be released after use, by calling the [release] method.
-  static InternalServices? get internalServices {
-    final _$$classRef = _class.reference;
-    return _get$internalServices(
-      _$$classRef.pointer,
-      _id_get$internalServices.pointer,
-    ).object<InternalServices?>();
   }
 
   static final _id_get$currentScope = _class.staticMethodId(
@@ -3709,7 +3677,7 @@ final class $BuildConfig$Type$ extends jni$_.JType<BuildConfig> {
 extension type ReplayIntegration._(jni$_.JObject _$this)
     implements
         jni$_.JObject,
-        Integration,
+        InternalIntegration,
         Closeable,
         ScreenshotRecorderCallback,
         TouchRecorderCallback,
@@ -3723,9 +3691,7 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
 
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<ReplayIntegration> type = $ReplayIntegration$Type$();
-  static final _id_new$ = _class.constructorId(
-    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V',
-  );
+  static final _id_new$ = _class.constructorId(r'(Landroid/content/Context;)V');
 
   static final _new$ =
       jni$_.ProtectedJniExtensions.lookup<
@@ -3733,14 +3699,7 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
               jni$_.JniResult Function(
                 jni$_.Pointer<jni$_.Void>,
                 jni$_.JMethodIDPtr,
-                jni$_.VarArgs<
-                  (
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                  )
-                >,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
               )
             >
           >('globalEnv_NewObject')
@@ -3749,37 +3708,23 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
               jni$_.Pointer<jni$_.Void>,
               jni$_.JMethodIDPtr,
               jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
             )
           >();
 
-  /// from: `public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0<? extends io.sentry.android.replay.Recorder> function0, kotlin.jvm.functions.Function1<? super io.sentry.protocol.SentryId, io.sentry.android.replay.ReplayCache> function1)`
+  /// from: `public void <init>(android.content.Context context)`
   /// The returned object must be released after use, by calling the [release] method.
-  factory ReplayIntegration(
-    Context context,
-    ICurrentDateProvider iCurrentDateProvider,
-    Function0? function0,
-    Function1? function1,
-  ) {
+  factory ReplayIntegration(Context context) {
     final _$$classRef = _class.reference;
     final _$context = context.reference;
-    final _$iCurrentDateProvider = iCurrentDateProvider.reference;
-    final _$function0 = function0?.reference ?? jni$_.jNullReference;
-    final _$function1 = function1?.reference ?? jni$_.jNullReference;
     return _new$(
       _$$classRef.pointer,
       _id_new$.pointer,
       _$context.pointer,
-      _$iCurrentDateProvider.pointer,
-      _$function0.pointer,
-      _$function1.pointer,
     ).object<ReplayIntegration>();
   }
 
   static final _id_new$1 = _class.constructorId(
-    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
+    r'(Landroid/content/Context;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V',
   );
 
   static final _new$1 =
@@ -3793,9 +3738,6 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
                     jni$_.Pointer<jni$_.Void>,
                     jni$_.Pointer<jni$_.Void>,
                     jni$_.Pointer<jni$_.Void>,
-                    jni$_.Pointer<jni$_.Void>,
-                    jni$_.Int32,
-                    jni$_.Pointer<jni$_.Void>,
                   )
                 >,
               )
@@ -3808,39 +3750,26 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
               jni$_.Pointer<jni$_.Void>,
               jni$_.Pointer<jni$_.Void>,
               jni$_.Pointer<jni$_.Void>,
-              jni$_.Pointer<jni$_.Void>,
-              core$_.int,
-              jni$_.Pointer<jni$_.Void>,
             )
           >();
 
-  /// from: `synthetic public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0 function0, kotlin.jvm.functions.Function1 function1, int i, kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// from: `public void <init>(android.content.Context context, kotlin.jvm.functions.Function0<? extends io.sentry.android.replay.Recorder> function0, kotlin.jvm.functions.Function1<? super io.sentry.protocol.SentryId, io.sentry.android.replay.ReplayCache> function1)`
   /// The returned object must be released after use, by calling the [release] method.
   factory ReplayIntegration.new$1(
-    Context? context,
-    ICurrentDateProvider? iCurrentDateProvider,
+    Context context,
     Function0? function0,
     Function1? function1,
-    core$_.int i,
-    DefaultConstructorMarker? defaultConstructorMarker,
   ) {
     final _$$classRef = _class.reference;
-    final _$context = context?.reference ?? jni$_.jNullReference;
-    final _$iCurrentDateProvider =
-        iCurrentDateProvider?.reference ?? jni$_.jNullReference;
+    final _$context = context.reference;
     final _$function0 = function0?.reference ?? jni$_.jNullReference;
     final _$function1 = function1?.reference ?? jni$_.jNullReference;
-    final _$defaultConstructorMarker =
-        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
     return _new$1(
       _$$classRef.pointer,
       _id_new$1.pointer,
       _$context.pointer,
-      _$iCurrentDateProvider.pointer,
       _$function0.pointer,
       _$function1.pointer,
-      i,
-      _$defaultConstructorMarker.pointer,
     ).object<ReplayIntegration>();
   }
 
@@ -3887,10 +3816,131 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
   }
 
   static final _id_new$3 = _class.constructorId(
-    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/sentry/android/replay/util/MainLooperHandler;Lkotlin/jvm/functions/Function0;)V',
+    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V',
   );
 
   static final _new$3 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0<? extends io.sentry.android.replay.Recorder> function0, kotlin.jvm.functions.Function1<? super io.sentry.protocol.SentryId, io.sentry.android.replay.ReplayCache> function1)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory ReplayIntegration.new$3(
+    Context context,
+    ICurrentDateProvider iCurrentDateProvider,
+    Function0? function0,
+    Function1? function1,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$context = context.reference;
+    final _$iCurrentDateProvider = iCurrentDateProvider.reference;
+    final _$function0 = function0?.reference ?? jni$_.jNullReference;
+    final _$function1 = function1?.reference ?? jni$_.jNullReference;
+    return _new$3(
+      _$$classRef.pointer,
+      _id_new$3.pointer,
+      _$context.pointer,
+      _$iCurrentDateProvider.pointer,
+      _$function0.pointer,
+      _$function1.pointer,
+    ).object<ReplayIntegration>();
+  }
+
+  static final _id_new$4 = _class.constructorId(
+    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  );
+
+  static final _new$4 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Int32,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `synthetic public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0 function0, kotlin.jvm.functions.Function1 function1, int i, kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory ReplayIntegration.new$4(
+    Context? context,
+    ICurrentDateProvider? iCurrentDateProvider,
+    Function0? function0,
+    Function1? function1,
+    core$_.int i,
+    DefaultConstructorMarker? defaultConstructorMarker,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$context = context?.reference ?? jni$_.jNullReference;
+    final _$iCurrentDateProvider =
+        iCurrentDateProvider?.reference ?? jni$_.jNullReference;
+    final _$function0 = function0?.reference ?? jni$_.jNullReference;
+    final _$function1 = function1?.reference ?? jni$_.jNullReference;
+    final _$defaultConstructorMarker =
+        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
+    return _new$4(
+      _$$classRef.pointer,
+      _id_new$4.pointer,
+      _$context.pointer,
+      _$iCurrentDateProvider.pointer,
+      _$function0.pointer,
+      _$function1.pointer,
+      i,
+      _$defaultConstructorMarker.pointer,
+    ).object<ReplayIntegration>();
+  }
+
+  static final _id_new$5 = _class.constructorId(
+    r'(Landroid/content/Context;Lio/sentry/time/EpochClock;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/sentry/android/replay/util/MainLooperHandler;Lkotlin/jvm/functions/Function0;)V',
+  );
+
+  static final _new$5 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JniResult Function(
@@ -3924,11 +3974,11 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
             )
           >();
 
-  /// from: `public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0<? extends io.sentry.android.replay.Recorder> function0, kotlin.jvm.functions.Function1<? super io.sentry.protocol.SentryId, io.sentry.android.replay.ReplayCache> function1, kotlin.jvm.functions.Function1<? super java.lang.Boolean, ? extends io.sentry.android.replay.capture.CaptureStrategy> function11, io.sentry.android.replay.util.MainLooperHandler mainLooperHandler, kotlin.jvm.functions.Function0<io.sentry.android.replay.gestures.GestureRecorder> function01)`
+  /// from: `public void <init>(android.content.Context context, io.sentry.time.EpochClock epochClock, kotlin.jvm.functions.Function0<? extends io.sentry.android.replay.Recorder> function0, kotlin.jvm.functions.Function1<? super io.sentry.protocol.SentryId, io.sentry.android.replay.ReplayCache> function1, kotlin.jvm.functions.Function1<? super java.lang.Boolean, ? extends io.sentry.android.replay.capture.CaptureStrategy> function11, io.sentry.android.replay.util.MainLooperHandler mainLooperHandler, kotlin.jvm.functions.Function0<io.sentry.android.replay.gestures.GestureRecorder> function01)`
   /// The returned object must be released after use, by calling the [release] method.
-  factory ReplayIntegration.new$3(
+  factory ReplayIntegration.new$5(
     Context context,
-    ICurrentDateProvider iCurrentDateProvider,
+    EpochClock? epochClock,
     Function0? function0,
     Function1? function1,
     Function1? function11,
@@ -3937,18 +3987,18 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
   ) {
     final _$$classRef = _class.reference;
     final _$context = context.reference;
-    final _$iCurrentDateProvider = iCurrentDateProvider.reference;
+    final _$epochClock = epochClock?.reference ?? jni$_.jNullReference;
     final _$function0 = function0?.reference ?? jni$_.jNullReference;
     final _$function1 = function1?.reference ?? jni$_.jNullReference;
     final _$function11 = function11?.reference ?? jni$_.jNullReference;
     final _$mainLooperHandler =
         mainLooperHandler?.reference ?? jni$_.jNullReference;
     final _$function01 = function01?.reference ?? jni$_.jNullReference;
-    return _new$3(
+    return _new$5(
       _$$classRef.pointer,
-      _id_new$3.pointer,
+      _id_new$5.pointer,
       _$context.pointer,
-      _$iCurrentDateProvider.pointer,
+      _$epochClock.pointer,
       _$function0.pointer,
       _$function1.pointer,
       _$function11.pointer,
@@ -3957,11 +4007,11 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
     ).object<ReplayIntegration>();
   }
 
-  static final _id_new$4 = _class.constructorId(
-    r'(Landroid/content/Context;Lio/sentry/transport/ICurrentDateProvider;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/sentry/android/replay/util/MainLooperHandler;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  static final _id_new$6 = _class.constructorId(
+    r'(Landroid/content/Context;Lio/sentry/time/EpochClock;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lio/sentry/android/replay/util/MainLooperHandler;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V',
   );
 
-  static final _new$4 =
+  static final _new$6 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JniResult Function(
@@ -3999,11 +4049,11 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
             )
           >();
 
-  /// from: `synthetic public void <init>(android.content.Context context, io.sentry.transport.ICurrentDateProvider iCurrentDateProvider, kotlin.jvm.functions.Function0 function0, kotlin.jvm.functions.Function1 function1, kotlin.jvm.functions.Function1 function11, io.sentry.android.replay.util.MainLooperHandler mainLooperHandler, kotlin.jvm.functions.Function0 function01, int i, kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// from: `synthetic public void <init>(android.content.Context context, io.sentry.time.EpochClock epochClock, kotlin.jvm.functions.Function0 function0, kotlin.jvm.functions.Function1 function1, kotlin.jvm.functions.Function1 function11, io.sentry.android.replay.util.MainLooperHandler mainLooperHandler, kotlin.jvm.functions.Function0 function01, int i, kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
   /// The returned object must be released after use, by calling the [release] method.
-  factory ReplayIntegration.new$4(
+  factory ReplayIntegration.new$6(
     Context? context,
-    ICurrentDateProvider? iCurrentDateProvider,
+    EpochClock? epochClock,
     Function0? function0,
     Function1? function1,
     Function1? function11,
@@ -4014,8 +4064,7 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
   ) {
     final _$$classRef = _class.reference;
     final _$context = context?.reference ?? jni$_.jNullReference;
-    final _$iCurrentDateProvider =
-        iCurrentDateProvider?.reference ?? jni$_.jNullReference;
+    final _$epochClock = epochClock?.reference ?? jni$_.jNullReference;
     final _$function0 = function0?.reference ?? jni$_.jNullReference;
     final _$function1 = function1?.reference ?? jni$_.jNullReference;
     final _$function11 = function11?.reference ?? jni$_.jNullReference;
@@ -4024,11 +4073,11 @@ extension type ReplayIntegration._(jni$_.JObject _$this)
     final _$function01 = function01?.reference ?? jni$_.jNullReference;
     final _$defaultConstructorMarker =
         defaultConstructorMarker?.reference ?? jni$_.jNullReference;
-    return _new$4(
+    return _new$6(
       _$$classRef.pointer,
-      _id_new$4.pointer,
+      _id_new$6.pointer,
       _$context.pointer,
-      _$iCurrentDateProvider.pointer,
+      _$epochClock.pointer,
       _$function0.pointer,
       _$function1.pointer,
       _$function11.pointer,
@@ -4070,6 +4119,40 @@ extension ReplayIntegration$$Methods on ReplayIntegration {
     ).object<File?>();
   }
 
+  static final _id_set$recorder = ReplayIntegration._class.instanceMethodId(
+    r'setRecorder',
+    r'(Lio/sentry/android/replay/Recorder;)V',
+  );
+
+  static final _set$recorder =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun setRecorder(recorder: io.sentry.android.replay.Recorder?): kotlin.Unit`
+  set recorder(Recorder? recorder) {
+    final _$$selfRef = reference;
+    final _$recorder = recorder?.reference ?? jni$_.jNullReference;
+    _set$recorder(
+      _$$selfRef.pointer,
+      _id_set$recorder.pointer,
+      _$recorder.pointer,
+    ).check();
+  }
+
   static final _id_register = ReplayIntegration._class.instanceMethodId(
     r'register',
     r'(Lio/sentry/IScopes;Lio/sentry/SentryOptions;)V',
@@ -4106,6 +4189,56 @@ extension ReplayIntegration$$Methods on ReplayIntegration {
       _id_register.pointer,
       _$iScopes.pointer,
       _$sentryOptions.pointer,
+    ).check();
+  }
+
+  static final _id_register$1 = ReplayIntegration._class.instanceMethodId(
+    r'register',
+    r'(Lio/sentry/IScopes;Lio/sentry/SentryOptions;Lio/sentry/internal/InternalServices;)V',
+  );
+
+  static final _register$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                    jni$_.Pointer<jni$_.Void>,
+                  )
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun register(scopes: io.sentry.IScopes, options: io.sentry.SentryOptions, services: io.sentry.internal.InternalServices): kotlin.Unit`
+  void register$1(
+    IScopes iScopes,
+    SentryOptions sentryOptions,
+    InternalServices internalServices,
+  ) {
+    final _$$selfRef = reference;
+    final _$iScopes = iScopes.reference;
+    final _$sentryOptions = sentryOptions.reference;
+    final _$internalServices = internalServices.reference;
+    _register$1(
+      _$$selfRef.pointer,
+      _id_register$1.pointer,
+      _$iScopes.pointer,
+      _$sentryOptions.pointer,
+      _$internalServices.pointer,
     ).check();
   }
 
@@ -4763,9 +4896,51 @@ extension ReplayIntegration$$Methods on ReplayIntegration {
   }
 
   static final _id_onScreenshotRecorded$1 = ReplayIntegration._class
-      .instanceMethodId(r'onScreenshotRecorded', r'(Ljava/io/File;J)V');
+      .instanceMethodId(r'onScreenshotRecorded', r'([BII)V');
 
   static final _onScreenshotRecorded$1 =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Int32, jni$_.Int32)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              core$_.int,
+              core$_.int,
+            )
+          >();
+
+  /// from: `public fun onScreenshotRecorded(pixels: kotlin.ByteArray, width: kotlin.Int, height: kotlin.Int): kotlin.Unit`
+  void onScreenshotRecorded$1(
+    jni$_.JByteArray bs,
+    core$_.int i,
+    core$_.int i1,
+  ) {
+    final _$$selfRef = reference;
+    final _$bs = bs.reference;
+    _onScreenshotRecorded$1(
+      _$$selfRef.pointer,
+      _id_onScreenshotRecorded$1.pointer,
+      _$bs.pointer,
+      i,
+      i1,
+    ).check();
+  }
+
+  static final _id_onScreenshotRecorded$2 = ReplayIntegration._class
+      .instanceMethodId(r'onScreenshotRecorded', r'(Ljava/io/File;J)V');
+
+  static final _onScreenshotRecorded$2 =
       jni$_.ProtectedJniExtensions.lookup<
             jni$_.NativeFunction<
               jni$_.JThrowablePtr Function(
@@ -4785,12 +4960,12 @@ extension ReplayIntegration$$Methods on ReplayIntegration {
           >();
 
   /// from: `public fun onScreenshotRecorded(screenshot: java.io.File, frameTimestamp: kotlin.Long): kotlin.Unit`
-  void onScreenshotRecorded$1(File file, core$_.int j) {
+  void onScreenshotRecorded$2(File file, core$_.int j) {
     final _$$selfRef = reference;
     final _$file = file.reference;
-    _onScreenshotRecorded$1(
+    _onScreenshotRecorded$2(
       _$$selfRef.pointer,
-      _id_onScreenshotRecorded$1.pointer,
+      _id_onScreenshotRecorded$2.pointer,
       _$file.pointer,
       j,
     ).check();
@@ -18004,6 +18179,7 @@ extension SentryOptions$$Methods on SentryOptions {
 
   /// from: `public io.sentry.ISentryExecutorService getExecutorService()`
   /// The returned object must be released after use, by calling the [release] method.
+  @core$_.Deprecated('This Java method is deprecated.')
   ISentryExecutorService get executorService {
     final _$$selfRef = reference;
     return _get$executorService(
@@ -18036,6 +18212,7 @@ extension SentryOptions$$Methods on SentryOptions {
           >();
 
   /// from: `public void setExecutorService(io.sentry.ISentryExecutorService iSentryExecutorService)`
+  @core$_.Deprecated('This Java method is deprecated.')
   set executorService(ISentryExecutorService iSentryExecutorService) {
     final _$$selfRef = reference;
     final _$iSentryExecutorService = iSentryExecutorService.reference;
@@ -43020,6 +43197,24 @@ final class $SentryWebViewTracingOptions$Type$
       r'Lio/sentry/android/core/SentryWebViewTracingOptions;';
 }
 
+/// from: `io.sentry.android.core.hang.HangManager`
+///
+/// WARNING: HangManager is a stub. To generate bindings for this class, include
+/// io.sentry.android.core.hang.HangManager in your config's classes list.
+///
+extension type HangManager._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<HangManager> type = $HangManager$Type$();
+}
+
+final class $HangManager$Type$ extends jni$_.JType<HangManager> {
+  @jni$_.internal
+  const $HangManager$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/android/core/hang/HangManager;';
+}
+
 /// from: `io.sentry.SentryFeedbackOptions$OptionsConfigurator`
 ///
 /// WARNING: SentryFeedbackOptions$$OptionsConfigurator is a stub. To generate bindings for this class, include
@@ -43062,25 +43257,6 @@ final class $SentryEvent$Type$ extends jni$_.JType<SentryEvent> {
   String get signature => r'Lio/sentry/SentryEvent;';
 }
 
-/// from: `io.sentry.internal.InternalServices`
-///
-/// WARNING: InternalServices is a stub. To generate bindings for this class, include
-/// io.sentry.internal.InternalServices in your config's classes list.
-///
-extension type InternalServices._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<InternalServices> type = $InternalServices$Type$();
-}
-
-final class $InternalServices$Type$ extends jni$_.JType<InternalServices> {
-  @jni$_.internal
-  const $InternalServices$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lio/sentry/internal/InternalServices;';
-}
-
 /// from: `io.sentry.IScope`
 ///
 /// WARNING: IScope is a stub. To generate bindings for this class, include
@@ -43115,49 +43291,6 @@ final class $Enum$Type$ extends jni$_.JType<Enum> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Ljava/lang/Enum;';
-}
-
-/// from: `io.sentry.internal.InternalServices$HybridSdkServices`
-///
-/// WARNING: InternalServices$$HybridSdkServices is a stub. To generate bindings for this class, include
-/// io.sentry.internal.InternalServices$HybridSdkServices in your config's classes list.
-///
-extension type InternalServices$$HybridSdkServices._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<InternalServices$$HybridSdkServices> type =
-      $InternalServices$$HybridSdkServices$Type$();
-}
-
-final class $InternalServices$$HybridSdkServices$Type$
-    extends jni$_.JType<InternalServices$$HybridSdkServices> {
-  @jni$_.internal
-  const $InternalServices$$HybridSdkServices$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature =>
-      r'Lio/sentry/internal/InternalServices$HybridSdkServices;';
-}
-
-/// from: `io.sentry.transport.ICurrentDateProvider`
-///
-/// WARNING: ICurrentDateProvider is a stub. To generate bindings for this class, include
-/// io.sentry.transport.ICurrentDateProvider in your config's classes list.
-///
-extension type ICurrentDateProvider._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<ICurrentDateProvider> type =
-      $ICurrentDateProvider$Type$();
-}
-
-final class $ICurrentDateProvider$Type$
-    extends jni$_.JType<ICurrentDateProvider> {
-  @jni$_.internal
-  const $ICurrentDateProvider$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lio/sentry/transport/ICurrentDateProvider;';
 }
 
 /// from: `kotlin.jvm.functions.Function0`
@@ -43230,6 +43363,27 @@ final class $ReplayCache$Type$ extends jni$_.JType<ReplayCache> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/android/replay/ReplayCache;';
+}
+
+/// from: `io.sentry.transport.ICurrentDateProvider`
+///
+/// WARNING: ICurrentDateProvider is a stub. To generate bindings for this class, include
+/// io.sentry.transport.ICurrentDateProvider in your config's classes list.
+///
+extension type ICurrentDateProvider._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<ICurrentDateProvider> type =
+      $ICurrentDateProvider$Type$();
+}
+
+final class $ICurrentDateProvider$Type$
+    extends jni$_.JType<ICurrentDateProvider> {
+  @jni$_.internal
+  const $ICurrentDateProvider$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/transport/ICurrentDateProvider;';
 }
 
 /// from: `kotlin.jvm.internal.DefaultConstructorMarker`
@@ -43347,6 +43501,25 @@ final class $IScopes$Type$ extends jni$_.JType<IScopes> {
   String get signature => r'Lio/sentry/IScopes;';
 }
 
+/// from: `io.sentry.internal.InternalServices`
+///
+/// WARNING: InternalServices is a stub. To generate bindings for this class, include
+/// io.sentry.internal.InternalServices in your config's classes list.
+///
+extension type InternalServices._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<InternalServices> type = $InternalServices$Type$();
+}
+
+final class $InternalServices$Type$ extends jni$_.JType<InternalServices> {
+  @jni$_.internal
+  const $InternalServices$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/internal/InternalServices;';
+}
+
 /// from: `io.sentry.ReplayBreadcrumbConverter`
 ///
 /// WARNING: ReplayBreadcrumbConverter is a stub. To generate bindings for this class, include
@@ -43426,6 +43599,27 @@ final class $MotionEvent$Type$ extends jni$_.JType<MotionEvent> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Landroid/view/MotionEvent;';
+}
+
+/// from: `io.sentry.internal.InternalIntegration`
+///
+/// WARNING: InternalIntegration is a stub. To generate bindings for this class, include
+/// io.sentry.internal.InternalIntegration in your config's classes list.
+///
+extension type InternalIntegration._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<InternalIntegration> type =
+      $InternalIntegration$Type$();
+}
+
+final class $InternalIntegration$Type$
+    extends jni$_.JType<InternalIntegration> {
+  @jni$_.internal
+  const $InternalIntegration$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/internal/InternalIntegration;';
 }
 
 /// from: `java.io.Closeable`
