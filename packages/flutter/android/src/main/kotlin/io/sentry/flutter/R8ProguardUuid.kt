@@ -41,7 +41,7 @@ internal object R8ProguardUuid {
   private const val DEBUG_META_PROPERTIES = "sentry-debug-meta.properties"
   private const val SAGP_PROGUARD_UUIDS = "io.sentry.ProguardUuids"
   private const val SAGP_BUNDLE_IDS = "io.sentry.bundle-ids"
-  private const val JVM_SOURCE_BUNDLE_PREFIX = "sentry-jvm-source-bundle:"
+  private const val JVM_SOURCE_BUNDLE_PREFIX = "sentry-jvm-source-bundle"
   private const val PROGUARD_IMAGE_TYPE = "proguard"
 
   /** Every map ID when there is more than one, for the current `SentryAndroid.init`. */
@@ -169,7 +169,7 @@ internal object R8ProguardUuid {
 
   /**
    * Adds the IDs of the Java/Kotlin source bundles sentry_dart_plugin uploads
-   * with `upload_jvm_sources`. The native SDK reports each one as a `jvm`
+   * with `upload_sources: true`. The native SDK reports each one as a `jvm`
    * debug image. A bundle that was never uploaded only costs an unused image.
    */
   internal fun applyBundleIds(
@@ -452,7 +452,7 @@ internal object R8ProguardUuid {
    * [uuidFromMapId], so the mapping and the bundle never share an ID.
    */
   fun bundleIdFromMapId(mapId: String): String {
-    val name = (JVM_SOURCE_BUNDLE_PREFIX + mapId.lowercase()).toByteArray(Charsets.UTF_8)
+    val name = ("$JVM_SOURCE_BUNDLE_PREFIX:" + mapId.lowercase()).toByteArray(Charsets.UTF_8)
     return UUID.nameUUIDFromBytes(name).toString()
   }
 
