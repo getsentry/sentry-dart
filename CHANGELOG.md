@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### Dart
+
+- Keep baggage values with equal signs ([#4342](https://github.com/getsentry/sentry-dart/pull/4342))
+
 ## 10.8.0
 
 ### Features
