@@ -109,53 +109,6 @@ runApp(
 This adds performance tracing for all `AssetBundle` usages, where the `AssetBundle` is accessed with `DefaultAssetBundle.of(context)`.
 This includes all of Flutters internal access of `AssetBundle`s, like `Image.asset` for example.
 
-##### Continuous profiling on iOS and macOS (experimental)
-
-Manual recording is the default. Set a session sample rate during initialization, then call the profiler around the work you want to record.
-
-```dart
-await SentryFlutter.init((options) {
-  options.dsn = 'YOUR_DSN';
-  options.profiling.sessionSampleRate = 0.1; // Sample 10% of foreground sessions.
-});
-
-await SentryFlutter.startProfiler();
-try {
-  await performWork();
-} finally {
-  await SentryFlutter.stopProfiler();
-}
-```
-
-When Flutter initializes Cocoa, profiling is disabled by default. If you initialize Cocoa yourself, set its session sample rate in `configureProfiling`. Without that configuration, Cocoa records every manual start.
-
-With tracing enabled, Dart transactions and streamed spans that start while Cocoa is recording link to that profile automatically. When a span or transaction supplies an explicit start timestamp, the SDK omits the link because Cocoa only exposes the currently active profile.
-
-To capture startup work, also set `options.profiling.profileAppStarts = true`. Cocoa applies that setting on a subsequent launch. Call `stopProfiler()` when startup work finishes. If Flutter initializes Cocoa with profiling disabled on the next launch, it requests a stop for any recording already in progress. Cocoa finishes the current profile chunk before stopping.
-
-To record automatically while sampled Dart roots are active, enable trace mode when Flutter initializes Cocoa.
-
-```dart
-await SentryFlutter.init((options) {
-  options.dsn = 'YOUR_DSN';
-  options.tracesSampleRate = 1.0;
-  options.profiling.sessionSampleRate = 0.1;
-  options.profiling.lifecycle = SentryProfileLifecycle.trace;
-});
-
-Sentry.startSpanSync('parse dashboard', (_) => parseDashboard());
-```
-
-Await `SentryFlutter.init` before starting work you want to profile. Roots that start before profiler setup completes won't trigger a recording.
-
-In a sampled session, the first sampled root starts recording before its callback runs. Overlapping roots share the recording. When the last root finishes, Cocoa stops at the end of the current chunk. This works with streamed spans and transactions. Children and roots with explicit start timestamps don't trigger recording. Trace mode ignores manual controls and `profileAppStarts`.
-
-On iOS, Cocoa stops recording when the app becomes inactive. Roots started while the app is inactive or in the background don't restart profiling. After the app resumes, the next sampled root starts a new recording. Roots that were open before the interruption don't keep the new recording alive.
-
-Trace mode has no recording timeout. Prefer `startSpan` or `startSpanSync` for scoped work. If you use `startInactiveSpan`, call `end()` in a `finally` block. Finish transactions and any children they wait for. An unfinished root can keep recording and consuming profile quota for the rest of the session.
-
-Upload the Flutter split debug symbols for your release build to see Dart function names and source lines.
-
 ##### Tracking HTTP events
 
 Please see the instructions [here](https://pub.dev/packages/sentry).

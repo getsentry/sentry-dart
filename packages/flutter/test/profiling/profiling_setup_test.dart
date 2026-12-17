@@ -120,18 +120,23 @@ void main() {
       expect(fixture.options.profiler, isNull);
     });
 
-    test('keeps manual controls available when the host initializes Cocoa', () {
-      fixture.options.autoInitializeNativeSdk = false;
-      final setup = fixture.getSut();
-      expect(fixture.lifecycleFeatures, isEmpty);
-      final manual = fixture.options.profiler as ManualProfiler;
-      manual.start();
-      expect(manual.currentProfilerId, 'recording');
-      manual.stop();
-      setup.close();
-      expect(fixture.native.calls, ['start', 'stop']);
-      expect(fixture.options.profiler, isNull);
-    });
+    test(
+      'keeps manual controls available when the host initializes Cocoa',
+      () async {
+        fixture.options.autoInitializeNativeSdk = false;
+        await Sentry.init((_) {}, options: fixture.options);
+        addTearDown(Sentry.close);
+        final setup = fixture.getSut();
+        expect(fixture.lifecycleFeatures, isEmpty);
+
+        SentryFlutter.startProfiler();
+        expect(fixture.options.profiler!.currentProfilerId, 'recording');
+        SentryFlutter.stopProfiler();
+        setup.close();
+        expect(fixture.native.calls, ['start', 'stop']);
+        expect(fixture.options.profiler, isNull);
+      },
+    );
 
     test(
       'warns when tracing is disabled or app start profiling is requested',
@@ -173,10 +178,10 @@ void main() {
       addTearDown(setup.close);
       fixture.native.calls.clear();
 
-      await SentryFlutter.startProfiler();
+      SentryFlutter.startProfiler();
       expect(fixture.native.calls, isEmpty);
       final root = Sentry.startInactiveSpan('work');
-      await SentryFlutter.stopProfiler();
+      SentryFlutter.stopProfiler();
       expect(fixture.native.calls, ['start']);
       root.end();
       expect(fixture.native.calls, ['start', 'stop']);

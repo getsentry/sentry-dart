@@ -89,7 +89,7 @@ void main() {
         });
       });
 
-      await SentryFlutter.startProfiler();
+      SentryFlutter.startProfiler();
       try {
         final span = Sentry.startInactiveSpan('profiled work');
         span.end();
@@ -98,7 +98,7 @@ void main() {
           matches(RegExp(r'^[0-9a-f]{32}$')),
         );
       } finally {
-        await SentryFlutter.stopProfiler();
+        SentryFlutter.stopProfiler();
       }
     }, skip: !Platform.isIOS && !Platform.isMacOS);
 

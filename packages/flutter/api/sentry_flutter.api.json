@@ -1983,7 +1983,7 @@
             "entryPoints": []
           },
           {
-            "returnTypeName": "Future<void>",
+            "returnTypeName": "void",
             "name": "startProfiler",
             "isDeprecated": false,
             "isExperimental": true,
@@ -1994,7 +1994,7 @@
             "entryPoints": []
           },
           {
-            "returnTypeName": "Future<void>",
+            "returnTypeName": "void",
             "name": "stopProfiler",
             "isDeprecated": false,
             "isExperimental": true,

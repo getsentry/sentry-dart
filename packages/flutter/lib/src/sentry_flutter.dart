@@ -522,23 +522,26 @@ mixin SentryFlutter {
     }
   }
 
-  /// Starts continuous profiling on iOS and macOS for sampled sessions.
+  /// Starts continuous profiling synchronously for sampled sessions on iOS
+  /// and macOS. Call [stopProfiler] when the work finishes.
+  ///
   /// Set [SentryProfilingOptions.sessionSampleRate] during Flutter initialization.
   /// If the app initializes Cocoa itself, set `configureProfiling` there to
   /// enable session sampling. Without it, Cocoa records every manual start.
   /// This has no effect in trace mode or on unsupported platforms.
   @experimental
-  static Future<void> startProfiler() async {
+  static void startProfiler() {
     if (Sentry.currentHub.options.profiler case final ManualProfiler profiler) {
       profiler.start();
     }
   }
 
   /// Requests that Cocoa stop recording after the current profile chunk.
-  /// The returned future completes when Cocoa handles the request.
+  /// Returns immediately. Calling [startProfiler] before the chunk ends
+  /// cancels the pending stop.
   /// This has no effect in trace mode or on unsupported platforms.
   @experimental
-  static Future<void> stopProfiler() async {
+  static void stopProfiler() {
     if (Sentry.currentHub.options.profiler case final ManualProfiler profiler) {
       profiler.stop();
     }
