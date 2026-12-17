@@ -22,6 +22,9 @@ void main() {
     testWidgets(
       'profiles synchronous work and cancels a pending stop on restart',
       (tester) async {
+        // Flutter resets the lifecycle state between tests. iOS only starts
+        // a new trace profile while the app is resumed.
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         final server = await _EnvelopeServer.start();
         addTearDown(server.close);
         await restoreFlutterOnErrorAfter(() async {
