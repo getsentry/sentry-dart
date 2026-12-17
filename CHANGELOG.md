@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### SQFlite
+
+- Forward devInvokeSqlMethod arguments ([#4346](https://github.com/getsentry/sentry-dart/pull/4346))
+
 ## 10.8.0
 
 ### Features
