@@ -908,6 +908,29 @@ void main() {
       );
     }
 
+    test('omits maxCacheItems by default', () async {
+      final options = defaultTestOptions()
+        ..platform = MockPlatform.iOS()
+        ..methodChannel = channel;
+      sut = createBinding(options);
+
+      final args = await callInitAndCaptureArgs(options);
+
+      expect(args.containsKey('maxCacheItems'), isFalse);
+    });
+
+    test('forwards maxCacheItems when set', () async {
+      final options = defaultTestOptions()
+        ..platform = MockPlatform.iOS()
+        ..methodChannel = channel
+        ..maxCacheItems = 77;
+      sut = createBinding(options);
+
+      final args = await callInitAndCaptureArgs(options);
+
+      expect(args['maxCacheItems'], 77);
+    });
+
     test('forwards sampleRate', () async {
       final options = defaultTestOptions()
         ..platform = MockPlatform.iOS()

@@ -99,14 +99,18 @@ class SentryFlutterOptions extends SentryOptions {
   /// consider using [useFlutterBreadcrumbTracking].
   bool enableAutoNativeBreadcrumbs = true;
 
-  int _maxCacheItems = 30;
+  int? _maxCacheItems;
 
-  /// Defines the maximal amount of offline stored events. Default is 30.
+  /// Defines the maximal amount of offline stored events.
+  /// When `null`, the native SDK's default applies: 100 on Android and 30 on
+  /// iOS and macOS. Negative values are ignored.
   /// Only available on Android, iOS and macOS.
-  int get maxCacheItems => _maxCacheItems;
+  int? get maxCacheItems => _maxCacheItems;
 
-  set maxCacheItems(int value) {
-    _maxCacheItems = value >= 0 ? value : _maxCacheItems;
+  set maxCacheItems(int? value) {
+    if (value == null || value >= 0) {
+      _maxCacheItems = value;
+    }
   }
 
   /// Consider disabling [enableAutoNativeBreadcrumbs] if you

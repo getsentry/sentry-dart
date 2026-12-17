@@ -2495,7 +2495,7 @@
             "isWriteable": true
           },
           {
-            "typeName": "int",
+            "typeName": "int?",
             "name": "maxCacheItems",
             "isDeprecated": false,
             "isExperimental": false,

@@ -12,6 +12,20 @@ void main() {
       expect(options.traceLifecycle, SentryTraceLifecycle.stream);
     });
 
+    test('leaves maxCacheItems to the native SDK by default', () {
+      final options = defaultTestOptions();
+
+      expect(options.maxCacheItems, isNull);
+    });
+
+    test('ignores a negative maxCacheItems', () {
+      final options = defaultTestOptions()..maxCacheItems = 10;
+
+      options.maxCacheItems = -1;
+
+      expect(options.maxCacheItems, 10);
+    });
+
     testWidgets('auto breadcrumb tracking: has native integration', (
       WidgetTester tester,
     ) async {
