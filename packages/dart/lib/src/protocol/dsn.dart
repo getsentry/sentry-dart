@@ -46,18 +46,23 @@ class Dsn {
         ? ':${uriCopy.port}'
         : '';
 
-    final pathLength = uriCopy.pathSegments.length;
+    final segments = uriCopy.pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .toList();
+    final pathLength = segments.length;
 
     String apiPath;
     if (pathLength > 1) {
       // some paths would present before the projectID in the uri
-      apiPath = (uriCopy.pathSegments.sublist(0, pathLength - 1) + ['api'])
-          .join('/');
+      apiPath = (segments.sublist(0, pathLength - 1) + ['api']).join('/');
     } else {
       apiPath = 'api';
     }
+    final host = uriCopy.host.contains(':')
+        ? '[${uriCopy.host}]'
+        : uriCopy.host;
     return Uri.parse(
-      '${uriCopy.scheme}://${uriCopy.host}$port/$apiPath/$projectId/envelope/',
+      '${uriCopy.scheme}://$host$port/$apiPath/$projectId/envelope/',
     );
   }
 
@@ -66,7 +71,10 @@ class Dsn {
     final uri = Uri.parse(dsn);
     final userInfo = uri.userInfo.split(':');
 
-    if (uri.pathSegments.isEmpty) {
+    final segments = uri.pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .toList();
+    if (segments.isEmpty) {
       throw ArgumentError(
         'Project ID not found in the URI path of the DSN URI: $dsn',
       );
@@ -75,7 +83,7 @@ class Dsn {
     return Dsn(
       publicKey: userInfo[0],
       secretKey: userInfo.length >= 2 ? userInfo[1] : null,
-      projectId: uri.pathSegments.last,
+      projectId: segments.last,
       uri: uri,
     );
   }
