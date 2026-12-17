@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### Dart
+
+- Handle trailing slash and IPv6 hosts in DSN parsing ([#4340](https://github.com/getsentry/sentry-dart/pull/4340))
+
 ## 10.8.0
 
 ### Features
