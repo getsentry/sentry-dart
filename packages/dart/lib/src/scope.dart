@@ -503,15 +503,23 @@ class Scope {
     if (eventUser == null && scopeUser != null) {
       return scopeUser;
     }
-    // otherwise the user of scope takes precedence over the event user
-    return scopeUser
-      ?..id = eventUser?.id
-      ..email = eventUser?.email
-      ..ipAddress = eventUser?.ipAddress
-      ..username = eventUser?.username
-      ..data = _mergeUserData(eventUser?.data, scopeUser.data)
+    if (scopeUser == null || eventUser == null) {
+      return null;
+    }
+    // Event fields take precedence, but unset event fields must not erase
+    // scope values, and merging must not mutate the scope user.
+    return SentryUser(
+      id: eventUser.id ?? scopeUser.id,
+      username: eventUser.username ?? scopeUser.username,
+      email: eventUser.email ?? scopeUser.email,
+      ipAddress: eventUser.ipAddress ?? scopeUser.ipAddress,
+      geo: eventUser.geo ?? scopeUser.geo,
+      name: eventUser.name ?? scopeUser.name,
+      data: _mergeUserData(eventUser.data, scopeUser.data),
       // ignore: deprecated_member_use_from_same_package
-      ..extras = _mergeUserData(eventUser?.extras, scopeUser.extras);
+      extras: _mergeUserData(eventUser.extras, scopeUser.extras),
+      unknown: eventUser.unknown ?? scopeUser.unknown,
+    );
   }
 
   /// If the User on the scope and the user of an event have extra entries with
