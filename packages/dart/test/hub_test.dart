@@ -1364,9 +1364,22 @@ void main() {
     });
   });
 
-  test('clones', () {
-    // TODO I'm not sure how to test it
-    // could we set [hub.stack] as @visibleForTesting ?
+  test('clones', () async {
+    final fixture = Fixture();
+    final hub = fixture.getSut();
+    hub.configureScope((scope) {
+      scope.setTag('k', 'v');
+      scope.setUser(SentryUser(id: 'user-1'));
+    });
+
+    final clone = hub.clone();
+
+    expect(clone.scope.tags, {'k': 'v'});
+    expect(clone.scope.user?.id, 'user-1');
+    expect(clone.isEnabled, isTrue);
+
+    await hub.close();
+    expect(hub.clone().isEnabled, isFalse);
   });
 
   group('Hub withScope', () {
