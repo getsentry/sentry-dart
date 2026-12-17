@@ -60,6 +60,11 @@ class Hub {
     _throwableToSpan = _WeakMap(_options);
   }
 
+  Hub._clone(this._options) {
+    _tracesSampler = SentryTracesSampler(_options);
+    _throwableToSpan = _WeakMap(_options);
+  }
+
   static void _validateOptions(SentryOptions options) {
     if (options.dsn == null) {
       throw ArgumentError('DSN is required.');
@@ -525,7 +530,9 @@ class Hub {
     if (!_isEnabled) {
       internalLogger.warning('Disabled Hub cloned.');
     }
-    final clone = Hub(_options);
+    final clone = Hub._clone(_options);
+    clone._isEnabled = _isEnabled;
+    clone._lastEventId = _lastEventId;
     for (final item in _stack) {
       clone._stack.add(_StackItem(item.client, item.scope.clone()));
     }
@@ -986,7 +993,7 @@ class Hub {
       span.setAttributes(attributes);
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
   }
@@ -1046,9 +1053,26 @@ class Hub {
       _idleSpan = span;
     }
 
-    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
+    _onRecordingSpanStarted(span, startTimestamp);
 
     return span;
+  }
+
+  void _onRecordingSpanStarted(
+    RecordingSentrySpanV2 span,
+    DateTime? startTimestamp,
+  ) {
+    // The native getter only knows which profile is recording now.
+    final profilerId = startTimestamp == null
+        ? _options.profilerIdProvider?.call()
+        : null;
+    if (profilerId != null) {
+      span.setAttribute(
+        SemanticAttributesConstants.sentryProfilerId,
+        SentryAttribute.string(profilerId),
+      );
+    }
+    _options.lifecycleRegistry.dispatchCallback(OnSpanStartV2(span));
   }
 
   Future<void> captureSpan(SentrySpanV2 span) async {
