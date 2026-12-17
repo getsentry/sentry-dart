@@ -33,6 +33,13 @@ void main() {
       );
     });
 
+    test('reads values containing equal signs', () {
+      final baggage = SentryBaggage.fromHeader('token=abc==,other=a=b');
+
+      expect(baggage.get('token'), 'abc==');
+      expect(baggage.get('other'), 'a=b');
+    });
+
     test('reads from header list', () {
       final headers = [
         'userId =   alice',
