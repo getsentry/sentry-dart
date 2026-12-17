@@ -1,10 +1,11 @@
+import 'dart:io';
 import 'package:args/args.dart';
 import 'package:file/local.dart';
 import 'package:flutter_symbol_collector/flutter_symbol_collector.dart';
 import 'package:github/github.dart';
 import 'package:logging/logging.dart';
 
-const githubToken = String.fromEnvironment('GITHUB_TOKEN');
+final githubToken = Platform.environment['GITHUB_TOKEN'] ?? '';
 final githubAuth = githubToken.isEmpty
     ? Authentication.anonymous()
     : Authentication.withToken(githubToken);
