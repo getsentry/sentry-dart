@@ -99,18 +99,18 @@ class SentryFlutterOptions extends SentryOptions {
   /// consider using [useFlutterBreadcrumbTracking].
   bool enableAutoNativeBreadcrumbs = true;
 
-  int? _maxCacheItems;
+  // Keep these defaults in sync with the native SDKs: `SentryAndroidOptions`
+  // in sentry-java and `Options` in sentry-cocoa.
+  late int _maxCacheItems = !platform.isWeb && platform.isAndroid ? 100 : 30;
 
   /// Defines the maximal amount of offline stored events.
-  /// Defaults to the native SDK's default: 100 on Android and 30 on iOS and
-  /// macOS. Negative values are ignored.
+  /// Defaults to 100 on Android and 30 on iOS and macOS, matching the native
+  /// SDKs. Negative values are ignored.
   /// Only available on Android, iOS and macOS.
-  int get maxCacheItems => _maxCacheItems ?? (platform.isAndroid ? 100 : 30);
+  int get maxCacheItems => _maxCacheItems;
 
   set maxCacheItems(int value) {
-    if (value >= 0) {
-      _maxCacheItems = value;
-    }
+    _maxCacheItems = value >= 0 ? value : _maxCacheItems;
   }
 
   /// Consider disabling [enableAutoNativeBreadcrumbs] if you

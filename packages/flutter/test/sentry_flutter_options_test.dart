@@ -24,6 +24,12 @@ void main() {
       expect(options.maxCacheItems, 30);
     });
 
+    test('defaults maxCacheItems to 30 on macOS', () {
+      final options = defaultTestOptions(platform: MockPlatform.macOS());
+
+      expect(options.maxCacheItems, 30);
+    });
+
     test('ignores a negative maxCacheItems', () {
       final options = defaultTestOptions()..maxCacheItems = 10;
 
