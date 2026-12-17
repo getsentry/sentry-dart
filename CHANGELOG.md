@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+#### File
+
+- Set modified time in setLastModifiedSync ([#4344](https://github.com/getsentry/sentry-dart/pull/4344))
+
 ## 10.8.0
 
 ### Features
