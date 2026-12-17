@@ -8,6 +8,8 @@ import 'package:sentry/src/stack_trace/sentry_stack_trace_factory.dart';
 import 'package:stack_trace/stack_trace.dart';
 import 'package:test/test.dart';
 
+import '../../test_resources/capture_native_stack.dart'
+    show unknownStackFromIssue4188;
 import '../test_utils.dart';
 
 void main() {
@@ -150,8 +152,14 @@ void main() {
   });
 
   group('encodeStackTrace', () {
+    late Fixture fixture;
+
+    setUp(() {
+      fixture = Fixture();
+    });
+
     test('encodes a simple stack trace', () {
-      final frames = Fixture()
+      final frames = fixture
           .getSut(considerInAppFramesByDefault: true)
           .parse('''
 #0      baz (file:///pathto/test.dart:50:3)
@@ -183,7 +191,7 @@ void main() {
     });
 
     test('obsoleted getStackFrames works as expected', () {
-      final sut = Fixture().getSut(considerInAppFramesByDefault: true);
+      final sut = fixture.getSut(considerInAppFramesByDefault: true);
       final trace = '''
 #0      baz (file:///pathto/test.dart:50:3)
 #1      bar (file:///pathto/test.dart:46:9)
@@ -196,7 +204,7 @@ void main() {
     });
 
     test('encodes an asynchronous stack trace', () {
-      final frames = Fixture()
+      final frames = fixture
           .getSut(considerInAppFramesByDefault: true)
           .parse('''
 #0      baz (file:///pathto/test.dart:50:3)
@@ -229,6 +237,21 @@ void main() {
       ]);
     });
 
+    test('preserves native VM gap handling at the end of a stack', () {
+      final sut = fixture.getSut();
+      for (final ending in ['', '\n', '\r\n']) {
+        final newline = ending.isEmpty ? '\n' : ending;
+        final stack =
+            '#0 main (package:app/main.dart:1:2)$newline'
+            '<asynchronous suspension>$ending';
+        expect(
+          sut.parse(stack).toJson(),
+          sut.parse(Chain.parse(stack)).toJson(),
+          reason: 'Trailing code units: ${ending.codeUnits}',
+        );
+      }
+    });
+
     test('parses obfuscated stack trace', () {
       final stackTraces = [
         // Older format up to Dart SDK v2.18 (Flutter v3.3)
@@ -255,7 +278,7 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ];
 
       for (var traceString in stackTraces) {
-        final frames = Fixture()
+        final frames = fixture
             .getSut(considerInAppFramesByDefault: true)
             .parse(traceString)
             .frames
@@ -269,7 +292,7 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
     });
 
     test('parses normal stack trace', () {
-      final frames = Fixture()
+      final frames = fixture
           .getSut(considerInAppFramesByDefault: true)
           .parse('''
 #0 asyncThrows (file:/foo/bar/main.dart:404)
@@ -307,8 +330,375 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
       ]);
     });
 
+    test(
+      'strips native headers with non-breaking spaces before or after the frame number',
+      () {
+        final sut = fixture.getSut();
+        for (final prefix in ['\u00a0#0 ', '#0\u00a0']) {
+          final stack =
+              'private-header\n'
+              '${prefix}main (file:///private-directory/main.dart:1:2)';
+          final trace = sut.parse(StackTrace.fromString(stack));
+
+          expect(trace.toJson().toString(), isNot(contains('private-')));
+          expect(trace.frames.single.function, 'main');
+          final longer = sut.parse('$stack\n#1 run (package:app/app.dart:3:4)');
+          expect(longer.frames.map((f) => f.function), ['run', 'main']);
+        }
+      },
+    );
+
+    test('strips private paths in mixed VM and friendly stacks', () {
+      const stack =
+          '#0 main (file:///private-directory/main.dart:1:2)\n'
+          'file:///private-directory/app.dart 10:2  run';
+      final trace = fixture.getSut().parse(StackTrace.fromString(stack));
+
+      expect(trace.toJson().toString(), isNot(contains('private-directory')));
+      expect(
+        trace.frames.map((f) => (f.function, f.fileName, f.lineNo, f.colNo)),
+        [('run', 'app.dart', 10, 2), ('main', 'main.dart', 1, 2)],
+      );
+    });
+
+    test(
+      'strips private paths from non-V8 browser frames after a CRLF gap',
+      () {
+        final sut = fixture.getSut();
+        const file = 'file:///private-directory/main.js:1:2';
+        for (final (frame, member) in [
+          ('\tat load ($file)', 'load'),
+          ('load@$file', 'load'),
+          (file, '<fn>'),
+        ]) {
+          for (final ending in ['', '\r\n']) {
+            final stack =
+                'file:///private-directory/foo.dart 1:2  foo\r\n'
+                '===== asynchronous gap ===========================\r\n'
+                '$frame$ending';
+            final trace = sut.parse(StackTrace.fromString(stack));
+            final reason = '$frame with ending ${ending.codeUnits}';
+
+            expect(
+              trace.toJson().toString(),
+              isNot(contains('private-')),
+              reason: reason,
+            );
+            expect(
+              trace.frames.map((f) => (f.function ?? f.absPath, f.fileName)),
+              [
+                (member, 'main.js'),
+                ('<asynchronous suspension>', null),
+                ('foo', 'foo.dart'),
+              ],
+              reason: reason,
+            );
+          }
+        }
+      },
+    );
+
+    const gap = '\r\n===== asynchronous gap ===========================\r\n';
+    const error = 'Error: Cannot open /private-directory/data.txt';
+    const dartFrame = 'file:///private-directory/app.dart 10:2  main';
+    for (final (kind, prefix) in [
+      ('Dart', '$error\r\n$dartFrame'),
+      (
+        'multiline error',
+        'Error:\r\nCannot open /private-directory/data.txt\r\n$dartFrame',
+      ),
+      (
+        'HTTP status',
+        'HTTP 404 for https://example.org/foo?token=private-value\r\n$dartFrame',
+      ),
+      ('bare URL', 'https://example.org?token=private-value:1:2\r\n$dartFrame'),
+      (
+        'file error',
+        'app.dart failed to open /private-directory/data.txt\r\n$dartFrame',
+      ),
+      ('Firefox', '$error\r\nrun@https://example.org/run.js:1:2'),
+      ('Safari', '$error\r\nhttps://example.org/run.js:1:2'),
+      ('JavaScriptCore', '$error\r\n\tat run (https://example.org/run.js:1:2)'),
+      (
+        'multiple gaps',
+        '$dartFrame$gap$error\r\n$dartFrame\r\nrun@https://example.org/run.js:2:3',
+      ),
+      (
+        'header only',
+        'Error: 404 Failed to load data\r\nCannot open /private-directory/data.txt',
+      ),
+    ]) {
+      test('skips the $kind prefix before a CRLF gap and V8 frame', () {
+        final sut = fixture.getSut();
+        final stack = '$prefix$gap    at load (https://example.org/app.js:3:4)';
+        final trace = sut.parse(StackTrace.fromString(stack));
+
+        expect(trace.toJson(), sut.parse(Chain.parse(stack)).toJson());
+        expect(trace.toJson().toString(), isNot(contains('private-')));
+        expect(trace.frames.single.function, 'load');
+      });
+    }
+
+    test('keeps all V8 frames after a CRLF gap and strips private data', () {
+      const stack =
+          '$dartFrame$gap'
+          '    at load (file:///private-directory/main.js:3:4)\r\n'
+          '    at run (https://example.org/main.js?user=private-value:5:6)';
+      for (final ending in ['', '\r\n']) {
+        final trace = fixture.getSut().parse('$stack$ending');
+        expect(trace.toJson().toString(), isNot(contains('private-')));
+        expect(trace.frames.map((f) => (f.function, f.lineNo, f.colNo)), [
+          ('run', 5, 6),
+          ('load', 3, 4),
+        ]);
+      }
+    });
+
+    test('preserves friendly source locations and async gaps with CRLF', () {
+      final trace = StackTrace.fromString(
+        'package:app/main.dart 10:2  first\r\n'
+        '===== asynchronous gap ===========================\r\n'
+        'package:app/main.dart 20:4  last\r\n',
+      );
+      final frames = fixture.getSut().parse(trace).frames;
+
+      expect(frames.map((f) => (f.function ?? f.absPath, f.lineNo, f.colNo)), [
+        ('last', 20, 4),
+        ('<asynchronous suspension>', null, null),
+        ('first', 10, 2),
+      ]);
+    });
+
+    for (final entry in {
+      'V8':
+          'Error: load failed\n    at load (https://example.com/app.js:10:2)\n'
+          '    at https://example.com/main.js:20:4',
+      'V8 after a numbered Dart frame':
+          '#0 main (package:app/main.dart:1:2)\n'
+          '    at load (https://example.com/app.js:10:2)',
+      'Safari location after a numbered Dart frame':
+          '#0 main (package:app/main.dart:1:2)\nhttps://example.com/app.js:10:2',
+      'JavaScriptCore marker inside a numbered frame':
+          '#0 main\tat load (https://example.com/app.js:10:2)',
+      'Firefox eval marker inside a numbered frame':
+          '#0 load@https://example.com/app.js line 6 > eval:3:4 (app.dart:1:2)',
+      'Safari location between Unicode line breaks':
+          '#0 main\u2028https://example.com/app.js:10:2\u2029(app.dart:1:2)\n'
+          '#1 run (package:app/main.dart:3:4)',
+      'V8 without a header': '    at load (https://example.com/app.js:10:2)',
+      'V8 with CRLF':
+          'Error\r\n    at load (https://example.com/app.js:10:2)\r\n'
+          '    at https://example.com/main.js:20:4',
+      'JavaScriptCore': '\tat load (https://example.com/app.js:10:2)',
+      'Firefox': 'load@https://example.com/app.js:10:2',
+      'Firefox without a source position': 'load@https://example.com/app.js',
+      'Firefox with a source position on only one frame':
+          'load@https://example.com/app.js\nmain@https://example.com/app.js:10',
+      'Firefox with arguments':
+          'load("a b")/inner@https://example.com/app.js:10',
+      'Firefox eval':
+          'anonymous/<@https://example.com/app.js line 6 > eval:3:4',
+      'Firefox Function':
+          'anonymous/<@https://example.com/app.js line 6 '
+          '> eval line 1 > Function:3:4',
+      'Safari': 'https://example.com/app.js:10:2\n[native code]',
+      'Safari without a source position': 'https://example.com/app.js',
+      'Safari without a column': 'https://example.com/app.js:10:',
+    }.entries) {
+      for (final isWeb in [false, true]) {
+        final platform = isWeb ? 'web' : 'native';
+        test('preserves $platform frames for ${entry.key}', () {
+          fixture.options.platform = MockPlatform(isWeb: isWeb);
+          final sut = fixture.getSut();
+          final expected = sut.parse(Chain.parse(entry.value)).toJson();
+          expect(
+            sut.parse(StackTrace.fromString(entry.value)).toJson(),
+            expected,
+          );
+        });
+      }
+    }
+
+    for (final isWeb in [false, true]) {
+      final platform = isWeb ? 'web' : 'native';
+      for (final (format, stack) in [
+        ('Firefox', 'first@app.js:1:2\n${'()@' * 500}\nlast@app.js:3:4'),
+        (
+          'V8',
+          'Error\n    at first (app.js:1:2)\n'
+              '    at ${'a (' * 500}b\n    at last (app.js:3:4)',
+        ),
+      ]) {
+        test('leaves oversized $format frames unparsed on $platform', () {
+          fixture.options.platform = MockPlatform(isWeb: isWeb);
+          final frames = fixture.getSut().parse(stack).frames;
+
+          expect(frames.map((f) => (f.fileName, f.lineNo, f.colNo)), [
+            ('app.js', 3, 4),
+            ('unparsed', null, null),
+            ('app.js', 1, 2),
+          ]);
+          expect(frames[1].function, contains('oversized'));
+        });
+      }
+    }
+
+    test('keeps an oversized first V8 frame without exposing private data', () {
+      final stack =
+          'Error: private message\n'
+          '    at ${'a' * 1024} (https://example.com/app.js?token=private:1:2)\n'
+          '    at last (app.js:3:4)';
+      final trace = fixture.getSut().parse(stack);
+
+      expect(trace.frames.map((f) => (f.fileName, f.lineNo)), [
+        ('app.js', 3),
+        ('unparsed', null),
+      ]);
+      expect(trace.toJson().toString(), isNot(contains('private')));
+    });
+
+    test(
+      'leaves an oversized anonymous V8 frame without a header unparsed',
+      () {
+        final stack =
+            '    at https://example.com/app.js?token=${'a' * 1024}:1:2';
+        final frame = fixture.getSut().parse(stack).frames.single;
+
+        expect(frame.fileName, 'unparsed');
+        expect(frame.function, isNot(contains('token=')));
+      },
+    );
+
+    test('leaves oversized frames after a web async gap unparsed', () {
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final stack =
+          '#0 first (app.dart:1:2)\n<asynchronous suspension>\n'
+          '#1 ${'a (' * 500}b\n#2 last (app.dart:3:4)';
+      final frames = fixture.getSut().parse(stack).frames;
+
+      expect(frames.map((f) => (f.fileName ?? f.absPath, f.lineNo, f.colNo)), [
+        ('app.dart', 3, 4),
+        ('unparsed', null, null),
+        ('<asynchronous suspension>', null, null),
+        ('app.dart', 1, 2),
+      ]);
+      expect(frames[1].function, contains('oversized'));
+    });
+
+    test('preserves a stack captured by the browser runtime', () {
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final sut = fixture.getSut();
+      final stack = StackTrace.current;
+      final expected = sut.parse(Chain.parse(stack.toString()));
+
+      expect(expected.frames, isNotEmpty);
+      expect(sut.parse(stack).toJson(), expected.toJson());
+    }, testOn: 'browser');
+
+    test('preserves the issue 4188 stack as an unparsed frame on web', () {
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final sut = fixture.getSut();
+      final frame = sut.parse(unknownStackFromIssue4188).frames.single;
+
+      expect(frame.function, unknownStackFromIssue4188);
+    });
+
+    test('preserves web header stripping and async gap precedence', () {
+      const vm = '#0 main (package:app/main.dart:1:2)';
+      const js = 'load@https://example.com/app.js:10:2';
+      const friendlyGap = '===== asynchronous gap ===========================';
+      fixture.options.platform = MockPlatform(isWeb: true);
+      final sut = fixture.getSut();
+      for (final (input, afterHeader) in [
+        (
+          'before\n \n # header\n\tat load (app.js:1:2)',
+          ' \n # header\n\tat load (app.js:1:2)',
+        ),
+        ('before\r\n\u00a0# header\n$js', '\n\u00a0# header\n$js'),
+        (
+          '$vm\n<asynchronous suspension>\n$js',
+          '$vm\n<asynchronous suspension>\n$js',
+        ),
+        ('$js\n$friendlyGap\n$vm', vm),
+        ('$js\n$friendlyGap\n$js', '$js\n$friendlyGap\n$js'),
+        ('$js\r\n$friendlyGap\r\n$js', '$js\r\n$friendlyGap\r\n$js'),
+        ('package:app/main.dart 1:2  main', 'package:app/main.dart 1:2  main'),
+      ]) {
+        expect(
+          sut.parse(input).toJson(),
+          sut.parse(Chain.parse(afterHeader)).toJson(),
+          reason: input,
+        );
+      }
+    });
+
+    for (final friendly in [false, true]) {
+      final format = friendly ? 'friendly' : 'VM';
+      test('preserves long $format frames and strips private directories', () {
+        final member = 'identifier' * 160;
+        const uri = 'file:///private-directory/app.dart';
+        final line = friendly ? '$uri 10:2  $member' : '#0 $member ($uri:10:2)';
+        final json = fixture.getSut().parse(line).frames.single.toJson();
+
+        expect(json['function'], member);
+        expect(json['filename'], 'app.dart');
+        expect(json['abs_path'], '${eventOrigin}app.dart');
+        expect((json['lineno'], json['colno']), (10, 2));
+        expect(json.toString(), isNot(contains('private-directory')));
+      });
+    }
+
+    test('strips private paths after mixed line endings', () {
+      final sut = fixture.getSut();
+      for (final ending in ['\r\r\n', '\u2028\n', '\u2029\n']) {
+        final stack =
+            'file:///private-directory/main.dart 10:2  main$ending'
+            'file:///private-directory/app.dart 1:3  new Foo';
+        final trace = sut.parse(stack);
+
+        expect(trace.toJson().toString(), isNot(contains('private-directory')));
+        expect(
+          trace.frames.map((f) => (f.function, f.fileName, f.lineNo, f.colNo)),
+          [('new Foo', 'app.dart', 1, 3), ('main', 'main.dart', 10, 2)],
+        );
+      }
+    });
+
+    test('preserves friendly locations with embedded line separators', () {
+      for (final separator in ['\r', '\u2028', '\u2029']) {
+        final line = 'file:///private-directory/app.dart 10:2${separator}run';
+        final json = fixture.getSut().parse(line).frames.single.toJson();
+
+        expect(json['function'], 'run');
+        expect((json['lineno'], json['colno']), (10, 2));
+        expect(json.toString(), isNot(contains('private-directory')));
+      }
+    });
+
+    test('preserves friendly member text around line separators', () {
+      const prefix = 'package:app/main.dart 1:2  first\n';
+      const location = 'package:app/main.dart 2:3';
+      for (final line in [
+        '$location \u2028123',
+        '$location  \u2029',
+        '$location  one\u2029two',
+        'package:app/main.dart\u20282:3  run',
+      ]) {
+        final expected = Frame.parseFriendly(line);
+        final actual = fixture
+            .getSut()
+            .parse('$prefix$line\n$prefix')
+            .frames[1];
+        expect(
+          (actual.function, actual.lineNo, actual.colNo),
+          (expected.member, expected.line, expected.column),
+          reason: line,
+        );
+      }
+    });
+
     test('remove frames if only async gap is left', () {
-      final frames = Fixture()
+      final frames = fixture
           .getSut(considerInAppFramesByDefault: true)
           .parse(
             StackTrace.fromString('''
@@ -322,8 +712,6 @@ isolate_instructions: 10fa27070, vm_instructions: 10fa21e20
 
     test('sets platform to javascript for web and dart for non-web', () {
       final frame = Frame(Uri.parse('file://foo/bar/baz.dart'), 1, 2, 'buzz');
-      final fixture = Fixture();
-
       // Test for web platform
       fixture.options.platform = MockPlatform(isWeb: true);
       final webSut = fixture.getSut();
