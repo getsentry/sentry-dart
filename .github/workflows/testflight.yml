@@ -23,6 +23,7 @@ jobs:
     if: github.event.pull_request.user.type != 'Bot'
     # Build with the iOS 27 SDK; App Store Connect flags older SDKs (ITMS-90725).
     runs-on: xcode-27
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
@@ -41,7 +42,7 @@ jobs:
         working-directory: ./packages/flutter/example/ios
         run: bundle install
 
-      - name: Bump, Build & Upload App to TestFlight
+      - name: Build TestFlight archive without publishing
         working-directory: ./packages/flutter/example/ios
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -57,10 +58,51 @@ jobs:
         run: |
           bundle exec fastlane bump_build_number
           bundle exec fastlane build_release
-          bundle exec fastlane upload_testflight
+
+      - name: Inspect symbol discovery
+        working-directory: ./packages/flutter/example
+        run: |
+          find build -type l -exec ls -la {} +
+          du -sh build
+          cat > probe.dart <<'DART'
+          import 'package:file/local.dart';
+          import 'package:sentry_dart_plugin/sentry_dart_plugin.dart';
+          import 'package:sentry_dart_plugin/src/utils/extensions.dart';
+          import 'package:sentry_dart_plugin/src/utils/flutter_debug_files.dart';
+          import 'package:sentry_dart_plugin/src/configuration.dart';
+
+          Future<void> main() async {
+            final plugin = SentryDartPlugin();
+            final fs = LocalFileSystem();
+            final config = Configuration()..buildFilesFolder = 'build';
+            final watch = Stopwatch()..start();
+            await for (final root in enumerateDebugSearchRoots(fs: fs, config: config)) {
+              if (await fs.directory(root).exists()) print('[DEBUG-tf] root $root');
+            }
+            print('[DEBUG-tf] roots done ${watch.elapsed}');
+            for (final path in ['build/symbols', 'build']) {
+              final dir = fs.directory(path);
+              if (!await dir.exists()) continue;
+              for (final links in [false, true]) {
+                var count = 0;
+                await for (final item in dir.list(recursive: true, followLinks: links)) {
+                  if (++count % 50000 == 0) print('[DEBUG-tf] $count ${item.path}');
+                  if (count >= 500000) break;
+                }
+                print('[DEBUG-tf] $path links=$links count=$count ${watch.elapsed}');
+              }
+              final matches = await dir.find(plugin.symbolFileRegexp).take(100).toList();
+              print('[DEBUG-tf] find $path matches=$matches ${watch.elapsed}');
+            }
+          }
+          DART
+          perl -e 'alarm 45; exec @ARGV' dart run probe.dart || echo '[DEBUG-tf] probe failed or timed out'
 
       - name: Upload Symbols to Sentry
         working-directory: ./packages/flutter/example
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: flutter packages pub run sentry_dart_plugin
+          SENTRY_LOG_LEVEL: debug
+        run: |
+          (sleep 75; ps -axo pid,ppid,%cpu,rss,etime,comm | grep -E 'dart|sentry-cli' || true) &
+          flutter packages pub run sentry_dart_plugin
