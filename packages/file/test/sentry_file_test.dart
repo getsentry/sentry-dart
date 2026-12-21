@@ -591,6 +591,24 @@ void main() {
     });
   });
 
+  group('$SentryFile.setLastModifiedSync', () {
+    test('updates modification time without changing access time', () {
+      final directory = Directory.systemTemp.createTempSync();
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final file = File.fromUri(directory.uri.resolve('test.txt'))
+        ..createSync();
+      final accessed = DateTime.utc(2020, 1, 1);
+      final modified = DateTime.utc(2021, 1, 1);
+      file.setLastAccessedSync(accessed);
+      final sut = Fixture().getSut(file);
+
+      sut.setLastModifiedSync(modified);
+
+      expect(sut.lastModifiedSync().toUtc(), modified);
+      expect(sut.lastAccessedSync().toUtc(), accessed);
+    });
+  });
+
   group('$SentryOptions config', () {
     late Fixture fixture;
 

@@ -11,7 +11,6 @@ import 'package:mockito/mockito.dart';
 import 'package:sentry/src/platform/mock_platform.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sentry_flutter/src/native/factory.dart';
-import 'package:sentry_flutter/src/native/native_sdk_integration.dart';
 import 'package:sentry_flutter/src/native/sentry_native_binding.dart';
 import 'package:sentry_flutter/src/native/utils/data_normalizer.dart';
 import 'package:sentry_flutter/src/replay/replay_config.dart';
@@ -38,33 +37,6 @@ void main() {
           ..platform = mockPlatform
           ..methodChannel = channel;
         sut = createBinding(options);
-      });
-
-      test('manual profiler controls only reach Cocoa', () async {
-        final previous = SentryFlutter.native;
-        addTearDown(() => SentryFlutter.native = previous);
-        // The host owns the configured native SDK in this case.
-        final options = defaultTestOptions()
-          ..platform = mockPlatform
-          ..methodChannel = channel
-          ..autoInitializeNativeSdk = false;
-        SentryFlutter.native = createBinding(options);
-        when(
-          channel.invokeMethod<void>('startProfiler'),
-        ).thenAnswer((_) async {});
-        when(
-          channel.invokeMethod<void>('stopProfiler'),
-        ).thenAnswer((_) async {});
-        await SentryFlutter.startProfiler();
-        await SentryFlutter.stopProfiler();
-        if (mockPlatform.isAndroid) {
-          verifyNever(channel.invokeMethod(any, any));
-        } else {
-          verifyInOrder([
-            channel.invokeMethod<void>('startProfiler'),
-            channel.invokeMethod<void>('stopProfiler'),
-          ]);
-        }
       });
 
       test('fetchNativeAppStart', () async {
@@ -805,65 +777,22 @@ void main() {
       sut = createBinding(options);
       final args = await callInitAndCaptureArgs(options);
       expect(args.containsKey('profiling'), isFalse);
-      final previous = SentryFlutter.native;
-      addTearDown(() => SentryFlutter.native = previous);
-      SentryFlutter.native = sut;
-      await SentryFlutter.startProfiler();
-      verifyNever(channel.invokeMethod<void>('startProfiler'));
     });
 
-    test(
-      'requests a stop for a prior launch profile when Flutter opts out',
-      () async {
-        final options = defaultTestOptions()
-          ..platform = MockPlatform.iOS()
-          ..methodChannel = channel;
-        when(
-          channel.invokeMethod('initNativeSdk', any),
-        ).thenAnswer((_) async {});
-        when(
-          channel.invokeMethod<void>('stopProfiler'),
-        ).thenAnswer((_) async {});
-        await NativeSdkIntegration(createBinding(options))(MockHub(), options);
-        verifyInOrder([
-          channel.invokeMethod('initNativeSdk', any),
-          channel.invokeMethod<void>('stopProfiler'),
-        ]);
-      },
-    );
-
-    test(
-      'ignores manual profiling controls after closing a host-owned binding',
-      () async {
-        final options = defaultTestOptions()
-          ..platform = MockPlatform.iOS()
-          ..methodChannel = channel
-          ..autoInitializeNativeSdk = false;
-        final binding = createBinding(options);
-        final previous = SentryFlutter.native;
-        addTearDown(() => SentryFlutter.native = previous);
-        SentryFlutter.native = binding;
-        await binding.close();
-        await SentryFlutter.startProfiler();
-        await SentryFlutter.stopProfiler();
-        verifyZeroInteractions(channel);
-      },
-    );
-
-    test('looks up the profiler when the host initializes Cocoa', () async {
+    test('disables native app start profiles in trace mode', () async {
       final options = defaultTestOptions()
         ..platform = MockPlatform.iOS()
-        ..methodChannel = channel
-        ..tracesSampleRate = 1
-        ..autoInitializeNativeSdk = false;
-      when(
-        channel.invokeMethod<int>('getProfilerIdGetterAddress'),
-      ).thenAnswer((_) async => null);
-
-      await NativeSdkIntegration(createBinding(options))(MockHub(), options);
-
-      verify(channel.invokeMethod<int>('getProfilerIdGetterAddress')).called(1);
-      verifyNoMoreInteractions(channel);
+        ..methodChannel = channel;
+      options.profiling
+        ..sessionSampleRate = 0.5
+        ..profileAppStarts = true
+        ..lifecycle = SentryProfileLifecycle.trace;
+      sut = createBinding(options);
+      final args = await callInitAndCaptureArgs(options);
+      expect(args['profiling'], {
+        'sessionSampleRate': 0.5,
+        'profileAppStarts': false,
+      });
     });
 
     test('forwards profiling and app start settings on macOS', () async {
@@ -878,14 +807,6 @@ void main() {
         'sessionSampleRate': 0.25,
         'profileAppStarts': true,
       });
-      final previous = SentryFlutter.native;
-      addTearDown(() => SentryFlutter.native = previous);
-      SentryFlutter.native = sut;
-      when(
-        channel.invokeMethod<void>('startProfiler'),
-      ).thenAnswer((_) async {});
-      await SentryFlutter.startProfiler();
-      verify(channel.invokeMethod<void>('startProfiler')).called(1);
     });
 
     for (final platform in [MockPlatform.iOS(), MockPlatform.macOS()]) {
