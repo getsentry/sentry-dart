@@ -129,7 +129,7 @@ class SentryDatabase extends SentryDatabaseExecutor
     List<Object?>? arguments,
   ]) {
     // ignore: deprecated_member_use
-    return _database.devInvokeSqlMethod(method, sql);
+    return _database.devInvokeSqlMethod(method, sql, arguments);
   }
 
   @override

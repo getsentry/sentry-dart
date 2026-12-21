@@ -59,6 +59,12 @@ Future<NativeTestHelper> setUpNativeBackend(NativeBackend backend) async {
     '$repoRootDir/temp/native-test-${backend.name}',
   );
 
+  // Left by an earlier run; no handler of this run uses it yet.
+  final scratch = Directory(helper.scratchDir);
+  if (scratch.existsSync()) {
+    scratch.deleteSync(recursive: true);
+  }
+
   final distribution = await helper._buildSentryNative();
   SentryNative.dynamicLibraryDirectory = distribution;
   SentryNative.crashpadPath = null;
@@ -320,20 +326,8 @@ void main() {
     test(
       'init creates native database path directory when configured',
       () async {
-        final dbDir = Directory(
-          '${helper.nativeTestRoot}/db-${backend.actualValue.name}',
-        );
-        if (dbDir.existsSync()) {
-          dbDir.deleteSync(recursive: true);
-        }
-
+        final dbDir = Directory('${helper.newTestDirectory('db').path}/db');
         options.nativeDatabasePath = dbDir.path;
-
-        addTearDown(() {
-          if (dbDir.existsSync()) {
-            dbDir.deleteSync(recursive: true);
-          }
-        });
         addTearDown(sut.close);
 
         await _init(sut);
@@ -355,12 +349,7 @@ void main() {
         );
 
         setUp(() {
-          final root = Directory(
-            '${helper.nativeTestRoot}/fallback-${backend.actualValue.name}',
-          );
-          if (root.existsSync()) {
-            root.deleteSync(recursive: true);
-          }
+          final root = helper.newTestDirectory('fallback');
           // A file where `.sentry-native` would go blocks the default database.
           final workingDir = Directory('${root.path}/cwd')
             ..createSync(recursive: true);
@@ -382,9 +371,6 @@ void main() {
           addTearDown(() {
             SentryNative.workingDirectory = () => Directory.current.path;
             SentryNative.environment = () => Platform.environment;
-            if (root.existsSync()) {
-              root.deleteSync(recursive: true);
-            }
           });
         });
 
@@ -548,6 +534,7 @@ class NativeTestHelper {
   late final cmakeBuildDir = '$nativeTestRoot/build';
   late final cmakeConfDir = '$nativeTestRoot/conf';
   late final buildOutputDir = '$nativeTestRoot/dist/';
+  late final scratchDir = '$nativeTestRoot/scratch';
 
   NativeTestHelper(
     this.repoRootDir,
@@ -555,6 +542,13 @@ class NativeTestHelper {
     this.expectedDistFiles,
     this.nativeTestRoot,
   );
+
+  /// A new directory for one test. Tests don't delete it: the Crashpad
+  /// handler is a separate process that keeps writing to its database after
+  /// `sentry_close()` returns.
+  Directory newTestDirectory(String name) => (Directory(
+    scratchDir,
+  )..createSync(recursive: true)).createTempSync('$name-');
 
   /// Runs [command] with command's stdout and stderr being forwrarded to
   /// test runner's respective streams. It buffers stdout and returns it.
