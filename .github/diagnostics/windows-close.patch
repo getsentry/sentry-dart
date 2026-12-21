@@ -1,0 +1,61 @@
+diff --git a/packages/flutter/test/native/c/sentry_native_test_ffi.dart b/packages/flutter/test/native/c/sentry_native_test_ffi.dart
+index 1632dfaa..4446c6f8 100644
+--- a/packages/flutter/test/native/c/sentry_native_test_ffi.dart
++++ b/packages/flutter/test/native/c/sentry_native_test_ffi.dart
+@@ -1 +1,2 @@
++import 'dart:async';
+ import 'dart:convert';
+@@ -237,2 +238,45 @@ void main() {
+
++    // Diagnostic only. Run each mode in a fresh flutter test process.
++    final mode = Platform.environment['SENTRY_4361'];
++    if (mode != null) {
++      test(
++        'rapid Windows init and close',
++        () async {
++          expect(mode, isIn(['baseline', 'cooperative']));
++          expect(backend.actualValue, NativeBackend.breakpad);
++          // Keep the worker's real close future available for a debugger.
++          final original = SentryNativeWorker.closeTimeout;
++          addTearDown(() => SentryNativeWorker.closeTimeout = original);
++          SentryNativeWorker.closeTimeout = const Duration(minutes: 3);
++          final count = int.parse(
++            Platform.environment['SENTRY_CYCLES'] ?? '1000',
++          );
++          expect(count, isPositive);
++          print('pid=$pid mode=$mode cycles=$count');
++          for (var i = 1; i <= count; i++) {
++            final native = createBinding(options) as SentryNative;
++            await _init(native).timeout(const Duration(seconds: 15));
++            expect(await native.worker!.target, isNotNull);
++            final elapsed = Stopwatch()..start();
++            final alarm = Timer(original, () {
++              print(
++                'Slow close at cycle $i in $mode. Attach WinDbg to pid=$pid now.',
++              );
++            });
++            try {
++              await native.close();
++            } finally {
++              alarm.cancel();
++            }
++            if (elapsed.elapsed >= original) {
++              fail('Cycle $i in $mode waited ${elapsed.elapsed} for close');
++            }
++            if (i % 100 == 0) print('Completed $i cycles');
++          }
++        },
++        testOn: 'windows',
++        timeout: const Timeout(Duration(minutes: 15)),
++      );
++    }
++
+     test('init on Windows returns before sentry_init() finishes', () async {
+@@ -601,2 +645,7 @@ project(sentry-native-flutter-test)
+ add_subdirectory(../../../${currentPlatform.operatingSystem.name} plugin)
++include(\${CMAKE_CURRENT_SOURCE_DIR}/../../../../../.github/diagnostics/windows-close.cmake)
++if(WIN32 AND "\$ENV{SENTRY_4361}" STREQUAL "cooperative")
++  target_compile_definitions(breakpad_client PRIVATE BREAKPAD_NO_TERMINATE_THREAD)
++  message(STATUS "4361: cooperative Breakpad shutdown enabled")
++endif()
+ add_executable(\${CMAKE_PROJECT_NAME} main.c)

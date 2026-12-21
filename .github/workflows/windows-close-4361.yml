@@ -1,0 +1,33 @@
+name: Windows shutdown diagnostic
+on:
+  push:
+    branches: [ci/windows-close-4361]
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, cooperative]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: git apply .github/diagnostics/windows-close.patch
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: packages/flutter
+      - name: Stress Windows native shutdown
+        working-directory: packages/flutter
+        env:
+          SENTRY_TEST_NATIVE_BACKEND: breakpad
+          SENTRY_4361: ${{ matrix.mode }}
+          SENTRY_CYCLES: '3000'
+        shell: pwsh
+        run: ../../.github/diagnostics/windows-close.ps1
