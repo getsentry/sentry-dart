@@ -39,51 +39,45 @@ class Dsn {
 
   Uri get postUri {
     final uriCopy = uri!;
-    final port =
-        uriCopy.hasPort &&
-            ((uriCopy.scheme == 'http' && uriCopy.port != 80) ||
-                (uriCopy.scheme == 'https' && uriCopy.port != 443))
-        ? ':${uriCopy.port}'
-        : '';
-
-    final segments = uriCopy.pathSegments
-        .where((segment) => segment.isNotEmpty)
-        .toList();
-    final pathLength = segments.length;
-
-    String apiPath;
-    if (pathLength > 1) {
-      // some paths would present before the projectID in the uri
-      apiPath = (segments.sublist(0, pathLength - 1) + ['api']).join('/');
-    } else {
-      apiPath = 'api';
-    }
-    final host = uriCopy.host.contains(':')
-        ? '[${uriCopy.host}]'
-        : uriCopy.host;
-    return Uri.parse(
-      '${uriCopy.scheme}://$host$port/$apiPath/$projectId/envelope/',
+    final segments = uriCopy.pathSegments;
+    final projectIndex = _projectIdIndex(uriCopy);
+    // A directly constructed DSN can supply the project ID separately.
+    final prefixLength =
+        projectIndex >= 0 && segments[projectIndex] == projectId
+        ? projectIndex
+        : segments.length - 1;
+    return Uri(
+      scheme: uriCopy.scheme,
+      host: uriCopy.host,
+      port: uriCopy.hasPort ? uriCopy.port : null,
+      pathSegments: [
+        '',
+        if (prefixLength > 0) ...segments.take(prefixLength),
+        'api',
+        projectId,
+        'envelope',
+        '',
+      ],
     );
   }
+
+  // Only ignore trailing slashes. Empty segments can be part of a proxy path.
+  static int _projectIdIndex(Uri uri) =>
+      uri.pathSegments.lastIndexWhere((part) => part.isNotEmpty);
 
   /// Parses a DSN String to a Dsn object
   factory Dsn.parse(String dsn) {
     final uri = Uri.parse(dsn);
     final userInfo = uri.userInfo.split(':');
-
-    final segments = uri.pathSegments
-        .where((segment) => segment.isNotEmpty)
-        .toList();
-    if (segments.isEmpty) {
-      throw ArgumentError(
-        'Project ID not found in the URI path of the DSN URI: $dsn',
-      );
+    final projectIndex = _projectIdIndex(uri);
+    if (projectIndex == -1) {
+      throw ArgumentError('Project ID not found in the URI path of the DSN');
     }
 
     return Dsn(
       publicKey: userInfo[0],
       secretKey: userInfo.length >= 2 ? userInfo[1] : null,
-      projectId: segments.last,
+      projectId: uri.pathSegments[projectIndex],
       uri: uri,
     );
   }
