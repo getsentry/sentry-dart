@@ -114,12 +114,12 @@ class FlutterSymbolSource {
   }
 
   Future<void> _extractZip(Directory target, Archive archive) async {
+    final targetPath = _pathNormalize(target.path);
     for (var entry in archive.files) {
       // Make sure we don't have any zip-slip issues.
       final entryPath = _pathNormalize(entry.name);
       final candidate = _pathNormalize(target.childFile(entryPath).path);
-      if (candidate != _pathNormalize(target.path) &&
-          !path.isWithin(_pathNormalize(target.path), candidate)) {
+      if (candidate != targetPath && !path.isWithin(targetPath, candidate)) {
         throw Exception(
             'Invalid ZIP entry path (looks like a zip-slip issue): ${entry.name}');
       }

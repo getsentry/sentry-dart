@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:args/args.dart';
 import 'package:file/local.dart';
 import 'package:flutter_symbol_collector/flutter_symbol_collector.dart';
