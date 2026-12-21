@@ -1,5 +1,50 @@
 # Changelog
 
+## 10.9.0
+
+### Features
+
+- (profiling) Add trace mode on iOS and macOS by @buenaflor and @lucas-zimerman in [#4318](https://github.com/getsentry/sentry-dart/pull/4318)
+- Show Dart HTTP requests (`SentryHttpClient`, `sentry_dio`) in the Network tab of Flutter Web session replays by @buenaflor with @sentry-junior in [#4311](https://github.com/getsentry/sentry-dart/pull/4311)
+
+### Fixes
+
+#### Replay
+
+- Respect inherited asset bundles by @buenaflor and @lucas-zimerman in [#4316](https://github.com/getsentry/sentry-dart/pull/4316)
+- Attribute Android and Web replays to the Flutter SDK by @buenaflor with @sentry-junior in [#4308](https://github.com/getsentry/sentry-dart/pull/4308)
+- Fix Flutter privacy options not being reported in Android session replays by @buenaflor with @sentry-junior in [#4304](https://github.com/getsentry/sentry-dart/pull/4304)
+
+#### Other
+
+- (scripts) Avoid symlink loops in update-api.sh by @lucas-zimerman in [#4295](https://github.com/getsentry/sentry-dart/pull/4295)
+
+### Dependencies
+
+#### Deps
+
+- chore(deps): update Cocoa SDK to v9.37.1 by @github-actions in [#4356](https://github.com/getsentry/sentry-dart/pull/4356)
+- chore(deps): update Android SDK to v8.69.0 by @github-actions in [#4353](https://github.com/getsentry/sentry-dart/pull/4353)
+- chore(deps): update JavaScript SDK to v11.27.0 by @buenaflor with @github-actions in [#4299](https://github.com/getsentry/sentry-dart/pull/4299)
+
+### Internal Changes
+
+#### Android
+
+- Check R8 keeps JNI-bound members by @lucas-zimerman and @buenaflor in [#4293](https://github.com/getsentry/sentry-dart/pull/4293)
+- Remove unused JNI bindings and keep rules by @lucas-zimerman and @buenaflor in [#4294](https://github.com/getsentry/sentry-dart/pull/4294)
+
+#### Other
+
+- Skip changelog preview on fork PRs by @buenaflor with @sentry-junior in [#4331](https://github.com/getsentry/sentry-dart/pull/4331)
+- Migrate to pub workspaces and Melos 8 by @spydon and @buenaflor in [#4300](https://github.com/getsentry/sentry-dart/pull/4300)
+- Skip SDK jobs for workflows CI doesn't run by @buenaflor with @sentry-junior in [#4330](https://github.com/getsentry/sentry-dart/pull/4330)
+- Require verdict when resolving AI review findings by @buenaflor with @sentry-junior in [#4329](https://github.com/getsentry/sentry-dart/pull/4329)
+- Add sdk-pr-review skill for Junior reviews by @buenaflor with @sentry-junior in [#4328](https://github.com/getsentry/sentry-dart/pull/4328)
+- Run beta channel nightly instead of on PRs by @buenaflor with @sentry-junior in [#4319](https://github.com/getsentry/sentry-dart/pull/4319)
+- Add PR review and bindings guidance by @buenaflor with @sentry-junior in [#4317](https://github.com/getsentry/sentry-dart/pull/4317)
+- Bump flutter-action to v2.24.0 and drop unzip step by @buenaflor with @sentry-junior in [#4306](https://github.com/getsentry/sentry-dart/pull/4306)
+
 ## 10.8.0
 
 ### Features
