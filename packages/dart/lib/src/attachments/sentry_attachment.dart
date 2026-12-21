@@ -81,7 +81,8 @@ class SentryAttachment {
     bool? addToTransactions,
   }) : this.fromLoader(
          attachmentType: attachmentType,
-         loader: () => bytes.buffer.asUint8List(),
+         loader: () =>
+             bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
          filename: fileName,
          contentType: contentType,
          addToTransactions: addToTransactions,
