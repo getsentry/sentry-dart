@@ -119,12 +119,9 @@ class SentryBaggage {
             keyValueString.substring(separatorIndex + 1).trim(),
           );
           keyValues[key] = value;
-        } catch (exception, stackTrace) {
-          internalLogger.error(
-            () => 'Failed to parse the baggage entry $keyValueString.',
-            error: exception,
-            stackTrace: stackTrace,
-          );
+        } catch (_) {
+          // Both the entry and the decoding error may contain sensitive data.
+          internalLogger.error('Failed to parse the baggage entry.');
         }
       }
     }

@@ -1,6 +1,8 @@
 import 'package:sentry/src/telemetry/span/propagation/sentry_baggage.dart';
 import 'package:test/test.dart';
 
+import '../../../test_utils.dart';
+
 void main() {
   group('$SentryBaggage', () {
     test('reads from header string with spaces', () {
@@ -38,6 +40,23 @@ void main() {
 
       expect(baggage.get('token'), 'abc==');
       expect(baggage.get('other'), 'a=b');
+    });
+
+    test('skips malformed entries without logging their contents', () {
+      final logs = <String>[];
+      configureDiagnosticTestLogger(
+        onLog: (_, message, {error, stackTrace}) {
+          logs.add(message);
+          if (error != null) logs.add(error.toString());
+        },
+      );
+      addTearDown(resetDiagnosticTestLogger);
+
+      final baggage = SentryBaggage.fromHeader('token=opaque%ZZ==,other=ok');
+
+      expect(baggage.get('token'), isNull);
+      expect(baggage.get('other'), 'ok');
+      expect(logs, ['Failed to parse the baggage entry.']);
     });
 
     test('reads from header list', () {
