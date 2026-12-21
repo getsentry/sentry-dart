@@ -8,22 +8,29 @@ permissions:
 jobs:
   compare:
     runs-on: windows-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        mode: [baseline, cooperative]
+        mode: [baseline, delay-10ms]
         trial: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: git apply .github/diagnostics/windows-close.patch
+      - run: git apply .github/diagnostics/windows-test-delay.patch
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
       - run: flutter pub get
         working-directory: packages/flutter
+      - name: Run the Windows native suite with the delay
+        if: matrix.mode == 'delay-10ms'
+        working-directory: packages/flutter
+        env:
+          SENTRY_TEST_NATIVE_BACKEND: ${{ matrix.trial == 1 && 'default_' || 'breakpad' }}
+        run: flutter test --no-pub -r expanded test/native/c/sentry_native_test.dart --test-randomize-ordering-seed=4150224054
+      - run: git apply .github/diagnostics/windows-close.patch
       - name: Stress Windows native shutdown
         working-directory: packages/flutter
         env:

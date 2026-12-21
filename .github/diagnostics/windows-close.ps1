@@ -30,7 +30,7 @@ $project = Get-ChildItem temp/native-test-breakpad/build -Filter breakpad_client
 if (!$project) { throw 'Breakpad project missing' }
 $cooperative = Select-String -Quiet -SimpleMatch -Path $project.FullName -Pattern BREAKPAD_NO_TERMINATE_THREAD
 Write-Host "Compiled with cooperative shutdown: $cooperative"
-if ($cooperative -ne ($env:SENTRY_4361 -eq 'cooperative')) { throw 'Unexpected Breakpad flags' }
+if ($cooperative) { throw 'Unexpected Breakpad flags' }
 if ($observed -or !$completed -or $result -ne 0) {
     $tail | ForEach-Object { Write-Host $_ }
     throw "Stress run incomplete (flutter exit $result, slow close $observed)"
