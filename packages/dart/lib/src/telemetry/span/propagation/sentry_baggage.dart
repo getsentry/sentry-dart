@@ -107,20 +107,21 @@ class SentryBaggage {
     final keyValueStrings = headerValue.split(',');
 
     for (final keyValueString in keyValueStrings) {
-      // TODO: Note, value MAY contain any number of the equal sign (=) characters.
-      // Parsers MUST NOT assume that the equal sign is only used to separate key and value.
-      final keyAndValue = keyValueString.split('=');
-      if (keyAndValue.length == 2) {
+      // Values MAY contain any number of equal signs, so only the first
+      // equal sign separates the key from the value.
+      final separatorIndex = keyValueString.indexOf('=');
+      if (separatorIndex > 0) {
         try {
-          final key = _urlDecode(keyAndValue.first.trim());
-          final value = _urlDecode(keyAndValue.last.trim());
-          keyValues[key] = value;
-        } catch (exception, stackTrace) {
-          internalLogger.error(
-            () => 'Failed to parse the baggage entry $keyAndValue.',
-            error: exception,
-            stackTrace: stackTrace,
+          final key = _urlDecode(
+            keyValueString.substring(0, separatorIndex).trim(),
           );
+          final value = _urlDecode(
+            keyValueString.substring(separatorIndex + 1).trim(),
+          );
+          keyValues[key] = value;
+        } catch (_) {
+          // Both the entry and the decoding error may contain sensitive data.
+          internalLogger.error('Failed to parse the baggage entry.');
         }
       }
     }
