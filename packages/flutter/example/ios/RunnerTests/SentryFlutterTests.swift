@@ -202,6 +202,25 @@ final class SentryFlutterTests: XCTestCase {
     XCTAssertEqual(120, refreshRate)
   }
 
+  func testReplayUsesPlaceholderForNonStringTouchElement() throws {
+    let message = try replayTouchMessage(["element": NSNull()])
+    XCTAssertEqual(message, "?")
+  }
+
+  func testReplayPreservesTouchElementAndLabel() throws {
+    let message = try replayTouchMessage(["element": "Button", "label": "Save"])
+    XCTAssertEqual(message, "Button(Save)")
+  }
+
+  private func replayTouchMessage(_ item: [String: Any]) throws -> String {
+    let breadcrumb = Breadcrumb(level: .info, category: "ui.click")
+    breadcrumb.data = ["path": [item]]
+    let converter = SentryFlutterReplayBreadcrumbConverter()
+    let event = try XCTUnwrap(converter.convert(from: breadcrumb) as? SentryRRWebBreadcrumbEvent)
+    let payload = try XCTUnwrap(event.data?["payload"] as? [String: Any])
+    return try XCTUnwrap(payload["message"] as? String)
+  }
+
   func testReplayCompletesMissingFrames() {
     let channel = ReplayScreenshotChannel()
     let provider: SentryViewScreenshotProvider = SentryFlutterReplayScreenshotProvider(
