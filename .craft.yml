@@ -7,16 +7,6 @@ artifactProvider:
 targets:
   - name: pub-dev
     packages:
-      packages/dart:
-      packages/flutter:
-      packages/logging:
-      packages/dio:
-      packages/file:
-      packages/sqflite:
-      packages/hive:
-      packages/drift:
-      packages/isar:
-      packages/link:
       packages/firebase_remote_config:
       packages/supabase:
       packages/grpc:
