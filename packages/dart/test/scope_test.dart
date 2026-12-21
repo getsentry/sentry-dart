@@ -671,6 +671,87 @@ void main() {
 
     final breadcrumb = Breadcrumb(message: 'Authenticated');
 
+    test('keeps different users separate across events', () async {
+      final sut = fixture.getSut();
+      await sut.setUser(SentryUser(id: 'a', email: 'a@example.com'));
+
+      final event = await sut.applyToEvent(
+        SentryEvent(user: SentryUser(id: 'b')),
+        Hint(),
+      );
+      final next = await sut.applyToEvent(SentryEvent(), Hint());
+
+      expect(event?.user?.toJson(), {'id': 'b'});
+      expect(next?.user?.toJson(), {'id': 'a', 'email': 'a@example.com'});
+    });
+
+    for (final (scopeId, eventId) in [
+      ('a', null),
+      (null, 'b'),
+      (null, null),
+      ('', ''),
+    ]) {
+      test(
+        'keeps users separate without matching nonempty IDs ($scopeId, $eventId)',
+        () async {
+          final sut = fixture.getSut();
+          await sut.setUser(SentryUser(id: scopeId, email: 'a@example.com'));
+          final user = SentryUser(id: eventId, username: 'other');
+
+          final event = await sut.applyToEvent(SentryEvent(user: user), Hint());
+
+          expect(event?.user?.username, 'other');
+          expect(event?.user?.id, eventId);
+          expect(event?.user?.email, isNull);
+        },
+      );
+    }
+
+    test(
+      'preserves unknown fields for the same user with event precedence',
+      () async {
+        final sut = fixture.getSut();
+        await sut.setUser(
+          SentryUser.fromJson({'id': 'a', 'scopeOnly': 1, 'shared': 'scope'}),
+        );
+        final user = SentryUser.fromJson({
+          'id': 'a',
+          'eventOnly': 2,
+          'shared': 'event',
+        });
+
+        final event = await sut.applyToEvent(SentryEvent(user: user), Hint());
+
+        expect(event?.user?.toJson(), {
+          'id': 'a',
+          'scopeOnly': 1,
+          'eventOnly': 2,
+          'shared': 'event',
+        });
+      },
+    );
+
+    test(
+      'fills missing fields for the same user without changing the scope',
+      () async {
+        final sut = fixture.getSut();
+        await sut.setUser(
+          SentryUser(id: 'a', email: 'a@example.com', username: 'old'),
+        );
+
+        final event = await sut.applyToEvent(
+          SentryEvent(
+            user: SentryUser(id: 'a', username: 'new'),
+          ),
+          Hint(),
+        );
+
+        expect(event?.user?.email, 'a@example.com');
+        expect(event?.user?.username, 'new');
+        expect(sut.user?.username, 'old');
+      },
+    );
+
     test('apply context to event', () async {
       final event = SentryEvent(
         tags: const {'etag': '987'},
@@ -1263,21 +1344,6 @@ void main() {
 
   // addBreadcrumb
   // clone
-
-  test('applyToEvent merges users without mutating scope user', () async {
-    final sut = fixture.getSut();
-    sut.setUser(SentryUser(id: 'a', email: 'a@example.com'));
-
-    final event = await sut.applyToEvent(
-      SentryEvent(user: SentryUser(id: 'b')),
-      Hint(),
-    );
-
-    expect(event?.user?.id, 'b');
-    expect(event?.user?.email, 'a@example.com');
-    expect(sut.user?.id, 'a');
-    expect(sut.user?.email, 'a@example.com');
-  });
 }
 
 class Fixture {
