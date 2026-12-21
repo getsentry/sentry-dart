@@ -13,6 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [baseline, cooperative]
+        trial: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,6 +29,6 @@ jobs:
         env:
           SENTRY_TEST_NATIVE_BACKEND: breakpad
           SENTRY_4361: ${{ matrix.mode }}
-          SENTRY_CYCLES: '3000'
+          SENTRY_CYCLES: '30000'
         shell: pwsh
         run: ../../.github/diagnostics/windows-close.ps1
