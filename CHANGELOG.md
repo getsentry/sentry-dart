@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Fixes
-
-#### Flutter
-
-- Guard replay breadcrumb element type on iOS ([#4352](https://github.com/getsentry/sentry-dart/pull/4352))
-
 ## 10.8.0
 
 ### Features
