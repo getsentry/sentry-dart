@@ -129,7 +129,10 @@
         }
 
         NSDictionary *itemDict = (NSDictionary *)item;
-        [message appendString:itemDict[@"element"] ?: @"?"];
+        id element = itemDict[@"element"];
+        [message appendString:[element isKindOfClass:[NSString class]]
+                                  ? (NSString *)element
+                                  : @"?"];
 
         id identifier = itemDict[@"label"] ?: itemDict[@"name"];
         if ([identifier isKindOfClass:[NSString class]] && [(NSString *)identifier length] > 0) {

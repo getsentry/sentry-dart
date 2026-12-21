@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:sentry/sentry.dart';
 
 import 'sentry_native_binding.dart';
+import '../isolate/isolate_helper.dart';
+import '../profiling/profiling_setup.dart';
 import '../sentry_flutter_options.dart';
 import '../utils/internal_logger.dart';
 
@@ -19,6 +21,7 @@ class NativeSdkIntegration implements Integration<SentryFlutterOptions> {
   SentryFlutterOptions? _options;
   final SentryNativeBinding _native;
   Future<void>? _closeFuture;
+  ProfilingSetup? _profiling;
 
   @override
   Future<void> call(Hub hub, SentryFlutterOptions options) async {
@@ -29,8 +32,12 @@ class NativeSdkIntegration implements Integration<SentryFlutterOptions> {
         await _native.init(hub);
         options.sdk.addIntegration('nativeSdkIntegration');
       }
-      if (_native case final SentryNativeProfiler profiler) {
-        await profiler.initProfiling();
+      if (_native case final NativeProfilerProvider provider
+          when _closeFuture == null && IsolateHelper().isRootIsolate()) {
+        final native = provider.createProfiler();
+        if (native != null) {
+          _profiling = ProfilingSetup(native)..install(options);
+        }
       }
     } catch (exception, stackTrace) {
       internalLogger.fatal(
@@ -50,6 +57,7 @@ class NativeSdkIntegration implements Integration<SentryFlutterOptions> {
   Future<void> _closeNative() async {
     // Android starts its worker even when native SDK initialization is disabled.
     try {
+      _profiling?.close();
       await _native.close();
     } catch (exception, stackTrace) {
       internalLogger.fatal(
