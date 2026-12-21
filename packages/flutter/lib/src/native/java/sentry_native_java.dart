@@ -119,24 +119,23 @@ class SentryNativeJava extends SentryNativeChannel {
       )) ??
       const [];
 
+  /// Not cached: the R8 map ID reader adds them one at a time on a
+  /// background thread, so an early read can see only some of them.
   @override
   List<String> get bundleIds =>
-      (_bundleIds ??= _readIds(
-        'bundleIds',
-        native.SentryFlutterPlugin.bundleIds,
-      )) ??
-      const [];
+      _readIds('bundleIds', native.SentryFlutterPlugin.bundleIds) ?? const [];
 
   /// Read on use rather than in [init]: the native SDK resolves them at its
   /// own init (from [SentryFlutterOptions.proguardUuid], the
   /// `sentry-debug-meta.properties` asset or the R8 map IDs of the APK), which
   /// may happen outside of [init] when `autoInitializeNativeSdk` is disabled,
   /// and the R8 map IDs may be read on a background thread. Cached once
-  /// found; an empty read is retried, as they may not be resolved yet.
+  /// found, as they're published all at once; an empty read is retried, as
+  /// they may not be resolved yet.
   List<String>? _proguardUuids;
-  List<String>? _bundleIds;
 
-  /// Returns null when there are none yet, so the caller doesn't cache that.
+  /// Returns null when there are none yet, so [proguardUuids] doesn't cache
+  /// that.
   List<String>? _readIds(String name, JList<JString?>? Function() read) {
     JList<JString?>? ids;
     final result = tryCatchSync<List<String>>(name, () {
