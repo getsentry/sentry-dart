@@ -13,8 +13,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-apple-binaries",
       "state" : {
-        "revision" : "62e6723315039a7a7e210367befc3ab227d55d33",
-        "version" : "9.37.0"
+        "revision" : "9fa7c3f9d24bb3f2b8b55ca7de7a7e8e2db1c21f",
+        "version" : "9.37.1"
       }
     }
   ],
