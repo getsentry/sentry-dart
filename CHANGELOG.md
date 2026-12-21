@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Fixes
-
-#### Dart
-
-- Respect ByteData view bounds in attachments ([#4338](https://github.com/getsentry/sentry-dart/pull/4338))
-
 ## 10.8.0
 
 ### Features
