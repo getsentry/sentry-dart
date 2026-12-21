@@ -25,6 +25,10 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         pluginRegistrationTime = Int64(Date().timeIntervalSince1970 * 1000)
+        // Dart finds this class by name only. Referencing it here keeps the
+        // linker from dropping it from statically linked release builds.
+        // A bare `.self` is optimized away, so pass it to an ObjC call.
+        _ = NSStringFromClass(SentryFlutterProfiler.self)
 
 #if os(iOS)
         let channel = FlutterMethodChannel(name: "sentry_flutter", binaryMessenger: registrar.messenger())
@@ -137,25 +141,6 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
 
         case "displayRefreshRate":
             displayRefreshRate(result)
-
-        case "getProfilerIdGetterAddress":
-            // Dart calls this getter synchronously at span start. Passing its address
-            // avoids looking up a symbol by name in statically linked release builds.
-            let copyId: @convention(c) () -> UnsafeMutablePointer<CChar>? = {
-                guard let id = SentrySDK.internal.profiling.currentProfilerId else { return nil }
-                return strdup(id)
-            }
-            result(unsafeBitCast(copyId, to: Int.self))
-
-        case "startProfiler":
-            SentrySDK.startProfiler()
-            result(nil)
-
-        case "stopProfiler":
-            if SentrySDK.internal.profiling.currentProfilerId != nil {
-                SentrySDK.stopProfiler()
-            }
-            result(nil)
 
         case "pauseAppHangTracking":
             pauseAppHangTracking(result)

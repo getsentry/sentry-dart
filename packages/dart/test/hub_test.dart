@@ -724,18 +724,120 @@ void main() {
   group('Hub continuous profiling', () {
     const id = '1a35c624a19946b4ae9884eae090110b';
     late Fixture fixture;
-    String? activeId;
+    late FakeProfiler profiler;
 
     setUp(() {
-      activeId = id;
       fixture = Fixture();
-      fixture.options.profilerIdProvider = () => activeId;
+      profiler = FakeProfiler()..currentProfilerId = id;
     });
+
+    test('shares the profiler with hubs cloned before setup', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      final clone = hub.clone();
+      final profiler = FakeProfiler();
+      hub.options.profiler = profiler;
+      final first = hub.startInactiveSpan('first');
+      final second = clone.startInactiveSpan('second');
+      expect(profiler.activeRoots, {first.spanId, second.spanId});
+      first.end();
+      expect(profiler.activeRoots, {second.spanId});
+      second.end();
+      expect(profiler.activeRoots, isEmpty);
+    });
+
+    test('profiles synchronous work before lookup and releases on throw', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      profiler.currentProfilerId = null;
+      profiler.startId = id;
+      hub.options.profiler = profiler;
+      expect(
+        () => hub.startSpanSync<void>('root', (root) {
+          expect(root.attributes['sentry.profiler_id']?.value, id);
+          hub.startSpanSync('child', (child) {
+            expect(child.attributes['sentry.profiler_id']?.value, id);
+            profiler.events.add('work');
+          });
+          throw StateError('work failed');
+        }),
+        throwsStateError,
+      );
+      expect(profiler.events, ['start', 'work', 'end']);
+    });
+
+    test('ignores a root that started before setup', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      final early = hub.startInactiveSpan('during setup');
+      hub.options.profiler = profiler;
+      final later = hub.startInactiveSpan('after setup');
+      early.end();
+      expect(early.attributes, isNot(contains('sentry.profiler_id')));
+      expect(later.attributes['sentry.profiler_id']?.value, id);
+      expect(profiler.activeRoots, {later.spanId});
+      later.end();
+      expect(profiler.activeRoots, isEmpty);
+    });
+
+    test('pairs idle and inactive roots once each', () {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      hub.options.profiler = profiler;
+      final first = hub.startInactiveSpan('first');
+      final second = hub.startIdleSpan('second');
+      expect(profiler.activeRoots, hasLength(2));
+      first.end();
+      first.end();
+      expect(profiler.activeRoots, hasLength(1));
+      second.end();
+      expect(profiler.activeRoots, hasLength(0));
+    });
+
+    test('links the initiating transaction and waits for children', () async {
+      final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      profiler.currentProfilerId = null;
+      profiler.startId = id;
+      hub.options.profiler = profiler;
+      final root = hub.startTransaction('work', 'task', waitForChildren: true);
+      final child = root.startChild('child');
+      await root.finish();
+      expect(profiler.activeRoots, hasLength(1));
+      await child.finish();
+      await pumpEventQueue();
+      expect(profiler.activeRoots, isEmpty);
+      expect(
+        fixture.client.captureTransactionCalls.single.transaction
+            .toJson()['contexts']['profile'],
+        {'profiler_id': id},
+      );
+    });
+
+    for (final lifecycle in SentryTraceLifecycle.values) {
+      test('ignores unsampled and backdated roots in $lifecycle', () async {
+        final hub = fixture.getSut(
+          traceLifecycle: lifecycle,
+          tracesSampleRate: 0,
+        );
+        hub.options.profiler = profiler;
+        Future<void> record([DateTime? start]) async {
+          if (lifecycle == SentryTraceLifecycle.stream) {
+            hub.startInactiveSpan('work', startTimestamp: start).end();
+          } else {
+            await hub
+                .startTransaction('work', 'task', startTimestamp: start)
+                .finish();
+          }
+        }
+
+        await record();
+        fixture.options.tracesSampleRate = 1;
+        await record(DateTime.utc(2020));
+        expect(profiler.events, isEmpty);
+      });
+    }
 
     test('keeps the profile context from transaction start', () async {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      hub.options.profiler = profiler;
       final transaction = hub.startTransaction('recorded', 'task');
-      activeId = null;
+      profiler.currentProfilerId = null;
       await transaction.finish();
       await hub.startTransaction('outside recording', 'task').finish();
 
@@ -748,6 +850,7 @@ void main() {
 
     test('omits the live profile from backdated transactions', () async {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.static);
+      hub.options.profiler = profiler;
       final transaction = hub.startTransaction(
         'previous work',
         'task',
@@ -762,6 +865,7 @@ void main() {
 
     test('omits the live profile from backdated streamed spans', () {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      hub.options.profiler = profiler;
       final start = DateTime.utc(2020);
       final root = hub.startIdleSpan('previous root', startTimestamp: start);
       final child = hub.startInactiveSpan(
@@ -778,9 +882,10 @@ void main() {
 
     test('links streamed spans independently at creation', () {
       final hub = fixture.getSut(traceLifecycle: SentryTraceLifecycle.stream);
+      hub.options.profiler = profiler;
       final root = hub.startIdleSpan('recorded');
       final child = hub.startInactiveSpan('recorded child', parentSpan: root);
-      activeId = null;
+      profiler.currentProfilerId = null;
       final outside = hub.startInactiveSpan(
         'outside recording',
         parentSpan: root,
@@ -1640,6 +1745,26 @@ void main() {
       expect(capturedScope!.tags['test-tag'], 'test-value');
     });
   });
+}
+
+class FakeProfiler implements SentryProfiler {
+  String? startId;
+  final activeRoots = <SpanId>{};
+  final events = <String>[];
+  @override
+  String? currentProfilerId;
+
+  @override
+  String? onRootSpanStart(SpanId id) {
+    events.add('start');
+    activeRoots.add(id);
+    return currentProfilerId ??= startId;
+  }
+
+  @override
+  void onRootSpanEnd(SpanId id) {
+    if (activeRoots.remove(id)) events.add('end');
+  }
 }
 
 class Fixture {
