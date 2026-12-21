@@ -1,12 +1,4 @@
-#  Changelog
-
-##  Unreleased
-
-###  Fixes
-
-####  Dart
-
--  Merge  users  without  mutating  scope  ([#4336](https://github.com/getsentry/sentry-dart/pull/4336))
+# Changelog
 
 ## 10.8.0
 
