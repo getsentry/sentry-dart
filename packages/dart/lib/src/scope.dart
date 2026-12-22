@@ -494,24 +494,29 @@ class Scope {
         // ignore: deprecated_member_use_from_same_package
         ..addAll(event.extra ?? {});
 
-  /// If scope and event have a user, the user of the event takes
-  /// precedence.
+  /// Event fields take precedence. Only fill in missing fields when both
+  /// users have the same nonempty ID.
   SentryUser? _mergeUsers(SentryUser? scopeUser, SentryUser? eventUser) {
-    if (scopeUser == null && eventUser != null) {
+    if (scopeUser == null || eventUser == null) {
+      return eventUser ?? scopeUser;
+    }
+    final id = eventUser.id;
+    if (id == null || id.isEmpty || id != scopeUser.id) {
       return eventUser;
     }
-    if (eventUser == null && scopeUser != null) {
-      return scopeUser;
-    }
-    // otherwise the user of scope takes precedence over the event user
-    return scopeUser
-      ?..id = eventUser?.id
-      ..email = eventUser?.email
-      ..ipAddress = eventUser?.ipAddress
-      ..username = eventUser?.username
-      ..data = _mergeUserData(eventUser?.data, scopeUser.data)
+
+    return SentryUser(
+      id: id,
+      username: eventUser.username ?? scopeUser.username,
+      email: eventUser.email ?? scopeUser.email,
+      ipAddress: eventUser.ipAddress ?? scopeUser.ipAddress,
+      geo: eventUser.geo ?? scopeUser.geo,
+      name: eventUser.name ?? scopeUser.name,
+      data: _mergeUserData(eventUser.data, scopeUser.data),
       // ignore: deprecated_member_use_from_same_package
-      ..extras = _mergeUserData(eventUser?.extras, scopeUser.extras);
+      extras: _mergeUserData(eventUser.extras, scopeUser.extras),
+      unknown: _mergeUserData(eventUser.unknown, scopeUser.unknown),
+    );
   }
 
   /// If the User on the scope and the user of an event have extra entries with
