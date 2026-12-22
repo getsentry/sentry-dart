@@ -77,12 +77,20 @@ class SentryLinkHandler {
       return;
     }
     if (reportGraphQlErrorsAsBreadcrumbs) {
+      // GraphQL variables and response data can contain PII. Breadcrumbs are
+      // attached to the next event, which may be unrelated to this request, so
+      // only include them when the user opted in via `sendDefaultPii`.
+      // ignore: invalid_use_of_internal_member
+      final sendDefaultPii = hub.options.sendDefaultPii;
       hub.addBreadcrumb(
         Breadcrumb(
           level: SentryLevel.error,
           category: 'GraphQLError',
           type: 'error',
-          data: {'request': request.toJson(), 'response': response.toJson()},
+          data: {
+            if (sendDefaultPii) 'request': request.toJson(),
+            if (sendDefaultPii) 'response': response.toJson(),
+          },
         ),
       );
     } else if (reportGraphQLErrors) {
