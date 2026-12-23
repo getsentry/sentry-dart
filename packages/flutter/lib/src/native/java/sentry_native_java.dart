@@ -112,36 +112,40 @@ class SentryNativeJava extends SentryNativeChannel {
   SentryId? _replayId;
 
   @override
-  List<String> get proguardUuids {
-    final cached = _proguardUuids;
-    if (cached != null) {
-      return cached;
-    }
-    final uuids = _readProguardUuids();
-    if (uuids.isNotEmpty) {
-      _proguardUuids = uuids;
-    }
-    return uuids;
-  }
+  List<String> get proguardUuids =>
+      (_proguardUuids ??= _readIds(
+        'proguardUuids',
+        native.SentryFlutterPlugin.proguardUuids,
+      )) ??
+      const [];
+
+  /// Not cached: the R8 map ID reader adds them one at a time on a
+  /// background thread, so an early read can see only some of them.
+  @override
+  List<String> get bundleIds =>
+      _readIds('bundleIds', native.SentryFlutterPlugin.bundleIds) ?? const [];
 
   /// Read on use rather than in [init]: the native SDK resolves them at its
   /// own init (from [SentryFlutterOptions.proguardUuid], the
   /// `sentry-debug-meta.properties` asset or the R8 map IDs of the APK), which
   /// may happen outside of [init] when `autoInitializeNativeSdk` is disabled,
   /// and the R8 map IDs may be read on a background thread. Cached once
-  /// found; an empty read is retried, as they may not be resolved yet.
+  /// found, as they're published all at once; an empty read is retried, as
+  /// they may not be resolved yet.
   List<String>? _proguardUuids;
 
-  List<String> _readProguardUuids() {
-    JList<JString?>? uuids;
-    final result = tryCatchSync<List<String>>('proguardUuids', () {
-      uuids = native.SentryFlutterPlugin.proguardUuids();
+  /// Returns null when there are none yet, so [proguardUuids] doesn't cache
+  /// that.
+  List<String>? _readIds(String name, JList<JString?>? Function() read) {
+    JList<JString?>? ids;
+    final result = tryCatchSync<List<String>>(name, () {
+      ids = read();
       return [
-        for (final uuid in uuids!.asDart())
-          if (uuid != null) uuid.toDartString(releaseOriginal: true),
+        for (final id in ids!.asDart())
+          if (id != null) id.toDartString(releaseOriginal: true),
       ];
-    }, finallyFn: () => uuids?.release());
-    return result ?? const [];
+    }, finallyFn: () => ids?.release());
+    return (result == null || result.isEmpty) ? null : result;
   }
 
   @visibleForTesting

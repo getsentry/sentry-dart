@@ -16,6 +16,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.Properties
 import java.util.UUID
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
@@ -72,6 +73,86 @@ class R8ProguardUuidTest {
   @Test
   fun `lowercases the map ID`() {
     assertEquals(appUuid, R8ProguardUuid.uuidFromMapId(appMapId.uppercase()))
+  }
+
+  @Test
+  fun `derives the source bundle ID of a map ID`() {
+    // Must match jvmSourceBundleIdFromMapId in sentry_dart_plugin.
+    assertEquals("f702ceeb-7534-3c3d-b3e8-2e73adb06104", R8ProguardUuid.bundleIdFromMapId(appMapId))
+    assertEquals(
+      R8ProguardUuid.bundleIdFromMapId(appMapId),
+      R8ProguardUuid.bundleIdFromMapId(appMapId.uppercase()),
+    )
+  }
+
+  @Test
+  fun `adds the source bundle IDs without SAGP's debug meta`() {
+    val options = SentryOptions()
+    val bundleId = R8ProguardUuid.bundleIdFromMapId(appMapId)
+
+    R8ProguardUuid.apply(options, R8ProguardUuid.UuidHolder(), entry(bundleId), sagpDebugMeta = null)
+
+    assertEquals(setOf(bundleId), options.bundleIds)
+  }
+
+  @Test
+  fun `adds the source bundle IDs when SAGP set no bundle ID`() {
+    val options = SentryOptions()
+    val bundleId = R8ProguardUuid.bundleIdFromMapId(appMapId)
+    val sagpDebugMeta = Properties().apply { setProperty("io.sentry.build-tool", "gradle") }
+
+    R8ProguardUuid.apply(options, R8ProguardUuid.UuidHolder(), entry(bundleId), sagpDebugMeta)
+
+    assertEquals(setOf(bundleId), options.bundleIds)
+  }
+
+  @Test
+  fun `does not add the source bundle IDs when SAGP set its own`() {
+    // The native SDK applies SAGP's bundle IDs later, and only while none is set.
+    val options = SentryOptions()
+    val sagpDebugMeta = Properties().apply { setProperty("io.sentry.bundle-ids", "sagp-bundle-id") }
+
+    R8ProguardUuid.apply(
+      options,
+      R8ProguardUuid.UuidHolder(),
+      entry(R8ProguardUuid.bundleIdFromMapId(appMapId)),
+      sagpDebugMeta,
+    )
+
+    assertEquals(emptySet<String>(), options.bundleIds)
+    assertEquals(appUuid, options.proguardUuid)
+  }
+
+  @Test
+  fun `reads back the cached UUIDs and bundle IDs`() {
+    val cache = R8ProguardUuid.Cache(tmp.newFile())
+    val bundleIds = listOf(appMapId, shortMapId).map(R8ProguardUuid::bundleIdFromMapId)
+
+    cache.write("key", R8ProguardUuid.CacheEntry(listOf(appUuid, shortUuid), bundleIds))
+    val entry = cache.read("key")!!
+
+    assertEquals(listOf(appUuid, shortUuid), entry.uuids)
+    assertEquals(bundleIds, entry.bundleIds)
+  }
+
+  @Test
+  fun `reads back a cached miss`() {
+    val cache = R8ProguardUuid.Cache(tmp.newFile())
+
+    cache.write("key", R8ProguardUuid.CacheEntry(emptyList(), emptyList()))
+    val entry = cache.read("key")!!
+
+    assertEquals(emptyList<String>(), entry.uuids)
+    assertEquals(emptyList<String>(), entry.bundleIds)
+  }
+
+  @Test
+  fun `does not read the cache of another release`() {
+    val cache = R8ProguardUuid.Cache(tmp.newFile())
+
+    cache.write("key", R8ProguardUuid.CacheEntry(listOf(appUuid), emptyList()))
+
+    assertNull(cache.read("other-key"))
   }
 
   @Test
@@ -272,6 +353,8 @@ class R8ProguardUuidTest {
     buffer.put(data.toByteArray())
     return buffer.array()
   }
+
+  private fun entry(bundleId: String) = R8ProguardUuid.CacheEntry(listOf(appUuid), listOf(bundleId))
 
   private fun apk(
     dex: ByteArray,

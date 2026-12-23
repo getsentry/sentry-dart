@@ -404,6 +404,22 @@ void main() {
     expect(SentryFlutter.native?.proguardUuids, [
       'c3bd4245-1865-372f-9919-87061e189470',
     ]);
+
+    // The R8 map ID reader adds bundle IDs one at a time, so a read between
+    // two adds must not hide the later ones.
+    const bundleId = 'f702ceeb-7534-3c3d-b3e8-2e73adb06104';
+    const otherBundleId = 'ecd701fb-8cd7-3fed-b198-437cdf48a53e';
+    using((arena) {
+      androidOptions.addBundleId(bundleId.toJString()..releasedBy(arena));
+    });
+    expect(SentryFlutter.native?.bundleIds, contains(bundleId));
+    using((arena) {
+      androidOptions.addBundleId(otherBundleId.toJString()..releasedBy(arena));
+    });
+    expect(
+      SentryFlutter.native?.bundleIds,
+      containsAll([bundleId, otherBundleId]),
+    );
   }, skip: !Platform.isAndroid);
 
   testWidgets('loads native contexts through loadContexts', (tester) async {

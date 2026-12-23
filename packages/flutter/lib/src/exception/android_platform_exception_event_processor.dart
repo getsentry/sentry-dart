@@ -21,6 +21,7 @@ class AndroidPlatformExceptionEventProcessor implements EventProcessor {
   final SentryNativeBinding? _native;
 
   static const _proguardImageType = 'proguard';
+  static const _jvmImageType = 'jvm';
 
   @override
   Future<SentryEvent?> apply(SentryEvent event, Hint hint) async {
@@ -131,16 +132,17 @@ class AndroidPlatformExceptionEventProcessor implements EventProcessor {
       ...?event.threads,
       if (_options.attachThreads) ...jvmThreads,
     ];
-    _addProguardImages(event);
+    _addDebugImages(event);
     return event;
   }
 
-  /// The Android SDK only attaches the proguard image to the events it
-  /// captures itself. Without it, the Java frames parsed here can't be
-  /// deobfuscated.
-  void _addProguardImages(SentryEvent event) {
+  /// The Android SDK only attaches the proguard and source bundle (`jvm`)
+  /// images to the events it captures itself. Without them, the Java frames
+  /// parsed here can't be deobfuscated or get source context.
+  void _addDebugImages(SentryEvent event) {
     final uuids = _native?.proguardUuids ?? const <String>[];
-    if (uuids.isEmpty) {
+    final bundleIds = _native?.bundleIds ?? const <String>[];
+    if (uuids.isEmpty && bundleIds.isEmpty) {
       return;
     }
     final debugMeta = event.debugMeta ?? DebugMeta();
@@ -151,6 +153,16 @@ class AndroidPlatformExceptionEventProcessor implements EventProcessor {
       if (!hasImage) {
         debugMeta.addDebugImage(
           DebugImage(type: _proguardImageType, uuid: uuid),
+        );
+      }
+    }
+    for (final bundleId in bundleIds) {
+      final hasImage = debugMeta.images.any(
+        (image) => image.type == _jvmImageType && image.debugId == bundleId,
+      );
+      if (!hasImage) {
+        debugMeta.addDebugImage(
+          DebugImage(type: _jvmImageType, debugId: bundleId),
         );
       }
     }
