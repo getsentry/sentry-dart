@@ -1,5 +1,41 @@
 # Changelog
 
+## 10.10.0
+
+### Fixes
+
+#### Dart
+
+- Merge users without mutating scope by @VectoDE and @buenaflor in [#4336](https://github.com/getsentry/sentry-dart/pull/4336)
+- Handle trailing slash and IPv6 hosts by @VectoDE and @buenaflor in [#4340](https://github.com/getsentry/sentry-dart/pull/4340)
+- Respect ByteData view bounds by @VectoDE and @buenaflor in [#4338](https://github.com/getsentry/sentry-dart/pull/4338)
+
+#### Other
+
+- (file) Set modified time in setLastModifiedSync by @VectoDE and @buenaflor in [#4344](https://github.com/getsentry/sentry-dart/pull/4344)
+- (replay) Guard breadcrumb element type on iOS by @VectoDE and @buenaflor in [#4352](https://github.com/getsentry/sentry-dart/pull/4352)
+- (sqflite) Forward devInvokeSqlMethod arguments by @VectoDE and @buenaflor in [#4346](https://github.com/getsentry/sentry-dart/pull/4346)
+- (tracing) Keep baggage values with equal signs by @VectoDE and @buenaflor in [#4342](https://github.com/getsentry/sentry-dart/pull/4342)
+
+### Dependencies
+
+#### Deps
+
+- chore(deps): update Cocoa SDK to v9.38.0 by @github-actions in [#4373](https://github.com/getsentry/sentry-dart/pull/4373)
+- chore(deps): update Android SDK to v8.69.1 by @github-actions in [#4366](https://github.com/getsentry/sentry-dart/pull/4366)
+- chore(deps): update JavaScript SDK to v11.28.0 by @github-actions in [#4360](https://github.com/getsentry/sentry-dart/pull/4360)
+
+### Internal Changes
+
+#### Flutter
+
+- Delay Breakpad close on Windows by @buenaflor with @sentry-junior in [#4364](https://github.com/getsentry/sentry-dart/pull/4364)
+- Keep Crashpad's database until exit by @buenaflor with @sentry-junior in [#4363](https://github.com/getsentry/sentry-dart/pull/4363)
+
+#### Other
+
+- (grpc) Keep test envelopes off the network by @buenaflor with @sentry-junior in [#4362](https://github.com/getsentry/sentry-dart/pull/4362)
+
 ## 10.9.0
 
 ### Features
