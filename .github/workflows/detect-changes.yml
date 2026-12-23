@@ -86,7 +86,7 @@ jobs:
         with:
           flutter-version: ${{ steps.toolchain.outputs.flutter }}
 
-      - uses: bluefireteam/melos-action@b79b63bcd183f823740a7976cbdb4b0fc95a0eb8 # v3.10.0
+      - uses: bluefireteam/melos-action@97234e288bb35920b8bf031e34f3abd345634ec2 # v3.11.1
         if: inputs.package-plan
         with:
           run-bootstrap: false
