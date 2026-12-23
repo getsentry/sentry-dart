@@ -18,4 +18,4 @@ jobs:
     # Fork PRs get a read-only token here, so the preview can't post. Skip
     # them instead of failing.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    uses: getsentry/craft/.github/workflows/changelog-preview.yml@354e856e32aa8e93553639cd4cc532cdaa03a6cb # 3.18.1
+    uses: getsentry/craft/.github/workflows/changelog-preview.yml@ba9fb340eadd3a14fb05f73167fef9d35e28ca66 # 3.22.0
