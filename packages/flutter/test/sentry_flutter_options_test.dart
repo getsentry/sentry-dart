@@ -12,6 +12,32 @@ void main() {
       expect(options.traceLifecycle, SentryTraceLifecycle.stream);
     });
 
+    test('defaults maxCacheItems to 100 on Android', () {
+      final options = defaultTestOptions(platform: MockPlatform.android());
+
+      expect(options.maxCacheItems, 100);
+    });
+
+    test('defaults maxCacheItems to 30 on iOS', () {
+      final options = defaultTestOptions(platform: MockPlatform.iOS());
+
+      expect(options.maxCacheItems, 30);
+    });
+
+    test('defaults maxCacheItems to 30 on macOS', () {
+      final options = defaultTestOptions(platform: MockPlatform.macOS());
+
+      expect(options.maxCacheItems, 30);
+    });
+
+    test('ignores a negative maxCacheItems', () {
+      final options = defaultTestOptions()..maxCacheItems = 10;
+
+      options.maxCacheItems = -1;
+
+      expect(options.maxCacheItems, 10);
+    });
+
     testWidgets('auto breadcrumb tracking: has native integration', (
       WidgetTester tester,
     ) async {
