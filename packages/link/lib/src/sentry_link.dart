@@ -76,19 +76,28 @@ class SentryLinkHandler {
       yield response;
       return;
     }
+    // The query, variables and response data can contain PII.
+    // ignore: invalid_use_of_internal_member
+    final sendDefaultPii = hub.options.sendDefaultPii;
     if (reportGraphQlErrorsAsBreadcrumbs) {
+      final operationName = request.operation.operationName ?? 'unnamed';
+      final operationType = request.operation.getOperationType()?.sentryType;
       hub.addBreadcrumb(
         Breadcrumb(
+          message: 'GraphQL: "$operationName" $operationType',
           level: SentryLevel.error,
           category: 'GraphQLError',
           type: 'error',
-          data: {'request': request.toJson(), 'response': response.toJson()},
+          data: sendDefaultPii
+              ? {'request': request.toJson(), 'response': response.toJson()}
+              : null,
         ),
       );
     } else if (reportGraphQLErrors) {
       final event = _eventFromRequestAndResponse(
         request: request,
         response: response,
+        includePayload: sendDefaultPii,
       );
 
       // Don't hold back the response while the event is captured; a
@@ -132,6 +141,7 @@ class SentryLinkHandler {
         response: response,
         statusCode: statusCode,
         exception: exception,
+        includePayload: true,
       );
 
       unawaited(hub.captureEvent(event, withScope: _snapshotScope));
@@ -143,14 +153,17 @@ class SentryLinkHandler {
 SentryEvent _eventFromRequestAndResponse({
   required Request request,
   required Response? response,
+  required bool includePayload,
   int? statusCode,
   Object? exception,
 }) {
-  final sentryRequest = request.toSentryRequest();
+  final sentryRequest = includePayload ? request.toSentryRequest() : null;
   final operationName = request.operation.operationName ?? 'unnamed operation';
   final type = request.operation.getOperationType();
 
-  final sentryResponse = response?.toSentryResponse(statusCode);
+  final sentryResponse = includePayload
+      ? response?.toSentryResponse(statusCode)
+      : null;
   ThrowableMechanism? throwableMechanism;
   if (exception != null) {
     final mechanism = Mechanism(type: 'SentryLink', handled: true);
