@@ -1469,9 +1469,70 @@ void main() {
     });
   });
 
-  test('clones', () {
-    // TODO I'm not sure how to test it
-    // could we set [hub.stack] as @visibleForTesting ?
+  group('clone', () {
+    late Fixture fixture;
+    late Hub hub;
+    late SentryEvent event;
+
+    setUp(() {
+      fixture = Fixture();
+      hub = fixture.getSut();
+      event = getFakeEvent();
+    });
+
+    tearDown(() async {
+      await hub.close();
+    });
+
+    test('preserves scope tags, user and breadcrumbs', () async {
+      await hub.scope.setTag('k', 'v');
+      await hub.scope.setUser(SentryUser(id: 'user-1'));
+      await hub.scope.addBreadcrumb(Breadcrumb(message: 'crumb'));
+
+      final clone = hub.clone();
+
+      expect(clone.scope.tags, {'k': 'v'});
+      expect(clone.scope.user?.id, 'user-1');
+      expect(clone.scope.breadcrumbs.map((breadcrumb) => breadcrumb.message), [
+        'crumb',
+      ]);
+    });
+
+    test('keeps the same client', () async {
+      final clone = hub.clone();
+
+      await clone.captureEvent(event);
+
+      expect(fixture.client.captureEventCalls.single.event, event);
+    });
+
+    test('preserves the last event id', () async {
+      await hub.captureEvent(event);
+
+      final clone = hub.clone();
+
+      expect(hub.lastEventId, event.eventId);
+      expect(clone.lastEventId, hub.lastEventId);
+    });
+
+    test('keeps an enabled hub enabled', () {
+      expect(hub.clone().isEnabled, isTrue);
+    });
+
+    test('keeps a disabled hub disabled', () async {
+      final closedHub = fixture.getSut();
+      await closedHub.close();
+
+      expect(closedHub.clone().isEnabled, isFalse);
+    });
+
+    test('does not share scope mutations with the original', () async {
+      final clone = hub.clone();
+
+      await clone.scope.setTag('clone', 'tag');
+
+      expect(hub.scope.tags, isNot(contains('clone')));
+    });
   });
 
   group('Hub withScope', () {
