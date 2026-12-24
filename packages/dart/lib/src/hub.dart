@@ -60,8 +60,13 @@ class Hub {
     _throwableToSpan = _WeakMap(_options);
   }
 
-  Hub._clone(this._options) {
+  Hub._clone(Hub hub) : _options = hub._options {
     _tracesSampler = SentryTracesSampler(_options);
+    for (final item in hub._stack) {
+      _stack.add(_StackItem(item.client, item.scope.clone()));
+    }
+    _isEnabled = hub._isEnabled;
+    _lastEventId = hub._lastEventId;
     _throwableToSpan = _WeakMap(_options);
   }
 
@@ -530,13 +535,7 @@ class Hub {
     if (!_isEnabled) {
       internalLogger.warning('Disabled Hub cloned.');
     }
-    final clone = Hub._clone(_options);
-    clone._isEnabled = _isEnabled;
-    clone._lastEventId = _lastEventId;
-    for (final item in _stack) {
-      clone._stack.add(_StackItem(item.client, item.scope.clone()));
-    }
-    return clone;
+    return Hub._clone(this);
   }
 
   /// Flushes out the queue for up to timeout seconds and disable the Hub.
