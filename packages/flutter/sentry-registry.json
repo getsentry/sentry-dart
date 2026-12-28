@@ -35,8 +35,8 @@
       "available-with-version": "7.12.0"
     },
     "session-replay": {
-      "availability": null,
-      "available-with-version": null
+      "availability": "GA",
+      "available-with-version": "9.0.0"
     }
   }
 }
