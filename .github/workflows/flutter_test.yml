@@ -146,6 +146,16 @@ jobs:
         with:
           channel: ${{ matrix.sdk }}
 
+      # Fixed in Flutter 3.52 (https://github.com/flutter/flutter/pull/193142).
+      # Remove this step, its script and its patch once stable has it.
+      - name: Patch Flutter to wait for the simulator log
+        if: matrix.target == 'ios'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { patchFlutterSimulatorLog } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/patch-flutter-simulator-log.ts`);
+            patchFlutterSimulatorLog({ core, flutterRoot: process.env.FLUTTER_ROOT });
+
       - name: Clear SwiftPM cache
         run: bash ./.github/scripts/clear-swiftpm-cache.sh
 
