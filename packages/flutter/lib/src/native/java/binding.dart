@@ -6158,6 +6158,35 @@ extension SentryFlutterPlugin$Companion$$Methods
     ).object<jni$_.JList<jni$_.JString>>();
   }
 
+  static final _id_bundleIds = SentryFlutterPlugin$Companion._class
+      .instanceMethodId(r'bundleIds', r'()Ljava/util/List;');
+
+  static final _bundleIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun bundleIds(): kotlin.collections.List<kotlin.String>`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<jni$_.JString> bundleIds() {
+    final _$$selfRef = reference;
+    return _bundleIds(
+      _$$selfRef.pointer,
+      _id_bundleIds.pointer,
+    ).object<jni$_.JList<jni$_.JString>>();
+  }
+
   static final _id_setupBeforeSend = SentryFlutterPlugin$Companion._class
       .instanceMethodId(
         r'setupBeforeSend',
@@ -6843,6 +6872,37 @@ extension type SentryFlutterPlugin._(jni$_.JObject _$this)
     return _proguardUuids(
       _$$classRef.pointer,
       _id_proguardUuids.pointer,
+    ).object<jni$_.JList<jni$_.JString?>>();
+  }
+
+  static final _id_bundleIds = _class.staticMethodId(
+    r'bundleIds',
+    r'()Ljava/util/List;',
+  );
+
+  static final _bundleIds =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public final java.util.List<java.lang.String> bundleIds()`
+  /// The returned object must be released after use, by calling the [release] method.
+  static jni$_.JList<jni$_.JString?> bundleIds() {
+    final _$$classRef = _class.reference;
+    return _bundleIds(
+      _$$classRef.pointer,
+      _id_bundleIds.pointer,
     ).object<jni$_.JList<jni$_.JString?>>();
   }
 

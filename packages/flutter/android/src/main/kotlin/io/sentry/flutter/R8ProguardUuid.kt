@@ -40,6 +40,8 @@ internal object R8ProguardUuid {
   private const val CACHE_FILE_NAME = "io.sentry.flutter.r8-proguard-uuid"
   private const val DEBUG_META_PROPERTIES = "sentry-debug-meta.properties"
   private const val SAGP_PROGUARD_UUIDS = "io.sentry.ProguardUuids"
+  private const val SAGP_BUNDLE_IDS = "io.sentry.bundle-ids"
+  private const val JVM_SOURCE_BUNDLE_PREFIX = "sentry-jvm-source-bundle"
   private const val PROGUARD_IMAGE_TYPE = "proguard"
 
   /** Every map ID when there is more than one, for the current `SentryAndroid.init`. */
@@ -67,7 +69,8 @@ internal object R8ProguardUuid {
       return
     }
     val logger = options.logger
-    if (hasSagpProguardUuid(context)) {
+    val sagpDebugMeta = readSagpDebugMeta(context)
+    if (!sagpDebugMeta?.getProperty(SAGP_PROGUARD_UUIDS).isNullOrBlank()) {
       logger.log(SentryLevel.DEBUG, "Using the ProGuard UUID of the Sentry Android Gradle Plugin.")
       return
     }
@@ -84,7 +87,7 @@ internal object R8ProguardUuid {
       }
     val cache = Cache(File(context.cacheDir, CACHE_FILE_NAME))
     cache.read(releaseKey)?.let {
-      apply(options, holder, it)
+      apply(options, holder, it, sagpDebugMeta)
       return
     }
 
@@ -94,11 +97,12 @@ internal object R8ProguardUuid {
     val apkPath = context.applicationInfo.sourceDir
     Thread({
       try {
-        val uuids = readMapIds(apkPath, logger).map(::uuidFromMapId)
+        val mapIds = readMapIds(apkPath, logger)
+        val entry = CacheEntry(mapIds.map(::uuidFromMapId), mapIds.map(::bundleIdFromMapId))
         // Also caches a miss, so a build without an R8 marker isn't scanned
         // again on every launch.
-        cache.write(releaseKey, uuids)
-        apply(options, holder, uuids)
+        cache.write(releaseKey, entry)
+        apply(options, holder, entry, sagpDebugMeta)
       } catch (e: Exception) {
         logger.log(SentryLevel.WARNING, "Failed to read the R8 map ID.", e)
       }
@@ -158,14 +162,35 @@ internal object R8ProguardUuid {
     }
   }
 
-  private fun hasSagpProguardUuid(context: Context): Boolean =
+  /**
+   * Applies the ProGuard UUIDs of [entry], and the IDs of the Java/Kotlin
+   * source bundles sentry_dart_plugin uploads with `upload_sources: true`. The
+   * native SDK reports each bundle ID as a `jvm` debug image; a bundle that
+   * was never uploaded only costs an unused image.
+   *
+   * The bundle IDs are skipped when SAGP's [sagpDebugMeta] has its own: the
+   * native SDK applies those after this runs, and only while no bundle ID is
+   * set, so adding ours would hide them.
+   */
+  internal fun apply(
+    options: SentryOptions,
+    holder: UuidHolder,
+    entry: CacheEntry,
+    sagpDebugMeta: Properties?,
+  ) {
+    // Before the ProGuard UUID, so an event that gets its image also gets the
+    // source bundle's.
+    if (sagpDebugMeta?.getProperty(SAGP_BUNDLE_IDS).isNullOrBlank()) {
+      entry.bundleIds.forEach(options::addBundleId)
+    }
+    apply(options, holder, entry.uuids)
+  }
+
+  private fun readSagpDebugMeta(context: Context): Properties? =
     try {
-      context.assets.open(DEBUG_META_PROPERTIES).use { input ->
-        val properties = Properties().apply { load(input) }
-        !properties.getProperty(SAGP_PROGUARD_UUIDS).isNullOrBlank()
-      }
+      context.assets.open(DEBUG_META_PROPERTIES).use { input -> Properties().apply { load(input) } }
     } catch (_: IOException) {
-      false
+      null
     }
 
   /** Identifies the installed build: an update or reinstall invalidates the cache. */
@@ -180,7 +205,7 @@ internal object R8ProguardUuid {
       }
     // The leading version changes with the UUID derivation, so a cache
     // written by an older SDK is never reused.
-    return "v3:${info.versionName}+$versionCode@${info.lastUpdateTime}"
+    return "v4:${info.versionName}+$versionCode@${info.lastUpdateTime}"
   }
 
   internal class UuidHolder {
@@ -427,18 +452,37 @@ internal object R8ProguardUuid {
     return UUID.nameUUIDFromBytes(name).toString()
   }
 
+  /**
+   * The debug ID sentry_dart_plugin uploads the Java/Kotlin source bundle
+   * under: the UUIDv3 of `sentry-jvm-source-bundle:<lowercased map ID>`,
+   * `UUID.nameUUIDFromBytes(...)`. Must match the plugin's
+   * `jvmSourceBundleIdFromMapId`. Distinct from [uuidFromMapId], so the
+   * mapping and the bundle never share an ID.
+   */
+  fun bundleIdFromMapId(mapId: String): String {
+    val name = ("$JVM_SOURCE_BUNDLE_PREFIX:" + mapId.lowercase()).toByteArray(Charsets.UTF_8)
+    return UUID.nameUUIDFromBytes(name).toString()
+  }
+
   // endregion
 
-  /** Line 1: the release key. Line 2: the UUIDs, comma separated (empty if none). */
-  private class Cache(
+  internal class CacheEntry(
+    val uuids: List<String>,
+    val bundleIds: List<String>,
+  )
+
+  /**
+   * Line 1: the release key. Line 2: the ProGuard UUIDs, line 3: the source
+   * bundle IDs, each comma separated (empty if none).
+   */
+  internal class Cache(
     private val file: File,
   ) {
-    fun read(releaseKey: String): List<String>? =
+    fun read(releaseKey: String): CacheEntry? =
       try {
         val lines = file.readLines()
         if (lines.isNotEmpty() && lines[0] == releaseKey) {
-          val uuids = lines.getOrNull(1).orEmpty()
-          uuids.split(',').filter { it.isNotBlank() }
+          CacheEntry(split(lines.getOrNull(1)), split(lines.getOrNull(2)))
         } else {
           null
         }
@@ -446,13 +490,17 @@ internal object R8ProguardUuid {
         null
       }
 
+    private fun split(line: String?): List<String> = line.orEmpty().split(',').filter { it.isNotBlank() }
+
     fun write(
       releaseKey: String,
-      uuids: List<String>,
+      entry: CacheEntry,
     ) {
       try {
         // Overwrites the entry of a previous release.
-        file.writeText("$releaseKey\n${uuids.joinToString(",")}")
+        file.writeText(
+          "$releaseKey\n${entry.uuids.joinToString(",")}\n${entry.bundleIds.joinToString(",")}",
+        )
       } catch (_: IOException) {
         // Only costs a rescan on the next launch.
       }

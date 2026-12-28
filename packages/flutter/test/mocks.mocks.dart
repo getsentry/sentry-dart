@@ -1330,6 +1330,14 @@ class MockSentryNativeBinding extends _i1.Mock
           as List<String>);
 
   @override
+  List<String> get bundleIds =>
+      (super.noSuchMethod(
+            Invocation.getter(#bundleIds),
+            returnValue: <String>[],
+          )
+          as List<String>);
+
+  @override
   bool get supportsReplay =>
       (super.noSuchMethod(
             Invocation.getter(#supportsReplay),

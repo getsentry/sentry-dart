@@ -282,6 +282,15 @@ class SentryFlutterPlugin :
     @JvmStatic
     fun proguardUuids(): List<String> = R8ProguardUuid.proguardUuids(ScopesAdapter.getInstance().options)
 
+    /**
+     * The IDs of the app's Java/Kotlin source bundles, from SAGP or
+     * sentry_dart_plugin. Empty until the native SDK has resolved them, which
+     * may happen after its init.
+     */
+    @Suppress("unused") // Used by native/jni bindings
+    @JvmStatic
+    fun bundleIds(): List<String> = ScopesAdapter.getInstance().options.bundleIds.toList()
+
     @Suppress("unused") // Used by native/jni bindings
     @JvmStatic
     fun setupBeforeSend(options: SentryAndroidOptions) {

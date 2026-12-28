@@ -271,6 +271,61 @@ void main() {
       },
     );
 
+    group('when native SDK has a source bundle ID', () {
+      setUp(() {
+        when(fixture.native.bundleIds).thenReturn([bundleId]);
+      });
+
+      test('adds a jvm debug image', () async {
+        final event = await fixture.processor.apply(
+          fixture.eventWithPlatformStackTrace,
+          Hint(),
+        );
+
+        final images = event!.debugMeta!.images;
+        expect(images.length, 1);
+        expect(images.first.type, 'jvm');
+        expect(images.first.debugId, bundleId);
+      });
+
+      test('adds it after the proguard debug image', () async {
+        when(fixture.native.proguardUuids).thenReturn([proguardUuid]);
+
+        final event = await fixture.processor.apply(
+          fixture.eventWithPlatformStackTrace,
+          Hint(),
+        );
+
+        final images = event!.debugMeta!.images;
+        expect(images.map((image) => image.type), ['proguard', 'jvm']);
+      });
+
+      test('does not add a duplicate jvm debug image', () async {
+        fixture.eventWithPlatformStackTrace.debugMeta = DebugMeta(
+          images: [DebugImage(type: 'jvm', debugId: bundleId)],
+        );
+
+        final event = await fixture.processor.apply(
+          fixture.eventWithPlatformStackTrace,
+          Hint(),
+        );
+
+        expect(event!.debugMeta!.images.length, 1);
+      });
+
+      test(
+        'does not add a jvm debug image if PlatformException has no stackTrace',
+        () async {
+          final event = await fixture.processor.apply(
+            fixture.eventWithPlatformEmpty,
+            Hint(),
+          );
+
+          expect(event!.debugMeta, isNull);
+        },
+      );
+    });
+
     test(
       'does not add a proguard debug image if native SDK has no proguard UUID',
       () async {
@@ -289,6 +344,7 @@ void main() {
 
 const proguardUuid = 'c3bd4245-1865-372f-9919-87061e189470';
 const otherProguardUuid = '7b3a7c9e-2c3f-3a8d-8f5e-1d2b4c6a8e0f';
+const bundleId = 'f702ceeb-7534-3c3d-b3e8-2e73adb06104';
 
 class Fixture {
   late AndroidPlatformExceptionEventProcessor processor =
@@ -344,6 +400,7 @@ class Fixture {
 
   Fixture() {
     when(native.proguardUuids).thenReturn([]);
+    when(native.bundleIds).thenReturn([]);
     withPlatformDetailsAndStackTrace.threadId = 1;
     withPlatformDetails.threadId = 1;
     withPlatformStackTrace.threadId = 1;
