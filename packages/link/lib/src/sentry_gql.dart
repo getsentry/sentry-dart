@@ -32,7 +32,7 @@ abstract class SentryGql {
         reportExceptions: reportExceptions,
         reportExceptionsAsBreadcrumbs: reportExceptionsAsBreadcrumbs,
         reportGraphQlErrors: reportGraphQlErrors,
-        reportGraphQlErrorsAsBreadcrumbs: reportExceptionsAsBreadcrumbs,
+        reportGraphQlErrorsAsBreadcrumbs: reportGraphQlErrorsAsBreadcrumbs,
       ),
       if (enableBreadcrumbs) SentryBreadcrumbLink(),
       if (shouldStartTransaction != false &&

@@ -49,6 +49,8 @@ it will be represented in Sentry as seen in the image
 
 <img src="https://raw.githubusercontent.com/getsentry/sentry-dart/a24a1dbf1d0fdb00416b46a20a819e04c48f52a4/link/screenshot.png" />
 
+The query, variables and response data of GraphQL errors are only sent if `sendDefaultPii` is enabled.
+
 ## Improve exception reports for `LinkException`s
 
 `LinkException`s and it subclasses can be arbitrary deeply nested. By adding an exception extractor for it, Sentry can create significantly improved exception reports.
