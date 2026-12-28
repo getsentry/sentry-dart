@@ -43,9 +43,11 @@ void main() {
         if (mockPlatform.isAndroid) {
           final matcher = _nativeUnavailableMatcher();
           expect(() => sut.fetchNativeAppStart(), matcher);
-          verifyNever(channel.invokeMethod(any, any));
+          verifyNever(channel.invokeMapMethod(any, any));
         } else {
-          when(channel.invokeMethod('fetchNativeAppStart')).thenAnswer(
+          when(
+            channel.invokeMapMethod<String, dynamic>('fetchNativeAppStart'),
+          ).thenAnswer(
             (_) async => {
               'pluginRegistrationTime': 1,
               'appStartTime': 1,
@@ -66,9 +68,11 @@ void main() {
         if (mockPlatform.isAndroid) {
           final matcher = _nativeUnavailableMatcher();
           expect(() => sut.fetchNativeAppStart(), matcher);
-          verifyNever(channel.invokeMethod(any, any));
+          verifyNever(channel.invokeMapMethod(any, any));
         } else {
-          when(channel.invokeMethod('fetchNativeAppStart')).thenAnswer(
+          when(
+            channel.invokeMapMethod<String, dynamic>('fetchNativeAppStart'),
+          ).thenAnswer(
             (_) async => {
               'pluginRegistrationTime': 'invalid',
               'appStartTime': 'invalid',
@@ -349,9 +353,11 @@ void main() {
         if (mockPlatform.isAndroid) {
           final matcher = _nativeUnavailableMatcher();
           expect(() => sut.loadContexts(), matcher);
-          verifyNever(channel.invokeMethod(any, any));
+          verifyNever(channel.invokeMapMethod(any, any));
         } else {
-          when(channel.invokeMethod('loadContexts')).thenAnswer(
+          when(
+            channel.invokeMapMethod<String, dynamic>('loadContexts'),
+          ).thenAnswer(
             (invocation) async => {
               'foo': [1, 2, 3],
               'bar': {'a': 'b'},
@@ -374,7 +380,7 @@ void main() {
             () => sut.loadDebugImages(SentryStackTrace(frames: [])),
             matcher,
           );
-          verifyNever(channel.invokeMethod(any, any));
+          verifyNever(channel.invokeListMethod(any, any));
         } else {
           final json = [
             {
@@ -389,7 +395,10 @@ void main() {
           ];
 
           when(
-            channel.invokeMethod('loadImageList', any),
+            channel.invokeListMethod<Map<dynamic, dynamic>>(
+              'loadImageList',
+              any,
+            ),
           ).thenAnswer((invocation) async => json);
 
           final data = await sut.loadDebugImages(SentryStackTrace(frames: []));
