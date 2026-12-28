@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_symbol_collector/flutter_symbol_collector.dart';
@@ -98,6 +99,33 @@ void main() {
     expect(fs.file('test.txt').readAsStringSync(), equals('test\n'));
   });
 
+  group('downloadAndExtractTo', () {
+    test('extracts files inside the target directory', () async {
+      final source = _ZipSource('symbols.txt');
+
+      final success = await source.downloadAndExtractTo(
+        fs.currentDirectory,
+        'target.zip',
+      );
+
+      expect(success, isTrue);
+      expect(fs.file('target/symbols.txt').readAsStringSync(), 'symbols');
+    });
+
+    test('rejects a sibling directory sharing the target prefix', () async {
+      fs.directory('target-other').createSync();
+      final source = _ZipSource('../target-other/symbols.txt');
+
+      final success = await source.downloadAndExtractTo(
+        fs.currentDirectory,
+        'target.zip',
+      );
+
+      expect(success, isFalse);
+      expect(fs.file('target-other/symbols.txt').existsSync(), isFalse);
+    });
+  });
+
   test('downloadAndExtractTo() extracts a zip file', () async {
     const path = 'flutter/0005149dca9b248663adcde4bdd7c6c915a76584';
     await sut.downloadAndExtractTo(fs.currentDirectory, '$path/sky_engine.zip');
@@ -107,4 +135,16 @@ void main() {
       startsWith('Flutter Engine'),
     );
   });
+}
+
+class _ZipSource extends FlutterSymbolSource {
+  _ZipSource(this.entry);
+
+  final String entry;
+
+  @override
+  Stream<List<int>> download(String filePath) {
+    final archive = Archive()..addFile(ArchiveFile.string(entry, 'symbols'));
+    return Stream.value(ZipEncoder().encode(archive));
+  }
 }

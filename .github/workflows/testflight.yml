@@ -23,6 +23,7 @@ jobs:
     if: github.event.pull_request.user.type != 'Bot'
     # Build with the iOS 27 SDK; App Store Connect flags older SDKs (ITMS-90725).
     runs-on: xcode-27
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # pin@v2.21.0
@@ -35,7 +36,7 @@ jobs:
         working-directory: ./packages/flutter/example
         run: |
           flutter pub get
-          flutter build ios --no-codesign --obfuscate --split-debug-info=.
+          flutter build ios --no-codesign --obfuscate --split-debug-info=build/symbols
 
       - name: Install Fastlane
         working-directory: ./packages/flutter/example/ios
@@ -63,4 +64,8 @@ jobs:
         working-directory: ./packages/flutter/example
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: flutter packages pub run sentry_dart_plugin
+        run: |
+          # Plugin 3.7.0 follows these generated links back into the workspace,
+          # repeatedly scanning the same build before it can upload split symbols.
+          find build -type l -path '*/SourcePackages/flutter/microbenchmarks/*/sentry_flutter' -delete
+          flutter packages pub run sentry_dart_plugin

@@ -48,6 +48,15 @@ void main() {
       expect(attachment.filename, 'test.txt');
       await expectLater(await attachment.bytes, [0, 0, 0, 0]);
     });
+
+    test('fromByteData respects view offset and length', () async {
+      final buffer = Uint8List.fromList([9, 9, 1, 2, 9]).buffer;
+      final attachment = SentryAttachment.fromByteData(
+        ByteData.view(buffer, 2, 2),
+        'test.txt',
+      );
+      await expectLater(await attachment.bytes, [1, 2]);
+    });
   });
 
   group('$Scope $SentryAttachment tests', () {

@@ -29204,6 +29204,71 @@ extension Hint$$Methods on Hint {
       _$replayRecording.pointer,
     ).check();
   }
+
+  static final _id_get$envelopeItems = Hint._class.instanceMethodId(
+    r'getEnvelopeItems',
+    r'()Ljava/util/List;',
+  );
+
+  static final _get$envelopeItems =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallObjectMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public java.util.List<io.sentry.SentryEnvelopeItem> getEnvelopeItems()`
+  /// The returned object must be released after use, by calling the [release] method.
+  jni$_.JList<SentryEnvelopeItem?>? get envelopeItems {
+    final _$$selfRef = reference;
+    return _get$envelopeItems(
+      _$$selfRef.pointer,
+      _id_get$envelopeItems.pointer,
+    ).object<jni$_.JList<SentryEnvelopeItem?>?>();
+  }
+
+  static final _id_set$envelopeItems = Hint._class.instanceMethodId(
+    r'setEnvelopeItems',
+    r'(Ljava/util/List;)V',
+  );
+
+  static final _set$envelopeItems =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void setEnvelopeItems(java.util.List<io.sentry.SentryEnvelopeItem> list)`
+  set envelopeItems(jni$_.JList<SentryEnvelopeItem?>? list) {
+    final _$$selfRef = reference;
+    final _$list = list?.reference ?? jni$_.jNullReference;
+    _set$envelopeItems(
+      _$$selfRef.pointer,
+      _id_set$envelopeItems.pointer,
+      _$list.pointer,
+    ).check();
+  }
 }
 
 final class $Hint$Type$ extends jni$_.JType<Hint> {
@@ -44618,6 +44683,26 @@ final class $Attachment$Type$ extends jni$_.JType<Attachment> {
   @jni$_.internal
   @core$_.override
   String get signature => r'Lio/sentry/Attachment;';
+}
+
+/// from: `io.sentry.SentryEnvelopeItem`
+///
+/// WARNING: SentryEnvelopeItem is a stub. To generate bindings for this class, include
+/// io.sentry.SentryEnvelopeItem in your config's classes list.
+///
+extension type SentryEnvelopeItem._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<SentryEnvelopeItem> type =
+      $SentryEnvelopeItem$Type$();
+}
+
+final class $SentryEnvelopeItem$Type$ extends jni$_.JType<SentryEnvelopeItem> {
+  @jni$_.internal
+  const $SentryEnvelopeItem$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lio/sentry/SentryEnvelopeItem;';
 }
 
 /// from: `io.sentry.rrweb.RRWebEvent`

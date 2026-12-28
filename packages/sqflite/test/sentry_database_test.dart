@@ -60,6 +60,25 @@ void main() {
       await db.close();
     });
 
+    test('forwards SQL arguments to devInvokeSqlMethod', () async {
+      const sql = 'UPDATE Product SET title = ? WHERE id = ?';
+      const arguments = ['New title', 42];
+      when(fixture.database.path).thenReturn(inMemoryDatabasePath);
+      when(
+        fixture.database.devInvokeSqlMethod<int>('update', sql, any),
+      ).thenAnswer((_) async => 1);
+      final db = await fixture.getSut(
+        database: fixture.database,
+        execute: false,
+      );
+
+      await db.devInvokeSqlMethod<int>('update', sql, arguments);
+
+      verify(
+        fixture.database.devInvokeSqlMethod<int>('update', sql, arguments),
+      ).called(1);
+    });
+
     test('creates close span', () async {
       final db = await fixture.getSut();
 

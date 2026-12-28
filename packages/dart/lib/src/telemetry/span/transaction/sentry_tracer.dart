@@ -16,7 +16,9 @@ class SentryTracer extends ISentrySpan {
   late String name;
 
   late final SentrySpan _rootSpan;
-  final String? profilerId;
+  late final String? _profilerId;
+  String? get profilerId => _profilerId;
+  SentryProfiler? _profiler;
   final List<SentrySpan> _children = [];
   final Map<String, dynamic> _extra = {};
 
@@ -60,10 +62,10 @@ class SentryTracer extends ISentrySpan {
     Duration? autoFinishAfter,
     bool trimEnd = false,
     OnTransactionFinish? onFinish,
-  }) : profilerId =
+  }) : _profiler =
            startTimestamp == null &&
                transactionContext.samplingDecision?.sampled == true
-           ? _hub.options.profilerIdProvider?.call()
+           ? _hub.options.profiler
            : null {
     _rootSpan = SentrySpan(
       this,
@@ -73,6 +75,7 @@ class SentryTracer extends ISentrySpan {
       startTimestamp: startTimestamp,
       isRootSpan: true,
     );
+    _profilerId = _profiler?.onRootSpanStart(_rootSpan.context.spanId);
     _waitForChildren = waitForChildren;
     _autoFinishAfter = autoFinishAfter;
 
@@ -138,11 +141,16 @@ class SentryTracer extends ISentrySpan {
 
     // the callback should run before because if the span is finished,
     // we cannot attach data, its immutable after being finished.
-    final finish = _onFinish?.call(this);
-    if (finish is Future) {
-      await finish;
+    try {
+      final finish = _onFinish?.call(this);
+      if (finish is Future) {
+        await finish;
+      }
+      await _rootSpan.finish(endTimestamp: _rootEndTimestamp, hint: hint);
+    } finally {
+      _profiler?.onRootSpanEnd(_rootSpan.context.spanId);
+      _profiler = null;
     }
-    await _rootSpan.finish(endTimestamp: _rootEndTimestamp, hint: hint);
 
     // remove from scope
     await _hub.configureScope((scope) {

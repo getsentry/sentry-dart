@@ -37,6 +37,8 @@ export 'src/telemetry/span/propagation/sentry_baggage.dart';
 export 'src/sentry_client.dart';
 // ignore: invalid_export_of_internal_element
 export 'src/sdk_lifecycle_hooks.dart';
+// ignore: invalid_export_of_internal_element
+export 'src/profiling/sentry_profiler.dart';
 export 'src/envelope/sentry_envelope.dart';
 export 'src/envelope/sentry_envelope_item.dart';
 export 'src/sentry_options.dart';

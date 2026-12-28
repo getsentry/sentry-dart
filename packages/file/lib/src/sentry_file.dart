@@ -577,7 +577,7 @@ class SentryFile implements File {
   Future<dynamic> setLastModified(DateTime time) => _file.setLastModified(time);
 
   @override
-  void setLastModifiedSync(DateTime time) => _file.setLastAccessedSync(time);
+  void setLastModifiedSync(DateTime time) => _file.setLastModifiedSync(time);
 
   @override
   Directory get parent => _file.parent;

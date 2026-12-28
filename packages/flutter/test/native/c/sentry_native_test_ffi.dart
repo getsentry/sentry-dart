@@ -59,6 +59,12 @@ Future<NativeTestHelper> setUpNativeBackend(NativeBackend backend) async {
     '$repoRootDir/temp/native-test-${backend.name}',
   );
 
+  // Left by an earlier run; no handler of this run uses it yet.
+  final scratch = Directory(helper.scratchDir);
+  if (scratch.existsSync()) {
+    scratch.deleteSync(recursive: true);
+  }
+
   final distribution = await helper._buildSentryNative();
   SentryNative.dynamicLibraryDirectory = distribution;
   SentryNative.crashpadPath = null;
@@ -225,12 +231,12 @@ void main() {
     });
 
     test('init', () async {
-      addTearDown(sut.close);
+      addTearDown(() => _close(sut));
       await _init(sut);
     });
 
     test('init on Windows returns before sentry_init() finishes', () async {
-      addTearDown(sut.close);
+      addTearDown(() => _close(sut));
 
       expect(sut.init(MockHub()), isNull);
       final tag = sut.setTag('fixture-key', 'fixture-value');
@@ -254,7 +260,7 @@ void main() {
       await sut.removeTag('fixture-key');
       await sut.setUser(null);
 
-      await sut.close();
+      await _close(sut);
     }, testOn: 'windows');
 
     test(
@@ -269,7 +275,7 @@ void main() {
 
         expect(await sut.worker!.target, isNull);
         await sut.setTag('fixture-key', 'fixture-value');
-        await sut.close();
+        await _close(sut);
       },
       testOn: 'windows',
     );
@@ -301,7 +307,7 @@ void main() {
       });
       addTearDown(beforeSend.close);
       final native = _BeforeSendNative(options, beforeSend.nativeFunction);
-      addTearDown(native.close);
+      addTearDown(() => _close(native));
       await _init(native);
 
       await native.setUser(SentryUser(id: 'fixture-id'));
@@ -320,21 +326,9 @@ void main() {
     test(
       'init creates native database path directory when configured',
       () async {
-        final dbDir = Directory(
-          '${helper.nativeTestRoot}/db-${backend.actualValue.name}',
-        );
-        if (dbDir.existsSync()) {
-          dbDir.deleteSync(recursive: true);
-        }
-
+        final dbDir = Directory('${helper.newTestDirectory('db').path}/db');
         options.nativeDatabasePath = dbDir.path;
-
-        addTearDown(() {
-          if (dbDir.existsSync()) {
-            dbDir.deleteSync(recursive: true);
-          }
-        });
-        addTearDown(sut.close);
+        addTearDown(() => _close(sut));
 
         await _init(sut);
 
@@ -355,12 +349,7 @@ void main() {
         );
 
         setUp(() {
-          final root = Directory(
-            '${helper.nativeTestRoot}/fallback-${backend.actualValue.name}',
-          );
-          if (root.existsSync()) {
-            root.deleteSync(recursive: true);
-          }
+          final root = helper.newTestDirectory('fallback');
           // A file where `.sentry-native` would go blocks the default database.
           final workingDir = Directory('${root.path}/cwd')
             ..createSync(recursive: true);
@@ -382,9 +371,6 @@ void main() {
           addTearDown(() {
             SentryNative.workingDirectory = () => Directory.current.path;
             SentryNative.environment = () => Platform.environment;
-            if (root.existsSync()) {
-              root.deleteSync(recursive: true);
-            }
           });
         });
 
@@ -392,7 +378,7 @@ void main() {
           'init creates database in the fallback dir when app folder is missing',
           () async {
             expect(appDir.existsSync(), isFalse);
-            addTearDown(sut.close);
+            addTearDown(() => _close(sut));
 
             await _init(sut);
 
@@ -406,7 +392,7 @@ void main() {
             final existingFile = File('${appDir.path}${sep}settings.json')
               ..createSync(recursive: true)
               ..writeAsStringSync('{}');
-            addTearDown(sut.close);
+            addTearDown(() => _close(sut));
 
             await _init(sut);
 
@@ -520,7 +506,7 @@ void main() {
     });
 
     test('loadDebugImages', () async {
-      addTearDown(sut.close);
+      addTearDown(() => _close(sut));
       await _init(sut);
       final list = await sut.loadDebugImages(SentryStackTrace(frames: []));
       expect(list, isNotEmpty);
@@ -548,6 +534,7 @@ class NativeTestHelper {
   late final cmakeBuildDir = '$nativeTestRoot/build';
   late final cmakeConfDir = '$nativeTestRoot/conf';
   late final buildOutputDir = '$nativeTestRoot/dist/';
+  late final scratchDir = '$nativeTestRoot/scratch';
 
   NativeTestHelper(
     this.repoRootDir,
@@ -555,6 +542,13 @@ class NativeTestHelper {
     this.expectedDistFiles,
     this.nativeTestRoot,
   );
+
+  /// A new directory for one test. Tests don't delete it: the Crashpad
+  /// handler is a separate process that keeps writing to its database after
+  /// `sentry_close()` returns.
+  Directory newTestDirectory(String name) => (Directory(
+    scratchDir,
+  )..createSync(recursive: true)).createTempSync('$name-');
 
   /// Runs [command] with command's stdout and stderr being forwrarded to
   /// test runner's respective streams. It buffers stdout and returns it.
@@ -650,6 +644,16 @@ set(CMAKE_INSTALL_PREFIX "${buildOutputDir.replaceAll('\\', '/')}")
 Future<void> _init(SentryNative native) async {
   await native.init(MockHub());
   await native.worker?.initialized;
+}
+
+Future<void> _close(SentryNative native) async {
+  // Closing immediately can terminate Breakpad's handler thread while it
+  // holds the Windows loader lock. Give it time to start first (#4361).
+  if (Platform.isWindows &&
+      configuredNativeBackend.actualValue == NativeBackend.breakpad) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  await native.close();
 }
 
 typedef _EventFunction =

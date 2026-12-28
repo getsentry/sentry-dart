@@ -57,6 +57,10 @@ class SentryFeatures {
   static const String beforeSendMetric = 'beforeSendMetric';
   static const String featureFlags = 'featureFlags';
   static const String continuousProfiling = 'continuousProfiling';
+  static const String continuousProfilingManualLifecycle =
+      'continuousProfilingManualLifecycle';
+  static const String continuousProfilingTraceLifecycle =
+      'continuousProfilingTraceLifecycle';
   static const String replayNetworkDetailsCapturing =
       'replayNetworkDetailsCapturing';
   static const String standaloneAppStartTracing = 'standaloneAppStartTracing';

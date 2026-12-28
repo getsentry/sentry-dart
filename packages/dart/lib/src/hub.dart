@@ -543,6 +543,8 @@ class Hub {
       _idleSpan?.end();
       _idleSpan = null;
 
+      _options.profiler = null;
+
       // close integrations
       for (final integration in _options.integrations) {
         final close = integration.close();
@@ -1055,10 +1057,12 @@ class Hub {
     RecordingSentrySpanV2 span,
     DateTime? startTimestamp,
   ) {
-    // The native getter only knows which profile is recording now.
-    final profilerId = startTimestamp == null
-        ? _options.profilerIdProvider?.call()
-        : null;
+    // Explicit timestamps may refer to work before this recording.
+    final profilerId = startTimestamp != null
+        ? null
+        : span.parentSpan == null
+        ? _options.profiler?.onRootSpanStart(span.spanId)
+        : _options.profiler?.currentProfilerId;
     if (profilerId != null) {
       span.setAttribute(
         SemanticAttributesConstants.sentryProfilerId,
@@ -1076,6 +1080,9 @@ class Hub {
       return;
     }
 
+    if (span is RecordingSentrySpanV2 && span.parentSpan == null) {
+      _options.profiler?.onRootSpanEnd(span.spanId);
+    }
     _options.lifecycleRegistry.dispatchCallback(OnSpanEndV2(span));
 
     switch (span) {
