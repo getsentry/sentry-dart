@@ -21846,6 +21846,14 @@
               {
                 "isRequired": false,
                 "isNamed": true,
+                "name": "addrMode",
+                "isDeprecated": false,
+                "isExperimental": false,
+                "typeName": "String?"
+              },
+              {
+                "isRequired": false,
+                "isNamed": true,
                 "name": "rawFunction",
                 "isDeprecated": false,
                 "isExperimental": false,
@@ -21929,6 +21937,16 @@
           {
             "typeName": "String?",
             "name": "absPath",
+            "isDeprecated": false,
+            "isExperimental": false,
+            "isStatic": false,
+            "entryPoints": [],
+            "isReadable": true,
+            "isWriteable": true
+          },
+          {
+            "typeName": "String?",
+            "name": "addrMode",
             "isDeprecated": false,
             "isExperimental": false,
             "isStatic": false,

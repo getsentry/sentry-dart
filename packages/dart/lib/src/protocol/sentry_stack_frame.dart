@@ -19,6 +19,7 @@ class SentryStackFrame {
     this.imageAddr,
     this.symbolAddr,
     this.instructionAddr,
+    this.addrMode,
     this.rawFunction,
     this.stackStart,
     this.symbol,
@@ -105,6 +106,10 @@ class SentryStackFrame {
   /// The official docs refer to it as 'The difference between instruction address and symbol address in bytes.'
   String? instructionAddr;
 
+  /// How to interpret [instructionAddr]. For example, `rel:0` is an offset
+  /// from the first image in the event's debug metadata.
+  String? addrMode;
+
   /// The original function name, if the function name is shortened or demangled. Sentry shows the raw function when clicking on the shortened one in the UI.
   String? rawFunction;
 
@@ -146,6 +151,7 @@ class SentryStackFrame {
       imageAddr: json['image_addr'],
       symbolAddr: json['symbol_addr'],
       instructionAddr: json['instruction_addr'],
+      addrMode: json['addr_mode'],
       rawFunction: json['raw_function'],
       framesOmitted: json['frames_omitted'],
       preContext: json['pre_context'],
@@ -179,6 +185,7 @@ class SentryStackFrame {
       if (imageAddr != null) 'image_addr': imageAddr,
       if (symbolAddr != null) 'symbol_addr': symbolAddr,
       if (instructionAddr != null) 'instruction_addr': instructionAddr,
+      if (addrMode != null) 'addr_mode': addrMode,
       if (rawFunction != null) 'raw_function': rawFunction,
       if (symbol != null) 'symbol': symbol,
       if (stackStart != null) 'stack_start': stackStart,

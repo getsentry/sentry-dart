@@ -21,7 +21,8 @@ class DebugMeta {
     _images?.add(debugImage);
   }
 
-  DebugMeta({this.sdk, this._images, this.unknown});
+  DebugMeta({this.sdk, List<DebugImage>? images, this.unknown})
+    : _images = images?.toList();
 
   @internal
   final Map<String, dynamic>? unknown;

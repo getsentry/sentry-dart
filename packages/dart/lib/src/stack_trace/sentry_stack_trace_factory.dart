@@ -106,6 +106,14 @@ class SentryStackTraceFactory {
   /// converts [Frame] to [SentryStackFrame]
   @visibleForTesting
   SentryStackFrame? encodeStackTraceFrame(Frame frame) {
+    // A Firefox trace containing only Wasm frames lacks the line numbers
+    // stack_trace uses to detect Firefox, so it falls back to the VM parser.
+    if (_options.platform.isWeb &&
+        frame is UnparsedFrame &&
+        frame.member.contains(':wasm-function[') &&
+        frame.member.contains('@')) {
+      frame = Frame.parseFirefox(frame.member);
+    }
     final member = frame.member;
 
     if (frame is UnparsedFrame && member != null) {

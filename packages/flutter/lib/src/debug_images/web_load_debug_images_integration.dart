@@ -40,7 +40,11 @@ class _LoadDebugIdEventProcessor implements EventProcessor {
     }
     final debugImages = await _native.loadDebugImages(stackTrace);
     if (debugImages != null) {
-      event.debugMeta = DebugMeta(images: debugImages);
+      // Wasm frames reference their images by index.
+      final meta = event.debugMeta ??= DebugMeta();
+      for (final image in debugImages) {
+        meta.addDebugImage(image);
+      }
     }
     return event;
   }

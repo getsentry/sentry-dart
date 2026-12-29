@@ -20,6 +20,7 @@ void main() {
     imageAddr: 'imageAddr',
     symbolAddr: 'symbolAddr',
     instructionAddr: 'instructionAddr',
+    addrMode: 'rel:0',
     rawFunction: 'rawFunction',
     framesOmitted: [1],
     preContext: ['a'],
@@ -47,6 +48,7 @@ void main() {
     'image_addr': 'imageAddr',
     'symbol_addr': 'symbolAddr',
     'instruction_addr': 'instructionAddr',
+    'addr_mode': 'rel:0',
     'raw_function': 'rawFunction',
   };
   sentryStackFrameJson.addAll(testUnknown);
