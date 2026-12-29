@@ -42,8 +42,14 @@ class _LoadDebugIdEventProcessor implements EventProcessor {
     if (debugImages != null) {
       // Wasm frames reference their images by index.
       final meta = event.debugMeta ??= DebugMeta();
+      final seen = {
+        for (final image in meta.images)
+          (image.type, image.codeFile, image.debugId),
+      };
       for (final image in debugImages) {
-        meta.addDebugImage(image);
+        if (seen.add((image.type, image.codeFile, image.debugId))) {
+          meta.addDebugImage(image);
+        }
       }
     }
     return event;

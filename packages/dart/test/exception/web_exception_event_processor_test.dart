@@ -64,6 +64,15 @@ void main() {
       expect(event.debugMeta!.images, hasLength(2));
     });
 
+    test('keeps a single V8 Wasm frame without an error header', () async {
+      final event = await fixture.getSut(
+        '    at https://example.com/main.dart.wasm:wasm-function[5]:0x1af',
+      );
+      final frame = event.stacktrace!.frames.single;
+      expect(frame.platform, 'native');
+      expect(frame.instructionAddr, '0x1af');
+    });
+
     test('preserves an opt-out from in-app frames by default', () async {
       fixture.options.considerInAppFramesByDefault = false;
       final event = await fixture.getSut(_stack);

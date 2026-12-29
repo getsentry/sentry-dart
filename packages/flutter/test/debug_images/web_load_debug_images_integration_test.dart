@@ -14,7 +14,11 @@ void main() {
           LoadWebDebugImagesIntegration.new,
         );
         final wasm = DebugImage(type: 'wasm');
-        final js = DebugImage(type: 'sourcemap');
+        final js = DebugImage(
+          type: 'sourcemap',
+          codeFile: 'main.dart.js',
+          debugId: 'id',
+        );
         when(
           fixture.binding.loadDebugImages(any),
         ).thenAnswer((_) async => [js]);
@@ -33,6 +37,23 @@ void main() {
         await fixture.options.eventProcessors.single.apply(event, Hint());
 
         expect(event.debugMeta!.images, [wasm, js]);
+
+        // The binding returns new image objects on every lookup.
+        final duplicate = DebugImage(
+          type: 'sourcemap',
+          codeFile: 'main.dart.js',
+          debugId: 'id',
+        );
+        final other = DebugImage(
+          type: 'sourcemap',
+          codeFile: 'other.js',
+          debugId: 'id',
+        );
+        when(
+          fixture.binding.loadDebugImages(any),
+        ).thenAnswer((_) async => [duplicate, other]);
+        await fixture.options.eventProcessors.single.apply(event, Hint());
+        expect(event.debugMeta!.images, [wasm, js, other]);
       },
     );
   });

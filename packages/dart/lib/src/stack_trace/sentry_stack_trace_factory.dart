@@ -12,6 +12,7 @@ class SentryStackTraceFactory {
   final SentryOptions _options;
 
   static final _frameRegex = RegExp(r'^\s*#', multiLine: true);
+  static final _v8Frame = RegExp(r'^ {3,4}at ');
   static final _baseAddrRegex = RegExp(r'isolate_dso_base[:=] *([A-Fa-f0-9]+)');
   static final SentryStackFrame _asynchronousGapFrameJson = SentryStackFrame(
     absPath: '<asynchronous suspension>',
@@ -78,6 +79,14 @@ class SentryStackTraceFactory {
     }
 
     if (stackTrace is String) {
+      // stack_trace <1.12.2 skips the first line of V8 stacks as the error
+      // description. Wasm stacks can start directly with the throw site.
+      if (_options.platform.isWeb &&
+          _v8Frame.hasMatch(stackTrace) &&
+          stackTrace.contains(':wasm-function[')) {
+        stackTrace = '\n$stackTrace';
+      }
+
       // Remove headers (everything before the first line starting with '#').
       // *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
       // pid: 19226, tid: 6103134208, name io.flutter.ui
