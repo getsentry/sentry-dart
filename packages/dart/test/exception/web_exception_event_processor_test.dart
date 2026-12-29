@@ -52,6 +52,7 @@ void main() {
         'instruction_addr': '0xbb13',
         'platform': 'native',
         'addr_mode': 'rel:1',
+        'in_app': true,
       });
       expect(event.debugMeta!.images.first, same(js));
       expect(event.debugMeta!.images.last.toJson(), {
@@ -61,6 +62,14 @@ void main() {
         'code_id': '846271d5c3b94435b3b7c268c8f59e6b',
       });
       expect(event.debugMeta!.images, hasLength(2));
+    });
+
+    test('preserves an opt-out from in-app frames by default', () async {
+      fixture.options.considerInAppFramesByDefault = false;
+      final event = await fixture.getSut(_stack);
+      final frame = event.stacktrace!.frames.last;
+      expect(frame.platform, 'native');
+      expect(frame.toJson()['in_app'], isFalse);
     });
 
     test('handles Firefox thread frames and reuses a matching image', () async {

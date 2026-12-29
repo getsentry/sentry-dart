@@ -59,8 +59,7 @@ class WebExceptionEventProcessor implements ExceptionEventProcessor {
         ..addrMode = 'rel:$imageIndex'
         ..lineNo = null
         ..colNo = null
-        ..function = null
-        ..inApp = null;
+        ..function = null;
     }
     return event;
   }

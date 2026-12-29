@@ -79,8 +79,11 @@ Future<void> setupSentry(
     options.dsn = config.exampleDsn;
     options.tracesSampleRate = 1.0;
     options.reportPackages = false;
-    options.addInAppInclude('sentry_flutter_example');
-    options.considerInAppFramesByDefault = false;
+    // Wasm frames have no Dart package name until symbolication.
+    if (!kIsWasm) {
+      options.addInAppInclude('sentry_flutter_example');
+      options.considerInAppFramesByDefault = false;
+    }
     options.attachThreads = true;
     options.enableWindowMetricBreadcrumbs = true;
     options.addIntegration(LoggingIntegration(minEventLevel: Level.INFO));
