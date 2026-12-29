@@ -1,18 +1,25 @@
 import 'dart:js_interop';
 
+import '../constants.dart';
 import '../hint.dart';
 import '../protocol.dart';
 import '../sentry_options.dart';
 import 'exception_event_processor.dart';
 
-ExceptionEventProcessor exceptionEventProcessor(SentryOptions _) =>
-    WebExceptionEventProcessor();
+ExceptionEventProcessor exceptionEventProcessor(SentryOptions options) =>
+    WebExceptionEventProcessor(options);
 
 // The Dart plugin registers the build ID in main.dart.mjs before main runs.
 @JS('_sentryDartWasmDebugId')
 external JSAny? get _wasmDebugId;
 
 class WebExceptionEventProcessor implements ExceptionEventProcessor {
+  WebExceptionEventProcessor(SentryOptions options) {
+    if (_debugId != null) {
+      options.sdk.addFeature(SentryFeatures.wasmSourceMaps);
+    }
+  }
+
   static final _uuid = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
   );

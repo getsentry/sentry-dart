@@ -4,6 +4,7 @@ library;
 import 'dart:js_interop';
 
 import 'package:sentry/sentry.dart';
+import 'package:sentry/src/exception/web_exception_event_processor.dart';
 import 'package:sentry/src/stack_trace/origin.dart';
 import 'package:sentry/src/stack_trace/sentry_stack_trace_factory.dart';
 import 'package:test/test.dart';
@@ -21,7 +22,7 @@ const _stack = '''
 ''';
 
 void main() {
-  group('Wasm debug images', () {
+  group('$WebExceptionEventProcessor', () {
     late Fixture fixture;
 
     setUp(() {
@@ -40,6 +41,7 @@ void main() {
         _stack,
         images: List.unmodifiable([js]),
       );
+      expect(fixture.options.sdk.features, contains('wasmSourceMaps'));
       final frames = event.stacktrace!.frames;
       expect(frames.first.platform, 'javascript');
       expect(frames.first.colNo, 33);
@@ -89,6 +91,7 @@ void main() {
       test('keeps the original stack with debug ID $id', () async {
         _debugId = id?.toJS;
         final event = await fixture.getSut(_stack);
+        expect(fixture.options.sdk.features, isNot(contains('wasmSourceMaps')));
         expect(event.stacktrace!.frames.last.platform, 'javascript');
         expect(event.debugMeta, isNull);
       });
