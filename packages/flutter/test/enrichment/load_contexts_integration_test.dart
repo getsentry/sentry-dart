@@ -814,6 +814,16 @@ void main() {
     });
 
     group('logs', () {
+      test('does not use a native account as the installation ID', () async {
+        mockLoadContexts();
+        await fixture.registerIntegration();
+        final log = givenLog();
+        await fixture.hub.captureLog(log);
+
+        expect(log.attributes, isNot(contains('user.id')));
+        expect(log.attributes, isNot(contains('user.email')));
+      });
+
       test('adds device attributes to log from native contexts', () async {
         await fixture.registerIntegration();
 
@@ -848,6 +858,84 @@ void main() {
         expect(log.attributes['device.model'], isNull);
         expect(log.attributes['device.family'], isNull);
       });
+    });
+
+    group('with a native installation ID', () {
+      setUp(() async {
+        mockLoadContexts({
+          'installationId': 'installation',
+          'user': {'id': 'native-account', 'email': 'native@example.com'},
+        });
+        await fixture.registerIntegration();
+      });
+
+      test('resolves the user on each log across login and logout', () async {
+        final ids = <Object?>[];
+        fixture.options.beforeSendLog = (log, hint) {
+          ids.add(log.attributes['user.id']?.value);
+          return null;
+        };
+        final beforeLogin = fixture.hub.captureLog(givenLog());
+        await fixture.hub.scope.setUser(SentryUser(id: 'account'));
+        await beforeLogin;
+        final beforeLogout = fixture.hub.captureLog(givenLog());
+        await fixture.hub.scope.setUser(null);
+        await beforeLogout;
+        await fixture.hub.captureLog(givenLog());
+
+        expect(ids, ['installation', 'account', 'installation']);
+        verify(fixture.binding.loadContexts()).called(1);
+      });
+
+      test(
+        'does not cache an account when the first log is signed in',
+        () async {
+          await fixture.hub.scope.setUser(SentryUser(id: 'native-account'));
+          await fixture.hub.captureLog(givenLog());
+          await fixture.hub.scope.setUser(null);
+          final log = givenLog();
+          await fixture.hub.captureLog(log);
+
+          expect(log.attributes['user.id']?.value, 'installation');
+          expect(log.attributes, isNot(contains('user.email')));
+        },
+      );
+
+      test('allows beforeSendLog to remove the installation ID', () async {
+        fixture.options.beforeSendLog = (log, hint) {
+          log.attributes.remove('user.id');
+          return log;
+        };
+        final log = givenLog();
+        await fixture.hub.captureLog(log);
+
+        expect(log.attributes, isNot(contains('user.id')));
+      });
+
+      test('preserves a scope user with only an email', () async {
+        await fixture.hub.scope.setUser(SentryUser(email: 'a@example.com'));
+        final log = givenLog();
+        await fixture.hub.captureLog(log);
+
+        expect(log.attributes['user.email']?.value, 'a@example.com');
+        expect(log.attributes, isNot(contains('user.id')));
+      });
+
+      for (final key in ['user.id', 'user.email', 'user.name']) {
+        test(
+          'preserves an explicit $key without adding another identity',
+          () async {
+            final log = givenLog();
+            log.attributes[key] = SentryAttribute.string('explicit');
+            await fixture.hub.captureLog(log);
+
+            expect(log.attributes[key]?.value, 'explicit');
+            if (key != 'user.id') {
+              expect(log.attributes, isNot(contains('user.id')));
+            }
+          },
+        );
+      }
     });
 
     group('metrics', () {

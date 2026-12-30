@@ -17,6 +17,7 @@ class MetricCapturePipeline {
         metric.attributes.addAllIfAbsent(scope.attributes);
       }
 
+      final userAttributes = scope?.user?.toAttributes();
       final hint = Hint();
 
       await _options.lifecycleRegistry.dispatchCallback<OnProcessMetric>(
@@ -24,7 +25,11 @@ class MetricCapturePipeline {
       );
 
       metric.attributes.addAllIfAbsent(
-        defaultAttributes(_options, scope: scope),
+        defaultAttributes(
+          _options,
+          existing: metric.attributes,
+          userAttributes: userAttributes,
+        ),
       );
 
       final beforeSendMetric = _options.beforeSendMetric;

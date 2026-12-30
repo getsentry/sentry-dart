@@ -37,9 +37,12 @@ extension ContextsTelemetryAttributes on Contexts {
   }
 }
 
+/// Use the scope user's attributes captured before async processing. The
+/// installation ID may only become available during native enrichment.
 Map<String, SentryAttribute> defaultAttributes(
   SentryOptions options, {
-  Scope? scope,
+  required Map<String, SentryAttribute> existing,
+  required Map<String, SentryAttribute>? userAttributes,
 }) {
   final attributes = <String, SentryAttribute>{};
 
@@ -59,9 +62,16 @@ Map<String, SentryAttribute> defaultAttributes(
         SentryAttribute.string(options.release!);
   }
 
-  final user = scope?.user;
-  if (user != null) {
-    attributes.addAllIfAbsent(user.toAttributes());
+  final installationId = options.installationId;
+  if (userAttributes != null) {
+    attributes.addAllIfAbsent(userAttributes);
+  } else if (installationId != null &&
+      !existing.containsKey(SemanticAttributesConstants.userId) &&
+      !existing.containsKey(SemanticAttributesConstants.userName) &&
+      !existing.containsKey(SemanticAttributesConstants.userEmail)) {
+    attributes[SemanticAttributesConstants.userId] = SentryAttribute.string(
+      installationId,
+    );
   }
 
   return attributes;
