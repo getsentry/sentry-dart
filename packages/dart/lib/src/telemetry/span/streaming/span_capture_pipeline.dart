@@ -31,13 +31,20 @@ class SpanCapturePipeline {
             span.addAttributesIfAbsent(scope.attributes);
           }
 
+          final userAttributes = scope?.user?.toAttributes();
           final hint = Hint();
 
           await _options.lifecycleRegistry.dispatchCallback<OnProcessSpan>(
             OnProcessSpan(span, hint),
           );
 
-          span.addAttributesIfAbsent(defaultAttributes(_options, scope: scope));
+          span.setAttributesIfAbsent(
+            defaultAttributes(
+              _options,
+              existing: span.attributes,
+              userAttributes: userAttributes,
+            ),
+          );
           span.addAttributesIfAbsent({
             SemanticAttributesConstants.sentryTraceLifecycle:
                 SentryAttribute.string(SentryTraceLifecycle.stream.name),

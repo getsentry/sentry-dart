@@ -237,9 +237,6 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
             if let extra = serializedScope["extra"] as? [String: Any] {
                 infos["extra"] = extra
             }
-            if let user = serializedScope["user"] as? [String: Any] {
-                infos["user"] = user
-            }
             if let dist = serializedScope["dist"] as? String {
                 infos["dist"] = dist
             }
@@ -256,11 +253,9 @@ public class SentryFlutterPlugin: NSObject, FlutterPlugin {
                 infos["breadcrumbs"] = breadcrumbs
             }
 
-            if let user = serializedScope["user"] as? [String: Any] {
-                infos["user"] = user
-            } else {
-                infos["user"] = ["id": SentrySDK.internal.sdk.installationID]
-            }
+            let installationId = SentrySDK.internal.sdk.installationID
+            infos["installationId"] = installationId
+            infos["user"] = serializedScope["user"] as? [String: Any] ?? ["id": installationId]
 
             // swiftlint:disable:next todo
             // TODO(https://github.com/getsentry/sentry-dart/issues/3881):

@@ -123,6 +123,8 @@ class LoadContextsIntegration implements Integration<SentryFlutterOptions> {
       _spanCallback = null;
     }
     _cachedAttributes = null;
+    options.installationId = null;
+    _options = null;
   }
 
   Future<Map<String, SentryAttribute>> _cachedSessionAttributes() async {
@@ -145,6 +147,11 @@ class LoadContextsIntegration implements Integration<SentryFlutterOptions> {
 
   Future<Contexts> _loadNativeContexts() async {
     final nativeContexts = await _native.loadContexts() ?? {};
+    // The native user can change on login or logout. Only cache the stable ID.
+    final installationId = nativeContexts['installationId'];
+    if (installationId is String && installationId.isNotEmpty) {
+      _options?.installationId ??= installationId;
+    }
     final contextsMap = nativeContexts['contexts'] as Map?;
     final contexts = Contexts();
     _mergeNativeWithLocalContexts(contextsMap, contexts);

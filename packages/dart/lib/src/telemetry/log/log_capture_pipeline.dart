@@ -19,13 +19,20 @@ class LogCapturePipeline {
         log.attributes.addAllIfAbsent(scope.attributes);
       }
 
+      final userAttributes = scope?.user?.toAttributes();
       final hint = Hint();
 
       await _options.lifecycleRegistry.dispatchCallback<OnProcessLog>(
         OnProcessLog(log, hint),
       );
 
-      log.attributes.addAllIfAbsent(defaultAttributes(_options, scope: scope));
+      log.attributes.addAllIfAbsent(
+        defaultAttributes(
+          _options,
+          existing: log.attributes,
+          userAttributes: userAttributes,
+        ),
+      );
 
       final beforeSendLog = _options.beforeSendLog;
       SentryLog? processedLog = log;

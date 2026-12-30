@@ -624,7 +624,7 @@ class SentryFlutterPlugin :
           currentScope,
         )
       try {
-        val json = JSONObject(serializedScope).toString()
+        val json = JSONObject(serializedScope).put("installationId", options.distinctId).toString()
         return json.toByteArray(Charsets.UTF_8)
       } catch (e: Exception) {
         Log.e("Sentry", "Failed to serialize scope", e)

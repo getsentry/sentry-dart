@@ -1,5 +1,6 @@
 // Workaround for https://github.com/flutter/flutter/issues/101031
 import 'integration_test.dart' as a;
+import 'installation_id_test.dart' as installation_id;
 import 'replay_test.dart' as b;
 import 'platform_integrations_test.dart' as c;
 import 'native_jni_utils_test.dart' as d;
@@ -14,6 +15,7 @@ import 'webview_plugin_test.dart' as webview;
 
 void main() {
   a.main();
+  installation_id.main();
   b.main();
   c.main();
   d.main();

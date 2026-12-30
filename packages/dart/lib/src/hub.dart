@@ -291,16 +291,9 @@ class Hub {
       );
     } else {
       final item = _peek();
-      late Scope scope;
-      final s = _cloneAndRunWithScope(item.scope, null);
-      if (s is Future<Scope>) {
-        scope = await s;
-      } else {
-        scope = s;
-      }
 
       try {
-        await item.client.captureLog(log, scope: scope);
+        await item.client.captureLog(log, scope: item.scope);
       } catch (exception, stacktrace) {
         internalLogger.error(
           'Error while capturing log',
@@ -318,16 +311,9 @@ class Hub {
       );
     } else {
       final item = _peek();
-      late Scope scope;
-      final s = _cloneAndRunWithScope(item.scope, null);
-      if (s is Future<Scope>) {
-        scope = await s;
-      } else {
-        scope = s;
-      }
 
       try {
-        await item.client.captureMetric(metric, scope: scope);
+        await item.client.captureMetric(metric, scope: item.scope);
       } catch (exception, stacktrace) {
         internalLogger.error(
           'Error while capturing metric',
