@@ -21,9 +21,6 @@ class ClientReportTransport implements Transport {
 
   int _numberOfDroppedEnvelopes = 0;
 
-  @visibleForTesting
-  int get numberOfDroppedEvents => _numberOfDroppedEnvelopes;
-
   @override
   Future<SentryId?> send(SentryEnvelope envelope) async {
     final rateLimiter = _rateLimiter;

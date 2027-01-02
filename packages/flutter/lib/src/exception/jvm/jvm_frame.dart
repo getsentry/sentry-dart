@@ -61,12 +61,6 @@ class JvmFrame {
   @override
   String toString() => originalFrame;
 
-  bool get unparsed =>
-      className == null &&
-      fileName == null &&
-      method == null &&
-      lineNumber == null;
-
   // Examples:
   // at org.junit.Assert.fail(Assert.java:86)
   // Example with native method
