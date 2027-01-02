@@ -40,11 +40,6 @@ final class AppStartTiming {
     return duration.isNegative || duration > _maxAppStartAge ? null : duration;
   }
 
-  SentryMeasurement measurementFor(Duration duration) =>
-      type == AppStartType.cold
-      ? SentryMeasurement.coldAppStart(duration)
-      : SentryMeasurement.warmAppStart(duration);
-
   /// Parses native intervals, rejecting inconsistent startup timestamp ordering.
   /// [sentrySetupTimestamp] marks the start of `SentryFlutter.init`.
   /// Duration validation is separate: see [reportableDurationUntil].
